@@ -96,7 +96,17 @@
   .score { font-size: 2.4em; font-weight: 800; color: var(--c); text-align: center; margin: 4px 0; }
   .liste-err { padding-left: 0; list-style: none; margin: 0; }
   .liste-err li { border-left: 4px solid var(--rouge); padding: 6px 10px; margin-bottom: 8px; background: #fff7f7; border-radius: 0 8px 8px 0; }
-  .liste-chap button { display: block; width: 100%; text-align: left; margin-bottom: 8px; }
+  .niveaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
+  .niv { border: 3px solid var(--n); background: var(--n-clair); border-radius: var(--rayon); padding: 14px 6px; font-size: 1.5em; font-weight: 800; color: var(--n); }
+  .niv:hover { filter: brightness(.96); }
+  .niv.on { background: var(--n); color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+  .bloc.niveau { border-top: 6px solid var(--c); }
+  .badge.niveau { background: var(--n); border: 2px solid #fff; }
+  .groupe { margin-top: 14px; }
+  .groupe h3 { font-size: 1em; margin: 0 0 8px; padding: 4px 10px; border-radius: 6px; color: #fff; display: inline-block; }
+  .chap { display: block; width: 100%; text-align: left; margin-bottom: 8px; background: #fff; border: 2px solid; border-radius: 10px; padding: 11px 14px; font-weight: 600; }
+  .chap:hover { filter: brightness(.97); }
+  .chap .petit { font-weight: 400; display: block; }
   .erreur { color: var(--rouge); }
   kbd { background: #eee; border-radius: 4px; padding: 0 5px; font-size: .9em; }
 </style>
@@ -106,6 +116,7 @@
   <div class="wrap">
     <span class="badge" id="badge">Révisions</span>
     <h1 id="titre">Chargement…</h1>
+    <button class="accueil" id="btnChap" hidden>← Chapitres</button>
     <button class="accueil" id="btnMenu" hidden>☰ Menu</button>
   </div>
 </header>
@@ -123,6 +134,15 @@
     "emc":        ["#1F5FAD", "#E1EBF7"]
   };
   var DOSSIER = "chapitres/";
+  var NIVEAUX = ["6e", "5e", "3e"];                       // niveaux proposés sur l'accueil
+  var COULEURS_NIVEAUX = {                                  // couleur de chaque classe
+    "6e": ["#0A9AD6", "#E1F4FC"],   // bleu ciel (différent du bleu foncé de l'EMC)
+    "5e": ["#7B2FA6", "#F1E6F7"],   // violet
+    "4e": ["#2E8B57", "#E3F2EA"],
+    "3e": ["#C0262D", "#FBE5E6"]    // rouge
+  };
+  function couleurNiveau(n) { return COULEURS_NIVEAUX[n] || ["#333", "#eee"]; }
+  var MATIERES = ["Histoire", "Géographie", "EMC"];        // ordre d'affichage
 
   /* ---------- Outils ---------- */
   var app = document.getElementById("app");
@@ -171,25 +191,65 @@
     document.documentElement.style.setProperty("--c-clair", c[1]);
   }
 
-  /* Page d'accueil sans chapitre : liste des chapitres */
+  /* Page d'accueil sans chapitre : choix du niveau puis du chapitre */
   function accueilGeneral() {
     var L = window.LISTE_CHAPITRES || [];
-    document.getElementById("titre").textContent = "Choisis ton chapitre";
-    h('<div class="bloc liste-chap"><h2>Chapitres disponibles</h2>' +
-      L.map(function (c, i) {
-        return '<button class="btn btn-l" data-i="' + i + '"><span class="pastille" style="background:' +
-          (COULEURS[c.matiere.toLowerCase()] || COULEURS.histoire)[1] + '">' + esc(c.niveau + " · " + c.matiere) + "</span> " + esc(c.titre) + "</button>";
-      }).join("") + "</div>");
-    $$(".liste-chap button").forEach(function (b) {
-      b.onclick = function () { location.search = "?chap=" + encodeURIComponent(L[+b.dataset.i].id); };
-    });
+    var cleNiv = "revision:niveau";
+    var niv = params.get("niveau");
+    if (NIVEAUX.indexOf(niv) < 0) { try { niv = localStorage.getItem(cleNiv); } catch (e) { niv = null; } }
+    if (NIVEAUX.indexOf(niv) < 0) niv = null;
+    document.getElementById("badge").textContent = "M. Labbé";
+    document.getElementById("titre").textContent = "Réviser mes leçons";
+
+    function afficher() {
+      var cn = couleurNiveau(niv);
+      document.documentElement.style.setProperty("--c", niv ? cn[0] : "#333");
+      document.documentElement.style.setProperty("--c-clair", niv ? cn[1] : "#eee");
+      var html = '<div class="bloc"><h2>1. Choisis ton niveau</h2><div class="niveaux">' +
+        NIVEAUX.map(function (n) {
+          var c = couleurNiveau(n);
+          return '<button class="niv' + (n === niv ? " on" : "") + '" data-n="' + n + '" style="--n:' + c[0] + ";--n-clair:" + c[1] + '">' + n + "</button>";
+        }).join("") +
+        "</div></div>";
+      if (niv) {
+        var chs = L.filter(function (c) { return c.niveau === niv; });
+        html += '<div class="bloc niveau"><h2>2. Choisis ton chapitre de ' + esc(niv) + "</h2>";
+        if (!chs.length) html += '<p class="petit">Pas encore de chapitre en ' + esc(niv) + ". Reviens bientôt !</p>";
+        var autres = MATIERES.map(function (m) { return m.toLowerCase(); });
+        MATIERES.concat(["Autre"]).forEach(function (m) {
+          var g = chs.filter(function (c) {
+            var cm = (c.matiere || "").toLowerCase();
+            return m === "Autre" ? autres.indexOf(cm) < 0 : cm === m.toLowerCase();
+          });
+          if (!g.length) return;
+          var col = COULEURS[m.toLowerCase()] || ["#555", "#eee"];
+          html += '<div class="groupe"><h3 style="background:' + col[0] + '">' + esc(m) + "</h3>" +
+            g.map(function (c) {
+              return '<button class="chap" style="border-color:' + col[0] + ";background:" + col[1] + '" data-id="' + esc(c.id) + '">' + esc(c.titre) +
+                     (c.sousTitre ? '<span class="petit">' + esc(c.sousTitre) + "</span>" : "") + "</button>";
+            }).join("") + "</div>";
+        });
+        html += "</div>";
+      }
+      h(html);
+      $$(".niv").forEach(function (b) {
+        b.onclick = function () { niv = b.dataset.n; try { localStorage.setItem(cleNiv, niv); } catch (e) {} afficher(); };
+      });
+      $$(".chap").forEach(function (b) {
+        b.onclick = function () { location.search = "?chap=" + encodeURIComponent(b.dataset.id); };
+      });
+    }
+    afficher();
   }
 
   function demarrer() {
     C = window.CHAPITRE;
     if (!C || !C.parties) return erreur("Le fichier du chapitre est mal formé.");
     appliquerCouleur(C.matiere);
-    document.getElementById("badge").textContent = C.niveau + " · " + C.matiere;
+    var badge = document.getElementById("badge");
+    badge.textContent = C.niveau + " · " + C.matiere;
+    badge.classList.add("niveau");
+    badge.style.setProperty("--n", couleurNiveau(C.niveau)[0]);
     document.getElementById("titre").textContent = C.titreCourt || C.titre;
     document.title = C.niveau + " " + C.matiere + " – " + (C.titreCourt || C.titre);
     cleRevoir = "revision:" + C.id + ":aRevoir";
@@ -200,6 +260,9 @@
     partiesOn = C.parties.map(function () { return true; });
     var bm = document.getElementById("btnMenu");
     bm.hidden = false; bm.onclick = menu;
+    var bc = document.getElementById("btnChap");
+    bc.hidden = false;
+    bc.onclick = function () { location.search = "?niveau=" + encodeURIComponent(C.niveau); };
     menu();
   }
 
