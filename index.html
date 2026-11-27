@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réviser – M. Labbé</title>
+<style>
+  :root {
+    --c: #E36C0A;          /* couleur de la matière (changée par le script) */
+    --c-clair: #FDE9D9;
+    --vert: #2E7D32; --vert-clair: #E3F2E4;
+    --rouge: #C62828; --rouge-clair: #FBE4E4;
+    --texte: #222; --gris: #6b6b6b; --fond: #F6F5F2; --carte: #fff;
+    --rayon: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+         color: var(--texte); background: var(--fond); line-height: 1.4; }
+  button { font: inherit; cursor: pointer; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 14px; }
+
+  header { background: var(--c); color: #fff; padding: 12px 14px; }
+  header .wrap { padding: 0 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge { background: rgba(255,255,255,.22); border-radius: 999px; padding: 2px 10px; font-size: .85em; font-weight: 600; white-space: nowrap; }
+  header h1 { font-size: 1.05em; margin: 0; flex: 1; min-width: 200px; }
+  header .accueil { background: none; border: 1px solid rgba(255,255,255,.6); color: #fff; border-radius: 8px; padding: 4px 10px; font-size: .85em; }
+
+  h2 { font-size: 1.15em; margin: 6px 0 12px; }
+  .bloc { background: var(--carte); border-radius: var(--rayon); padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .petit { font-size: .88em; color: var(--gris); }
+
+  /* Choix des parties */
+  .parties { display: flex; flex-direction: column; gap: 6px; }
+  .partie { display: flex; align-items: center; gap: 10px; border: 2px solid #ddd; border-radius: 10px; padding: 8px 10px; background: #fff; text-align: left; }
+  .partie.on { border-color: var(--c); background: var(--c-clair); }
+  .partie .coche { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #bbb; flex: none; display: grid; place-items: center; font-weight: 700; color: #fff; }
+  .partie.on .coche { background: var(--c); border-color: var(--c); }
+  .partie .nb { margin-left: auto; font-size: .85em; color: var(--gris); white-space: nowrap; }
+
+  /* Gros boutons de mode */
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 540px) { .modes { grid-template-columns: 1fr; } }
+  .mode { background: #fff; border: 2px solid var(--c); border-radius: var(--rayon); padding: 14px; text-align: left; }
+  .mode .ico { font-size: 1.8em; }
+  .mode b { display: block; font-size: 1.1em; color: var(--c); margin: 4px 0; }
+  .mode:hover, .mode:focus-visible { background: var(--c-clair); }
+  .nbq { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .nbq button { border: 2px solid var(--c); background: #fff; color: var(--c); border-radius: 8px; padding: 6px 12px; font-weight: 600; }
+  .nbq button:hover { background: var(--c); color: #fff; }
+
+  .btn { border: none; border-radius: 10px; padding: 12px 18px; font-weight: 600; font-size: 1em; }
+  .btn-c { background: var(--c); color: #fff; }
+  .btn-l { background: #fff; color: var(--c); border: 2px solid var(--c); }
+  .btn-vert { background: var(--vert); color: #fff; }
+  .btn-rouge { background: var(--rouge); color: #fff; }
+  .rangee { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  .rangee .btn { flex: 1; min-width: 140px; }
+
+  /* Barre de progression */
+  .prog { display: flex; justify-content: space-between; align-items: center; font-size: .9em; color: var(--gris); margin-bottom: 6px; gap: 8px; flex-wrap: wrap; }
+  .barre { height: 8px; background: #e4e2dd; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  .barre > div { height: 100%; background: var(--c); transition: width .3s; }
+  .pastille { display: inline-block; padding: 1px 8px; border-radius: 99px; font-weight: 600; font-size: .9em; }
+  .p-vert { background: var(--vert-clair); color: var(--vert); }
+  .p-rouge { background: var(--rouge-clair); color: var(--rouge); }
+
+  /* Carte-éclair qui se retourne */
+  .scene { perspective: 1200px; }
+  .flash { display: grid; position: relative; transition: transform .45s; transform-style: preserve-3d; cursor: pointer; min-height: 230px; }
+  .flash.retournee { transform: rotateY(180deg); }
+  .face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+          background: #fff; border-radius: var(--rayon); padding: 22px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+          display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-top: 6px solid var(--c); }
+  .face.dos { transform: rotateY(180deg); border-top-color: var(--vert); }
+  .face .etiq { position: absolute; top: 10px; left: 14px; font-size: .78em; color: var(--gris); text-align: left; right: 14px; }
+  .face .txt { font-size: 1.3em; font-weight: 600; margin-top: 14px; }
+  .face.dos .txt { font-weight: 400; font-size: 1.15em; }
+  .face .aide { margin-top: 16px; font-size: .82em; color: var(--gris); }
+
+  /* QCM */
+  .question { font-size: 1.2em; font-weight: 600; margin: 4px 0 14px; }
+  .choix { display: flex; flex-direction: column; gap: 8px; }
+  .choix button { text-align: left; background: #fff; border: 2px solid #d6d6d6; border-radius: 10px; padding: 11px 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .choix button:hover:not(:disabled) { border-color: var(--c); background: var(--c-clair); }
+  .choix .lettre { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #eee; display: grid; place-items: center; font-weight: 700; font-size: .9em; }
+  .choix button.juste { border-color: var(--vert); background: var(--vert-clair); }
+  .choix button.juste .lettre { background: var(--vert); color: #fff; }
+  .choix button.fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+  .choix button.fausse .lettre { background: var(--rouge); color: #fff; }
+  .choix button:disabled { cursor: default; color: inherit; }
+  .correction { margin-top: 12px; padding: 12px 14px; border-radius: 10px; }
+  .correction.ok { background: var(--vert-clair); }
+  .correction.ko { background: var(--rouge-clair); }
+
+  .score { font-size: 2.4em; font-weight: 800; color: var(--c); text-align: center; margin: 4px 0; }
+  .liste-err { padding-left: 0; list-style: none; margin: 0; }
+  .liste-err li { border-left: 4px solid var(--rouge); padding: 6px 10px; margin-bottom: 8px; background: #fff7f7; border-radius: 0 8px 8px 0; }
+  .liste-chap button { display: block; width: 100%; text-align: left; margin-bottom: 8px; }
+  .erreur { color: var(--rouge); }
+  kbd { background: #eee; border-radius: 4px; padding: 0 5px; font-size: .9em; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge" id="badge">Révisions</span>
+    <h1 id="titre">Chargement…</h1>
+    <button class="accueil" id="btnMenu" hidden>☰ Menu</button>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Réglages ---------- */
+  var COULEURS = {
+    "histoire":   ["#E36C0A", "#FDE9D9"],
+    "géographie": ["#2E7D32", "#E3F2E4"],
+    "geographie": ["#2E7D32", "#E3F2E4"],
+    "emc":        ["#1F5FAD", "#E1EBF7"]
+  };
+  var DOSSIER = "chapitres/";
+
+  /* ---------- Outils ---------- */
+  var app = document.getElementById("app");
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function md(t) { // **gras** + tableaux de lignes
+    var lignes = Array.isArray(t) ? t : [t];
+    return lignes.map(function (l) { return esc(l).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }).join("<br>");
+  }
+  function sansMd(t) { return (Array.isArray(t) ? t.join(" ") : t).replace(/\*\*/g, ""); }
+  function melange(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function h(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+  function $(sel) { return app.querySelector(sel); }
+  function $$(sel) { return Array.prototype.slice.call(app.querySelectorAll(sel)); }
+
+  /* Mémoire locale (reste dans le navigateur de l'élève, rien n'est envoyé) */
+  var memoire = {
+    lire: function (cle) { try { return JSON.parse(localStorage.getItem(cle)) || []; } catch (e) { return []; } },
+    ecrire: function (cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* ---------- Chargement ---------- */
+  var params = new URLSearchParams(location.search);
+  var idChap = params.get("chap");
+  var C = null, Q = [], partiesOn = [], cleRevoir = "";
+
+  function charger(src, ok, ko) {
+    var s = document.createElement("script");
+    s.src = src; s.onload = ok; s.onerror = ko;
+    document.head.appendChild(s);
+  }
+
+  if (idChap && /^[a-z0-9-]+$/.test(idChap)) {
+    charger(DOSSIER + idChap + ".js", demarrer, function () { erreur("Chapitre introuvable : « " + idChap + " »."); });
+  } else {
+    charger(DOSSIER + "liste.js", accueilGeneral, function () { erreur("Aucun chapitre indiqué."); });
+  }
+
+  function erreur(msg) {
+    document.getElementById("titre").textContent = "Révisions";
+    h('<div class="bloc erreur">' + esc(msg) + "</div>");
+  }
+
+  function appliquerCouleur(matiere) {
+    var c = COULEURS[(matiere || "").toLowerCase()] || COULEURS.histoire;
+    document.documentElement.style.setProperty("--c", c[0]);
+    document.documentElement.style.setProperty("--c-clair", c[1]);
+  }
+
+  /* Page d'accueil sans chapitre : liste des chapitres */
+  function accueilGeneral() {
+    var L = window.LISTE_CHAPITRES || [];
+    document.getElementById("titre").textContent = "Choisis ton chapitre";
+    h('<div class="bloc liste-chap"><h2>Chapitres disponibles</h2>' +
+      L.map(function (c, i) {
+        return '<button class="btn btn-l" data-i="' + i + '"><span class="pastille" style="background:' +
+          (COULEURS[c.matiere.toLowerCase()] || COULEURS.histoire)[1] + '">' + esc(c.niveau + " · " + c.matiere) + "</span> " + esc(c.titre) + "</button>";
+      }).join("") + "</div>");
+    $$(".liste-chap button").forEach(function (b) {
+      b.onclick = function () { location.search = "?chap=" + encodeURIComponent(L[+b.dataset.i].id); };
+    });
+  }
+
+  function demarrer() {
+    C = window.CHAPITRE;
+    if (!C || !C.parties) return erreur("Le fichier du chapitre est mal formé.");
+    appliquerCouleur(C.matiere);
+    document.getElementById("badge").textContent = C.niveau + " · " + C.matiere;
+    document.getElementById("titre").textContent = C.titreCourt || C.titre;
+    document.title = C.niveau + " " + C.matiere + " – " + (C.titreCourt || C.titre);
+    cleRevoir = "revision:" + C.id + ":aRevoir";
+    Q = [];
+    C.parties.forEach(function (p, ip) {
+      p.questions.forEach(function (q, iq) { Q.push({ id: ip + "-" + iq, ip: ip, partie: p.titre, q: q.q, r: q.r, bonne: q.bonne, faux: q.faux }); });
+    });
+    partiesOn = C.parties.map(function () { return true; });
+    var bm = document.getElementById("btnMenu");
+    bm.hidden = false; bm.onclick = menu;
+    menu();
+  }
+
+  function selection() { return Q.filter(function (x) { return partiesOn[x.ip]; }); }
+
+  /* ---------- Menu du chapitre ---------- */
+  function menu() {
+    document.onkeydown = null;
+    var aRevoir = memoire.lire(cleRevoir).filter(function (id) { return Q.some(function (x) { return x.id === id; }); });
+    h(
+      '<div class="bloc"><h2>1. Choisis ce que tu veux réviser</h2><div class="parties">' +
+      C.parties.map(function (p, i) {
+        return '<button class="partie' + (partiesOn[i] ? " on" : "") + '" data-i="' + i + '"><span class="coche">✓</span><span>' +
+               esc(p.titre) + '</span><span class="nb">' + p.questions.length + " q.</span></button>";
+      }).join("") +
+      '</div><p class="petit" id="total"></p></div>' +
+      '<div class="bloc"><h2>2. Choisis ton entraînement</h2><div class="modes">' +
+        '<button class="mode" id="mCartes"><span class="ico">🃏</span><b>Cartes-éclair</b>' +
+          '<span class="petit">Lis la question, cherche la réponse dans ta tête, retourne la carte. Les cartes ratées reviennent jusqu\'à ce que tu les saches.</span></button>' +
+        '<div class="mode" style="cursor:default"><span class="ico">✅</span><b>QCM</b>' +
+          '<span class="petit">Une seule bonne réponse parmi 4. Combien de questions ?</span>' +
+          '<div class="nbq"><button data-n="10">10</button><button data-n="20">20</button><button data-n="0">Toutes</button></div></div>' +
+      "</div></div>" +
+      (aRevoir.length ?
+        '<div class="bloc"><h2>🔁 Tes cartes à revoir</h2><p class="petit">Tu as <b>' + aRevoir.length +
+        "</b> question(s) ratée(s) lors de tes dernières révisions (cartes ou QCM).</p>" +
+        '<div class="rangee" style="justify-content:flex-start"><button class="btn btn-c" id="mRevoir">' + (aRevoir.length > 1 ? "Revoir ces " + aRevoir.length + " cartes" : "Revoir cette carte") +
+        '</button><button class="btn btn-l" id="mOublier">Tout effacer</button></div></div>' : "")
+    );
+    function majTotal() {
+      var n = selection().length;
+      $("#total").textContent = n ? n + " questions sélectionnées." : "⚠️ Sélectionne au moins une partie.";
+    }
+    majTotal();
+    $$(".partie").forEach(function (b) {
+      b.onclick = function () { var i = +b.dataset.i; partiesOn[i] = !partiesOn[i]; b.classList.toggle("on", partiesOn[i]); majTotal(); };
+    });
+    $("#mCartes").onclick = function () { if (selection().length) cartes(selection()); };
+    $$(".nbq button").forEach(function (b) {
+      b.onclick = function () { var s = selection(); if (!s.length) return; var n = +b.dataset.n; qcm(melange(s).slice(0, n || s.length)); };
+    });
+    if ($("#mRevoir")) {
+      $("#mRevoir").onclick = function () { cartes(Q.filter(function (x) { return aRevoir.indexOf(x.id) >= 0; }), true); };
+      $("#mOublier").onclick = function () { memoire.ecrire(cleRevoir, []); menu(); };
+    }
+  }
+
+  function ajouterRevoir(id) { var a = memoire.lire(cleRevoir); if (a.indexOf(id) < 0) { a.push(id); memoire.ecrire(cleRevoir, a); } }
+  function retirerRevoir(id) { memoire.ecrire(cleRevoir, memoire.lire(cleRevoir).filter(function (x) { return x !== id; })); }
+
+  /* ---------- Cartes-éclair ---------- */
+  function cartes(liste, modeRevoir) {
+    var pile = melange(liste), total = liste.length, sues = 0, rates = {}, vues = {};
+    var retournee = false;
+
+    function afficher() {
+      if (!pile.length) return finCartes();
+      var x = pile[0]; retournee = false;
+      var fait = total - pile.filter(function (y, i) { return pile.indexOf(y) === i; }).length;
+      h(
+        '<div class="prog"><span>Carte ' + Math.min(fait + 1, total) + " / " + total + '</span><span><span class="pastille p-vert">✔ ' + sues +
+        '</span> <span class="pastille p-rouge">↻ ' + Object.keys(rates).length + "</span></span></div>" +
+        '<div class="barre"><div style="width:' + Math.round(100 * fait / total) + '%"></div></div>' +
+        '<div class="scene"><div class="flash" id="flash">' +
+          '<div class="face"><div class="etiq">' + esc(x.partie) + '</div><div class="txt">' + esc(x.q) + '</div><div class="aide">Clique sur la carte (ou <kbd>Espace</kbd>) pour la retourner</div></div>' +
+          '<div class="face dos"><div class="etiq">' + esc(x.q) + '</div><div class="txt">' + md(x.r) + "</div></div>" +
+        "</div></div>" +
+        '<div class="rangee" id="actions"><button class="btn btn-c" id="bVoir">Voir la réponse</button></div>'
+      );
+      $("#flash").onclick = retourner;
+      $("#bVoir").onclick = retourner;
+    }
+    function retourner() {
+      if (retournee) { $("#flash").classList.remove("retournee"); retournee = false; return; }
+      retournee = true;
+      $("#flash").classList.add("retournee");
+      $("#actions").innerHTML = '<button class="btn btn-rouge" id="bNon">😕 À revoir</button><button class="btn btn-vert" id="bOui">😀 Je savais</button>';
+      $("#bNon").onclick = function (e) { e.stopPropagation(); repondre(false); };
+      $("#bOui").onclick = function (e) { e.stopPropagation(); repondre(true); };
+    }
+    function repondre(ok) {
+      var x = pile.shift();
+      var premiereFois = !vues[x.id]; vues[x.id] = true;
+      if (ok) {
+        sues++;
+        if (premiereFois) retirerRevoir(x.id);
+      } else {
+        rates[x.id] = x; ajouterRevoir(x.id);
+        pile.splice(Math.min(3, pile.length), 0, x); // revient 3 cartes plus loin
+      }
+      afficher();
+    }
+    function finCartes() {
+      document.onkeydown = null;
+      var r = Object.keys(rates).map(function (k) { return rates[k]; });
+      h('<div class="bloc" style="text-align:center"><div style="font-size:2.5em">🎉</div><h2>Paquet terminé !</h2>' +
+        "<p>" + total + " cartes révisées · <b>" + (total - r.length) + "</b> sues du premier coup.</p></div>" +
+        (r.length ? '<div class="bloc"><h2>À retravailler (' + r.length + ")</h2><p class=\"petit\">Elles sont gardées dans « Tes cartes à revoir ».</p><ul class=\"liste-err\">" +
+          r.map(function (x) { return "<li><b>" + esc(x.q) + "</b><br>" + md(x.r) + "</li>"; }).join("") + "</ul></div>" : "") +
+        '<div class="rangee">' + (r.length ? '<button class="btn btn-c" id="bRates">' + (r.length > 1 ? "Revoir les " + r.length + " ratées" : "Revoir la ratée") + "</button>" : "") +
+        '<button class="btn btn-l" id="bEncore">Recommencer</button><button class="btn btn-l" id="bMenu">Menu</button></div>');
+      if ($("#bRates")) $("#bRates").onclick = function () { cartes(r, true); };
+      $("#bEncore").onclick = function () { cartes(liste, modeRevoir); };
+      $("#bMenu").onclick = menu;
+    }
+    document.onkeydown = function (e) {
+      if (!$("#flash")) return;
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!retournee) retourner(); }
+      else if (retournee && (e.key === "1" || e.key === "ArrowLeft")) repondre(false);
+      else if (retournee && (e.key === "2" || e.key === "ArrowRight")) repondre(true);
+    };
+    afficher();
+  }
+
+  /* ---------- QCM ---------- */
+  function propositions(x) {
+    var bonne = x.bonne || sansMd(x.r);
+    var faux;
+    if (x.faux && x.faux.length >= 3) {
+      faux = melange(x.faux).slice(0, 3);
+    } else { // pas de mauvaises réponses écrites : on prend les bonnes réponses d'autres questions
+      var autres = Q.filter(function (y) { return y.id !== x.id; }).map(function (y) { return { t: y.bonne || sansMd(y.r), p: y.ip === x.ip }; })
+                    .filter(function (o) { return o.t !== bonne; });
+      autres = melange(autres).sort(function (a, b) { return b.p - a.p; });
+      faux = (x.faux || []).concat(autres.map(function (o) { return o.t; })).slice(0, 3);
+    }
+    return melange([{ t: bonne, ok: true }].concat(faux.map(function (t) { return { t: t, ok: false }; })));
+  }
+
+  function qcm(liste) {
+    var i = 0, points = 0, erreurs = [], repondu = false;
+    function afficher() {
+      if (i >= liste.length) return finQcm();
+      var x = liste[i], props = propositions(x); repondu = false;
+      h('<div class="prog"><span>Question ' + (i + 1) + " / " + liste.length + '</span><span class="pastille p-vert">' + points + " bonne(s)</span></div>" +
+        '<div class="barre"><div style="width:' + Math.round(100 * i / liste.length) + '%"></div></div>' +
+        '<div class="bloc"><div class="petit">' + esc(x.partie) + '</div><div class="question">' + esc(x.q) + '</div><div class="choix">' +
+        props.map(function (p, k) { return '<button data-k="' + k + '"><span class="lettre">' + "ABCD"[k] + "</span><span>" + esc(p.t) + "</span></button>"; }).join("") +
+        '</div><div id="corr"></div></div><div class="rangee" id="suite"></div>');
+      $$(".choix button").forEach(function (b) {
+        b.onclick = function () { choisir(+b.dataset.k); };
+      });
+      function choisir(k) {
+        if (repondu || !props[k]) return; repondu = true;
+        var ok = props[k].ok;
+        $$(".choix button").forEach(function (b, j) {
+          b.disabled = true;
+          if (props[j].ok) b.classList.add("juste");
+          else if (j === k) b.classList.add("fausse");
+        });
+        if (ok) points++; else { erreurs.push(x); ajouterRevoir(x.id); }
+        $("#corr").innerHTML = '<div class="correction ' + (ok ? "ok" : "ko") + '"><b>' + (ok ? "✔ Bonne réponse !" : "✘ Raté.") + "</b><br>" + md(x.r) + "</div>";
+        $("#suite").innerHTML = '<button class="btn btn-c" id="bSuiv">' + (i + 1 < liste.length ? "Question suivante →" : "Voir mon score") + "</button>";
+        $("#bSuiv").onclick = function () { i++; afficher(); };
+        $("#bSuiv").focus();
+      }
+      afficher.choisir = choisir;
+    }
+    function finQcm() {
+      document.onkeydown = null;
+      var n = liste.length, sur20 = Math.round(20 * points / n);
+      var msg = points === n ? "Parfait ! 🏆" : sur20 >= 16 ? "Très bien ! 👏" : sur20 >= 10 ? "C'est bien, continue ! 💪" : "Encore un effort : refais tes erreurs ! 📚";
+      h('<div class="bloc" style="text-align:center"><h2>Résultat</h2><div class="score">' + points + " / " + n + "</div>" +
+        "<p>soit environ <b>" + sur20 + "/20</b> · " + msg + "</p></div>" +
+        (erreurs.length ? '<div class="bloc"><h2>Tes erreurs (' + erreurs.length + ')</h2><p class="petit">Elles sont ajoutées à « Tes cartes à revoir ».</p><ul class="liste-err">' +
+          erreurs.map(function (x) { return "<li><b>" + esc(x.q) + "</b><br>" + md(x.r) + "</li>"; }).join("") + "</ul></div>" : "") +
+        '<div class="rangee">' + (erreurs.length ? '<button class="btn btn-c" id="bErr">Refaire mes erreurs</button>' : "") +
+        '<button class="btn btn-l" id="bNouv">Nouveau QCM</button><button class="btn btn-l" id="bMenu">Menu</button></div>');
+      if ($("#bErr")) $("#bErr").onclick = function () { qcm(melange(erreurs)); };
+      $("#bNouv").onclick = function () { qcm(melange(selection()).slice(0, n)); };
+      $("#bMenu").onclick = menu;
+    }
+    document.onkeydown = function (e) {
+      if (!repondu && /^[1-4a-dA-D]$/.test(e.key) && afficher.choisir) {
+        var k = isNaN(+e.key) ? "abcd".indexOf(e.key.toLowerCase()) : +e.key - 1;
+        afficher.choisir(k);
+      }
+    };
+    afficher();
+  }
+})();
+</script>
+</body>
+</html>
