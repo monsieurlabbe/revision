@@ -46,3 +46,13 @@ COULEURS
              (accueil : boutons de niveau, bandeau ; dans un chapitre : pastille du niveau)
   Matières : Histoire = orange · Géographie = vert · EMC = bleu foncé
   Pour les changer : dans index.html, lignes COULEURS_NIVEAUX et COULEURS.
+
+MODE CLASSE (vidéoprojecteur)
+  Dans un chapitre : coche les parties, puis « Mode classe ».
+  Réglages : 2 à 6 équipes (noms modifiables), nombre de questions, chrono (10 à 45 s ou sans), son.
+  Pendant la partie, tout se fait au clavier :
+    Espace / Entrée = révéler la réponse, valider, question suivante
+    1 à 6           = cocher / décocher les équipes qui ont trouvé
+  1 bonne réponse = 1 point. Classement après chaque question, podium à la fin.
+  Conseil : au vidéoprojecteur, ouvre l'adresse directe du chapitre (pas la page Google Sites),
+  pour que le bouton « Plein écran » fonctionne.

@@ -109,6 +109,55 @@
   .chap .petit { font-weight: 400; display: block; }
   .erreur { color: var(--rouge); }
   kbd { background: #eee; border-radius: 4px; padding: 0 5px; font-size: .9em; }
+
+  /* ---------- Mode classe ---------- */
+  .mode-large { grid-column: 1 / -1; }
+  body.cl-on .wrap { max-width: 1280px; }
+  body.cl-on main.wrap { padding-top: 10px; }
+  .cl-equipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .cl-equipes input { width: 100%; font: inherit; padding: 8px 10px; border: 3px solid var(--eq); border-radius: 10px; font-weight: 600; }
+  .cl-reglage { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 14px; }
+  .cl-reglage button { border: 2px solid var(--c); background: #fff; color: var(--c); border-radius: 8px; padding: 6px 12px; font-weight: 600; }
+  .cl-reglage button.on { background: var(--c); color: #fff; }
+  .cl-haut { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; color: var(--gris); font-weight: 600; }
+  .cl-haut .outils { display: flex; gap: 6px; }
+  .cl-haut .outils button { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 4px 10px; font-size: .9em; }
+  .cl-chrono { height: 14px; background: #e4e2dd; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+  .cl-chrono > div { height: 100%; background: var(--c); transition: width 1s linear, background .3s; }
+  .cl-chrono.urgent > div { background: var(--rouge); }
+  .cl-q { background: #fff; border-radius: var(--rayon); padding: 18px 22px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.1);
+          font-size: clamp(1.3em, 3.2vw, 2.5em); font-weight: 700; margin-bottom: 14px; position: relative; }
+  .cl-q .cl-sec { position: absolute; right: 12px; top: 8px; font-size: .45em; color: var(--gris); }
+  .cl-q .cl-temps { display: inline-block; min-width: 2.2em; margin-left: 10px; padding: 0 10px; border-radius: 99px; background: var(--c); color: #fff; font-size: .7em; vertical-align: middle; }
+  .cl-rep { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .cl-rep { grid-template-columns: 1fr; } }
+  .cl-rep div { border-radius: var(--rayon); padding: 14px 16px; color: #fff; font-weight: 700; font-size: clamp(1em, 2.2vw, 1.6em);
+                display: flex; align-items: center; gap: 12px; min-height: 80px; transition: opacity .3s, transform .3s; }
+  .cl-rep .forme { font-size: 1.4em; flex: none; width: 1.4em; text-align: center; }
+  .cl-rep .r0 { background: #E21B3C; } .cl-rep .r1 { background: #1368CE; } .cl-rep .r2 { background: #C98A00; } .cl-rep .r3 { background: #26890C; }
+  .cl-rep.revele div { opacity: .25; }
+  .cl-rep.revele div.juste { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--vert); }
+  .cl-rep.revele div.juste::after { content: "✔"; margin-left: auto; font-size: 1.4em; }
+  .cl-expli { margin-top: 12px; background: var(--vert-clair); border-radius: 10px; padding: 10px 14px; font-size: clamp(1em, 1.6vw, 1.25em); }
+  .cl-qui { margin-top: 12px; }
+  .cl-qui p { margin: 0 0 6px; font-weight: 600; }
+  .cl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cl-chip { border: 3px solid var(--eq); background: #fff; color: var(--eq); border-radius: 99px; padding: 8px 16px; font-weight: 700; font-size: 1.05em; }
+  .cl-chip.on { background: var(--eq); color: #fff; }
+  .cl-chip.on::before { content: "✔ "; }
+  .cl-classement { display: flex; flex-direction: column; gap: 8px; }
+  .cl-ligne { display: grid; grid-template-columns: 2.2em minmax(90px, 200px) 1fr 3em; align-items: center; gap: 10px; font-weight: 700; font-size: clamp(1em, 2vw, 1.4em); }
+  .cl-ligne .barre2 { height: 34px; background: #e4e2dd; border-radius: 8px; overflow: hidden; }
+  .cl-ligne .barre2 > div { height: 100%; background: var(--eq); width: 0; transition: width .9s ease-out; border-radius: 8px; }
+  .cl-ligne .pts { text-align: right; }
+  .cl-ligne .plus { color: var(--vert); font-size: .8em; }
+  .cl-podium { display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin: 10px 0 18px; }
+  .cl-marche { width: min(30%, 200px); text-align: center; font-weight: 800; }
+  .cl-marche .socle { background: var(--eq); color: #fff; border-radius: 10px 10px 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; font-size: 2em; animation: monte .8s ease-out both; }
+  .cl-marche .nom { margin-bottom: 6px; font-size: clamp(.95em, 2vw, 1.3em); }
+  @keyframes monte { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 50; pointer-events: none; animation: tombe linear forwards; }
+  @keyframes tombe { to { transform: translateY(110vh) rotate(720deg); } }
 </style>
 </head>
 <body>
@@ -271,6 +320,7 @@
   /* ---------- Menu du chapitre ---------- */
   function menu() {
     document.onkeydown = null;
+    quitterClasse();
     var aRevoir = memoire.lire(cleRevoir).filter(function (id) { return Q.some(function (x) { return x.id === id; }); });
     h(
       '<div class="bloc"><h2>1. Choisis ce que tu veux réviser</h2><div class="parties">' +
@@ -285,6 +335,8 @@
         '<div class="mode" style="cursor:default"><span class="ico">✅</span><b>QCM</b>' +
           '<span class="petit">Une seule bonne réponse parmi 4. Combien de questions ?</span>' +
           '<div class="nbq"><button data-n="10">10</button><button data-n="20">20</button><button data-n="0">Toutes</button></div></div>' +
+        '<button class="mode mode-large" id="mClasse"><span class="ico">🏆</span><b>Mode classe</b>' +
+          '<span class="petit">Pour le vidéoprojecteur : les équipes s\'affrontent sur les questions du QCM, avec un compte à rebours et un classement.</span></button>' +
       "</div></div>" +
       (aRevoir.length ?
         '<div class="bloc"><h2>🔁 Tes cartes à revoir</h2><p class="petit">Tu as <b>' + aRevoir.length +
@@ -301,6 +353,7 @@
       b.onclick = function () { var i = +b.dataset.i; partiesOn[i] = !partiesOn[i]; b.classList.toggle("on", partiesOn[i]); majTotal(); };
     });
     $("#mCartes").onclick = function () { if (selection().length) cartes(selection()); };
+    $("#mClasse").onclick = function () { if (selection().length) classeReglages(); };
     $$(".nbq button").forEach(function (b) {
       b.onclick = function () { var s = selection(); if (!s.length) return; var n = +b.dataset.n; qcm(melange(s).slice(0, n || s.length)); };
     });
@@ -442,6 +495,214 @@
       }
     };
     afficher();
+  }
+
+  /* ---------- Mode classe (vidéoprojecteur) ---------- */
+  var CL_COULEURS = ["#1E88E5", "#E53935", "#F9A825", "#43A047", "#8E24AA", "#FB8C00"];
+  var CL_FORMES = ["▲", "◆", "●", "■"];
+  var cl = { equipes: [], nbEq: 4, nbQ: 10, temps: 20, son: true, minuteur: null };
+
+  function quitterClasse() {
+    if (cl.minuteur) { clearInterval(cl.minuteur); cl.minuteur = null; }
+    document.body.classList.remove("cl-on");
+    $$confetti().forEach(function (c) { c.remove(); });
+  }
+  function $$confetti() { return Array.prototype.slice.call(document.querySelectorAll(".confetti")); }
+
+  /* Petits sons générés par le navigateur (aucun fichier) */
+  var audio = null;
+  function bip(freq, duree, type) {
+    if (!cl.son) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.15, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duree);
+      o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + duree);
+    } catch (e) {}
+  }
+  function fanfare() { [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { bip(f, 0.25, "triangle"); }, i * 140); }); }
+
+  function pleinEcran() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    } catch (e) {}
+  }
+  function barreOutils() {
+    return '<div class="outils">' +
+      (document.fullscreenEnabled ? '<button id="clFs" title="Plein écran">⛶ Plein écran</button>' : "") +
+      '<button id="clSon">' + (cl.son ? "🔊" : "🔇") + '</button><button id="clQuit">✕ Quitter</button></div>';
+  }
+  function brancherOutils() {
+    if ($("#clFs")) $("#clFs").onclick = pleinEcran;
+    $("#clSon").onclick = function () { cl.son = !cl.son; this.textContent = cl.son ? "🔊" : "🔇"; };
+    var arme = false;
+    $("#clQuit").onclick = function () {
+      if (!arme) { arme = true; this.textContent = "Quitter ? Clique encore"; var b = this; setTimeout(function () { arme = false; b.textContent = "✕ Quitter"; }, 3000); }
+      else menu();
+    };
+  }
+
+  function classeReglages() {
+    quitterClasse();
+    document.onkeydown = null;
+    if (!cl.equipes.length) for (var k = 0; k < 6; k++) cl.equipes.push({ nom: "Équipe " + (k + 1), couleur: CL_COULEURS[k], score: 0 });
+    var dispo = selection().length;
+    function boutons(nom, valeurs, actuel, libelle) {
+      return valeurs.map(function (v) {
+        return '<button data-r="' + nom + '" data-v="' + v + '" class="' + (v === actuel ? "on" : "") + '">' + libelle(v) + "</button>";
+      }).join("");
+    }
+    function afficher() {
+      h('<div class="bloc"><h2>🏆 Mode classe – réglages</h2>' +
+        '<p class="petit">Projette cet écran. Les équipes répondent (oral, ardoises…), tu révèles la réponse puis tu coches les équipes qui ont juste. ' + dispo + ' questions disponibles dans les parties choisies.</p>' +
+        "<b>Nombre d'équipes</b><div class=\"cl-reglage\">" + boutons("eq", [2, 3, 4, 5, 6], cl.nbEq, String) + "</div>" +
+        '<div class="cl-equipes">' + cl.equipes.slice(0, cl.nbEq).map(function (e, i) {
+          return '<input data-i="' + i + '" maxlength="20" style="--eq:' + e.couleur + '" value="' + esc(e.nom) + '">';
+        }).join("") + "</div>" +
+        '<b style="display:block;margin-top:14px">Nombre de questions</b><div class="cl-reglage">' +
+          boutons("q", [10, 15, 20, 0], cl.nbQ, function (v) { return v ? String(v) : "Toutes (" + dispo + ")"; }) + "</div>" +
+        '<b>Temps par question</b><div class="cl-reglage">' +
+          boutons("t", [10, 20, 30, 45, 0], cl.temps, function (v) { return v ? v + " s" : "Sans chrono"; }) + "</div>" +
+        '<b>Son</b><div class="cl-reglage">' + boutons("s", [1, 0], cl.son ? 1 : 0, function (v) { return v ? "🔊 Activé" : "🔇 Coupé"; }) + "</div>" +
+        '<div class="rangee"><button class="btn btn-l" id="clRetour">← Retour</button><button class="btn btn-c" id="clGo">▶ Lancer la partie</button></div></div>');
+      $$(".cl-equipes input").forEach(function (inp) {
+        inp.oninput = function () { cl.equipes[+inp.dataset.i].nom = inp.value.trim() || ("Équipe " + (+inp.dataset.i + 1)); };
+      });
+      $$(".cl-reglage button").forEach(function (b) {
+        b.onclick = function () {
+          var v = +b.dataset.v, r = b.dataset.r;
+          if (r === "eq") cl.nbEq = v; else if (r === "q") cl.nbQ = v; else if (r === "t") cl.temps = v; else cl.son = !!v;
+          afficher();
+        };
+      });
+      $("#clRetour").onclick = menu;
+      $("#clGo").onclick = function () {
+        var eqs = cl.equipes.slice(0, cl.nbEq).map(function (e) { return { nom: e.nom, couleur: e.couleur, score: 0, avant: 0 }; });
+        var s = selection();
+        partieClasse(eqs, melange(s).slice(0, cl.nbQ || s.length));
+      };
+    }
+    afficher();
+  }
+
+  function partieClasse(eqs, liste) {
+    document.body.classList.add("cl-on");
+    var i = 0;
+
+    function question() {
+      if (i >= liste.length) return podium();
+      var x = liste[i], props = propositions(x), reste = cl.temps, revele = false;
+      var justes = eqs.map(function () { return false; });
+      h('<div class="cl-haut"><span>Question ' + (i + 1) + " / " + liste.length + " · " + esc(x.partie) + "</span>" + barreOutils() + "</div>" +
+        (cl.temps ? '<div class="cl-chrono" id="clChrono"><div style="width:100%"></div></div>' : "") +
+        '<div class="cl-q">' + esc(x.q) + (cl.temps ? '<span class="cl-temps" id="clTemps">' + reste + "</span>" : "") + "</div>" +
+        '<div class="cl-rep" id="clRep">' + props.map(function (p, k) {
+          return '<div class="r' + k + (p.ok ? " ok" : "") + '"><span class="forme">' + CL_FORMES[k] + "</span><span>" + "ABCD"[k] + ". " + esc(p.t) + "</span></div>";
+        }).join("") + "</div>" +
+        '<div id="clApres"></div>' +
+        '<div class="rangee"><button class="btn btn-c" id="bAction">Révéler la réponse</button></div>');
+      brancherOutils();
+      $("#bAction").onclick = reveler;
+
+      if (cl.temps) {
+        cl.minuteur = setInterval(function () {
+          reste--;
+          var t = $("#clTemps"), ch = $("#clChrono");
+          if (!t || !ch) { clearInterval(cl.minuteur); return; }
+          t.textContent = Math.max(reste, 0);
+          ch.firstChild.style.width = (100 * Math.max(reste, 0) / cl.temps) + "%";
+          if (reste <= 5) { ch.classList.add("urgent"); if (reste > 0) bip(880, 0.08, "square"); }
+          if (reste <= 0) reveler();
+        }, 1000);
+      }
+
+      function reveler() {
+        if (revele) return; revele = true;
+        if (cl.minuteur) { clearInterval(cl.minuteur); cl.minuteur = null; }
+        bip(660, 0.15, "triangle"); setTimeout(function () { bip(990, 0.3, "triangle"); }, 150);
+        $("#clRep").classList.add("revele");
+        $$("#clRep div").forEach(function (d) { if (d.classList.contains("ok")) d.classList.add("juste"); });
+        $("#clApres").innerHTML = '<div class="cl-expli">' + md(x.r) + "</div>" +
+          '<div class="cl-qui"><p>Quelles équipes ont trouvé ? <span class="petit">(clique ou touches 1 à ' + eqs.length + ")</span></p><div class=\"cl-chips\">" +
+          eqs.map(function (e, k) { return '<button class="cl-chip" data-k="' + k + '" style="--eq:' + e.couleur + '">' + esc(e.nom) + "</button>"; }).join("") +
+          "</div></div>";
+        $$(".cl-chip").forEach(function (b) {
+          b.onclick = function () { var k = +b.dataset.k; justes[k] = !justes[k]; b.classList.toggle("on", justes[k]); };
+        });
+        $("#bAction").textContent = "Valider et voir le classement";
+        $("#bAction").onclick = valider;
+      }
+      function valider() {
+        eqs.forEach(function (e, k) { e.avant = e.score; if (justes[k]) e.score++; });
+        classement();
+      }
+      document.onkeydown = function (e) {
+        if (e.target.tagName === "INPUT") return;
+        if (e.key === " " || e.key === "Enter") { e.preventDefault(); $("#bAction").click(); }
+        else if (revele && /^[1-6]$/.test(e.key) && +e.key <= eqs.length) $$(".cl-chip")[+e.key - 1].click();
+      };
+    }
+
+    function trier() {
+      return eqs.slice().sort(function (a, b) { return b.score - a.score || a.nom.localeCompare(b.nom); });
+    }
+    function rangs(t) { // ex aequo : même rang (1, 1, 3…)
+      var r = 1;
+      return t.map(function (e, k) { if (k && e.score < t[k - 1].score) r = k + 1; return r; });
+    }
+
+    function classement() {
+      var t = trier(), rg = rangs(t), max = Math.max(1, t[0].score), dernier = i + 1 >= liste.length;
+      h('<div class="cl-haut"><span>Classement après la question ' + (i + 1) + " / " + liste.length + "</span>" + barreOutils() + "</div>" +
+        '<div class="bloc"><div class="cl-classement">' + t.map(function (e, r) {
+          return '<div class="cl-ligne" style="--eq:' + e.couleur + '"><span>' + rg[r] + '.</span><span>' + esc(e.nom) +
+            '</span><div class="barre2"><div data-w="' + (100 * e.score / max) + '" style="width:' + (100 * e.avant / max) + '%"></div></div>' +
+            '<span class="pts">' + e.score + (e.score > e.avant ? ' <span class="plus">+1</span>' : "") + "</span></div>";
+        }).join("") + "</div></div>" +
+        '<div class="rangee"><button class="btn btn-c" id="bAction">' + (dernier ? "🏆 Voir le podium" : "Question suivante →") + "</button></div>");
+      brancherOutils();
+      setTimeout(function () { $$(".barre2 > div").forEach(function (d) { d.style.width = d.dataset.w + "%"; }); }, 60);
+      $("#bAction").onclick = function () { i++; question(); };
+      document.onkeydown = function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); $("#bAction").click(); } };
+    }
+
+    function podium() {
+      var t = trier(), ordre = [1, 0, 2], hauteurs = [190, 140, 100];
+      // rangs avec ex aequo
+      var rang = rangs(t);
+      h('<div class="cl-haut"><span>Fin de la partie</span>' + barreOutils() + "</div>" +
+        '<div class="bloc"><h2 style="text-align:center;font-size:1.6em">🏆 Podium</h2><div class="cl-podium">' +
+        ordre.filter(function (k) { return t[k]; }).map(function (k) {
+          var e = t[k];
+          return '<div class="cl-marche" style="--eq:' + e.couleur + '"><div class="nom">' + esc(e.nom) + "<br>" + e.score + " pt" + (e.score > 1 ? "s" : "") + '</div>' +
+                 '<div class="socle" style="height:' + hauteurs[rang[k] - 1 < 3 ? rang[k] - 1 : 2] + 'px">' + rang[k] + "</div></div>";
+        }).join("") + "</div>" +
+        (t.length > 3 ? '<div class="cl-classement">' + t.slice(3).map(function (e, k) {
+          return '<div class="cl-ligne" style="--eq:' + e.couleur + '"><span>' + rang[k + 3] + '.</span><span>' + esc(e.nom) + '</span><span></span><span class="pts">' + e.score + "</span></div>";
+        }).join("") + "</div>" : "") +
+        '<p class="petit" style="text-align:center">' + liste.length + " questions jouées.</p></div>" +
+        '<div class="rangee"><button class="btn btn-c" id="bRejouer">↻ Nouvelle partie</button><button class="btn btn-l" id="bMenu">Menu</button></div>');
+      brancherOutils();
+      fanfare();
+      for (var c = 0; c < 80; c++) {
+        var d = document.createElement("div");
+        d.className = "confetti";
+        d.style.left = Math.random() * 100 + "vw";
+        d.style.background = CL_COULEURS[c % CL_COULEURS.length];
+        d.style.animationDuration = (2 + Math.random() * 2.5) + "s";
+        d.style.animationDelay = (Math.random() * 0.8) + "s";
+        document.body.appendChild(d);
+      }
+      setTimeout(function () { $$confetti().forEach(function (c) { c.remove(); }); }, 6000);
+      $("#bRejouer").onclick = classeReglages;
+      $("#bMenu").onclick = menu;
+      document.onkeydown = null;
+    }
+
+    question();
   }
 })();
 </script>
