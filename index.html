@@ -212,7 +212,7 @@
     <span class="badge" id="badge">Révisions</span>
     <h1 id="titre">Chargement…</h1>
     <button class="accueil" id="btnChap" hidden>← Chapitres</button>
-    <button class="accueil" id="btnMenu" hidden>☰ Menu</button>
+    <button class="accueil" id="btnMenu" hidden>↩ Entraînements</button>
   </div>
 </header>
 <main class="wrap" id="app"></main>
@@ -354,7 +354,7 @@
     });
     partiesOn = C.parties.map(function () { return true; });
     var bm = document.getElementById("btnMenu");
-    bm.hidden = false; bm.onclick = menu;
+    bm.onclick = menu;
     var bc = document.getElementById("btnChap");
     bc.hidden = false;
     bc.onclick = function () { location.search = "?niveau=" + encodeURIComponent(C.niveau); };
@@ -364,7 +364,10 @@
   function selection() { return Q.filter(function (x) { return partiesOn[x.ip]; }); }
 
   /* ---------- Menu du chapitre ---------- */
+  function boutonMenu(visible) { document.getElementById("btnMenu").hidden = !visible; }
+
   function menu() {
+    boutonMenu(false);   // déjà sur le menu du chapitre : le bouton ne servirait à rien
     document.onkeydown = null;
     quitterClasse();
     var aRevoir = memoire.lire(cleRevoir).filter(function (id) { return Q.some(function (x) { return x.id === id; }); });
@@ -417,6 +420,7 @@
 
   /* ---------- Cartes-éclair ---------- */
   function cartes(liste, modeRevoir) {
+    boutonMenu(true);
     var pile = melange(liste), total = liste.length, sues = 0, rates = {}, vues = {};
     var retournee = false;
 
@@ -495,6 +499,7 @@
   }
 
   function qcm(liste) {
+    boutonMenu(true);
     var i = 0, points = 0, erreurs = [], repondu = false;
     function afficher() {
       if (i >= liste.length) return finQcm();
@@ -595,6 +600,7 @@
   }
 
   function classeReglages() {
+    boutonMenu(true);
     quitterClasse();
     document.onkeydown = null;
     if (!cl.equipes.length) for (var k = 0; k < 6; k++) cl.equipes.push({ nom: "Équipe " + (k + 1), couleur: CL_COULEURS[k], score: 0 });
@@ -760,6 +766,7 @@
   var DU_TOUCHES = [["a", "z", "e", "r"], ["u", "i", "o", "p"]];
 
   function duelReglages() {
+    boutonMenu(true);
     quitterClasse();
     document.onkeydown = null;
     var dispo = selection().length;
