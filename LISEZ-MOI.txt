@@ -56,3 +56,10 @@ MODE CLASSE (vidéoprojecteur)
   1 bonne réponse = 1 point. Classement après chaque question, podium à la fin.
   Conseil : au vidéoprojecteur, ouvre l'adresse directe du chapitre (pas la page Google Sites),
   pour que le bouton « Plein écran » fonctionne.
+
+DUEL (deux joueurs, même écran)
+  Dans un chapitre : « Duel ». Le premier qui donne la bonne réponse marque 1 point.
+  Une erreur bloque le joueur pour la question ; l'autre peut encore répondre.
+  Ordinateur : joueur 1 = touches A Z E R, joueur 2 = U I O P, Espace = question suivante.
+  Téléphone / tablette en portrait : appareil posé à plat entre les deux joueurs,
+  la moitié du joueur 1 est retournée pour qu'il la lise en face.
