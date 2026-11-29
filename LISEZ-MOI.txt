@@ -42,7 +42,7 @@ DONNÉES DES ÉLÈVES
   navigateur de l'élève (sur son appareil).
 
 COULEURS
-  Classes  : 6e = bleu ciel · 5e = violet · 3e = rouge
+  Classes  : 6e = bleu ciel · 5e = violet · 4e = framboise (si activée) · 3e = rouge
              (accueil : boutons de niveau, bandeau ; dans un chapitre : pastille du niveau)
   Matières : Histoire = orange · Géographie = vert · EMC = bleu foncé
   Pour les changer : dans index.html, lignes COULEURS_NIVEAUX et COULEURS.

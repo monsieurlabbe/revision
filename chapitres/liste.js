@@ -14,8 +14,11 @@ window.LISTE_CHAPITRES = [
     sousTitre: "Guerre totale, génocide arménien, révolutions de 1917, traité de Versailles" },
   { id: "3e-histoire-ch2-totalitarismes", niveau: "3e", matiere: "Histoire",
     titre: "Ch. 2 – Démocraties fragilisées et expériences totalitaires dans l'Europe de l'entre-deux-guerres",
-    sousTitre: "URSS de Staline, Allemagne nazie" },
+    sousTitre: "URSS de Staline, Allemagne nazie, la France du Front populaire" },
   { id: "3e-geographie-ch1-aires-urbaines", niveau: "3e", matiere: "Géographie",
     titre: "Ch. 1 – Les aires urbaines",
-    sousTitre: "Ville-centre, périurbanisation, étalement urbain, acteurs" }
+    sousTitre: "Ville-centre, périurbanisation, étalement urbain, acteurs" },
+  { id: "3e-emc-ch1-regles-du-jeu-democratique", niveau: "3e", matiere: "EMC",
+    titre: "Ch. 1 – Les règles du jeu démocratique",
+    sousTitre: "Constitution, pouvoirs, loi, QPC, citoyenneté européenne, institutions" }
 ];
