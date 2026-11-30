@@ -9,6 +9,9 @@
   Les chapitres s'affichent dans l'ordre de cette liste.
 */
 window.LISTE_CHAPITRES = [
+  { id: "6e-geographie-ch1-monde-habite", niveau: "6e", matiere: "Géographie",
+    titre: "Ch. 1 – Le monde habité",
+    sousTitre: "Foyers de peuplement, densités, littoraux, exode rural, facteurs" },
   { id: "3e-histoire-ch1-civils-et-militaires", niveau: "3e", matiere: "Histoire",
     titre: "Ch. 1 – Civils et militaires dans la Première Guerre mondiale (1914-1918)",
     sousTitre: "Guerre totale, génocide arménien, révolutions de 1917, traité de Versailles" },

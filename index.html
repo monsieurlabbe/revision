@@ -36,6 +36,9 @@
   .partie.on { border-color: var(--c); background: var(--c-clair); }
   .partie .coche { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #bbb; flex: none; display: grid; place-items: center; font-weight: 700; color: #fff; }
   .partie.on .coche { background: var(--c); border-color: var(--c); }
+  .partie.brevet { margin-bottom: 10px; border-style: dashed; border-color: #C9A227; }
+  .partie.brevet.on { border-style: solid; background: #FFF6D6; border-color: #C9A227; }
+  .partie.brevet.on .coche { background: #C9A227; border-color: #C9A227; }
   .partie .nb { margin-left: auto; font-size: .85em; color: var(--gris); white-space: nowrap; }
 
   /* Gros boutons de mode */
@@ -261,7 +264,7 @@
   /* ---------- Chargement ---------- */
   var params = new URLSearchParams(location.search);
   var idChap = params.get("chap");
-  var C = null, Q = [], partiesOn = [], cleRevoir = "";
+  var C = null, Q = [], partiesOn = [], cleRevoir = "", brevet = false;
 
   function charger(src, ok, ko) {
     var s = document.createElement("script");
@@ -350,7 +353,7 @@
     cleRevoir = "revision:" + C.id + ":aRevoir";
     Q = [];
     C.parties.forEach(function (p, ip) {
-      p.questions.forEach(function (q, iq) { Q.push({ id: ip + "-" + iq, ip: ip, partie: p.titre, q: q.q, r: q.r, bonne: q.bonne, faux: q.faux }); });
+      p.questions.forEach(function (q, iq) { Q.push({ id: ip + "-" + iq, ip: ip, partie: p.titre, q: q.q, r: q.r, bonne: q.bonne, faux: q.faux, dnb: !!q.dnb }); });
     });
     partiesOn = C.parties.map(function () { return true; });
     var bm = document.getElementById("btnMenu");
@@ -361,7 +364,8 @@
     menu();
   }
 
-  function selection() { return Q.filter(function (x) { return partiesOn[x.ip]; }); }
+  function selection() { return Q.filter(function (x) { return partiesOn[x.ip] && (!brevet || x.dnb); }); }
+  function nbDnb() { return Q.filter(function (x) { return x.dnb; }).length; }
 
   /* ---------- Menu du chapitre ---------- */
   function boutonMenu(visible) { document.getElementById("btnMenu").hidden = !visible; }
@@ -372,10 +376,13 @@
     quitterClasse();
     var aRevoir = memoire.lire(cleRevoir).filter(function (id) { return Q.some(function (x) { return x.id === id; }); });
     h(
-      '<div class="bloc"><h2>1. Choisis ce que tu veux réviser</h2><div class="parties">' +
+      '<div class="bloc"><h2>1. Choisis ce que tu veux réviser</h2>' +
+      (nbDnb() ? '<button class="partie brevet' + (brevet ? " on" : "") + '" id="bBrevet"><span class="coche">✓</span><span><b>🎓 Spécial brevet</b> : seulement les ' +
+                 nbDnb() + ' questions essentielles</span></button>' : "") +
+      '<div class="parties">' +
       C.parties.map(function (p, i) {
         return '<button class="partie' + (partiesOn[i] ? " on" : "") + '" data-i="' + i + '"><span class="coche">✓</span><span>' +
-               esc(p.titre) + '</span><span class="nb">' + p.questions.length + " q.</span></button>";
+               esc(p.titre) + '</span><span class="nb" data-nb="' + i + '"></span></button>';
       }).join("") +
       '</div><p class="petit" id="total"></p></div>' +
       '<div class="bloc"><h2>2. Choisis ton entraînement</h2><div class="modes">' +
@@ -397,12 +404,17 @@
     );
     function majTotal() {
       var n = selection().length;
-      $("#total").textContent = n ? n + " questions sélectionnées." : "⚠️ Sélectionne au moins une partie.";
+      $$("[data-nb]").forEach(function (sp) {
+        var i = +sp.dataset.nb;
+        sp.textContent = Q.filter(function (x) { return x.ip === i && (!brevet || x.dnb); }).length + " q.";
+      });
+      $("#total").textContent = n ? n + " questions sélectionnées" + (brevet ? " (spécial brevet)." : ".") : "⚠️ Sélectionne au moins une partie.";
     }
     majTotal();
-    $$(".partie").forEach(function (b) {
+    $$(".parties .partie").forEach(function (b) {
       b.onclick = function () { var i = +b.dataset.i; partiesOn[i] = !partiesOn[i]; b.classList.toggle("on", partiesOn[i]); majTotal(); };
     });
+    if ($("#bBrevet")) $("#bBrevet").onclick = function () { brevet = !brevet; this.classList.toggle("on", brevet); majTotal(); };
     $("#mCartes").onclick = function () { if (selection().length) cartes(selection()); };
     $("#mClasse").onclick = function () { if (selection().length) classeReglages(); };
     $("#mDuel").onclick = function () { if (selection().length) duelReglages(); };

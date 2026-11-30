@@ -63,3 +63,9 @@ DUEL (deux joueurs, même écran)
   Ordinateur : joueur 1 = touches A Z E R, joueur 2 = U I O P, Espace = question suivante.
   Téléphone / tablette en portrait : appareil posé à plat entre les deux joueurs,
   la moitié du joueur 1 est retournée pour qu'il la lise en face.
+
+SPÉCIAL BREVET
+  Dans les chapitres de 3e, le bouton « 🎓 Spécial brevet » ne garde que les 20 questions
+  essentielles (marquées dnb: true dans le fichier du chapitre). Il marche avec tous les modes
+  (cartes, QCM, classe, duel) et se combine avec le choix des parties.
+  Pour changer la sélection : ajoute ou retire « dnb: true, » au début d'une question.
