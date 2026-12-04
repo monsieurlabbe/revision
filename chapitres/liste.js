@@ -9,6 +9,12 @@
   Les chapitres s'affichent dans l'ordre de cette liste.
 */
 window.LISTE_CHAPITRES = [
+  { id: "6e-histoire-ch3-premiers-etats-ecritures", niveau: "6e", matiere: "Histoire",
+    titre: "Ch. 3 – Premiers États, premières écritures",
+    sousTitre: "Cités-États de Mésopotamie, Égypte des pharaons, cunéiforme et hiéroglyphes" },
+  { id: "5e-histoire-ch2-debuts-islam", niveau: "5e", matiere: "Histoire",
+    titre: "Ch. 2 – Les débuts de l'islam",
+    sousTitre: "Muhammad, le Coran, les califats, la mosquée, les croisades" },
   { id: "6e-geographie-ch1-monde-habite", niveau: "6e", matiere: "Géographie",
     titre: "Ch. 1 – Le monde habité",
     sousTitre: "Foyers de peuplement, densités, littoraux, exode rural, facteurs" },
