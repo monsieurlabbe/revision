@@ -9,6 +9,12 @@
   Les chapitres s'affichent dans l'ordre de cette liste.
 */
 window.LISTE_CHAPITRES = [
+  { id: "6e-histoire-ch1-debuts-humanite", niveau: "6e", matiere: "Histoire",
+    titre: "Ch. 1 – Les débuts de l'humanité",
+    sousTitre: "Toumaï, Lucy, Homo sapiens, Paléolithique, art pariétal" },
+  { id: "6e-histoire-ch2-revolution-neolithique", niveau: "6e", matiere: "Histoire",
+    titre: "Ch. 2 – La révolution du Néolithique",
+    sousTitre: "Agriculture, sédentarisation, artisanat, dates, chiffres romains" },
   { id: "6e-histoire-ch3-premiers-etats-ecritures", niveau: "6e", matiere: "Histoire",
     titre: "Ch. 3 – Premiers États, premières écritures",
     sousTitre: "Cités-États de Mésopotamie, Égypte des pharaons, cunéiforme et hiéroglyphes" },
