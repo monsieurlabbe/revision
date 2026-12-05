@@ -316,16 +316,16 @@ function load(){
   if (s && typeof s === "object") {
     ["niv","sons","mode","brevet"].forEach(k => { if (k in s) d[k] = s[k]; });
     if (Array.isArray(s.types)) d.types = s.types.filter(t => TYPES[t]);
+    if (s.selv !== 2) s.sel = {}; // anciennes sauvegardes : tout était coché par défaut
     ["sel","src","off","errs","streak","best","opts"].forEach(k => { if (s[k] && typeof s[k] === "object") Object.assign(d[k], s[k]); });
   }
   Object.keys(TYPES).forEach(t => { if (s && !(s.vus || []).includes(t)) { if (!d.types.includes(t)) d.types.push(t); } }); // un type nouveau est coché par défaut
-  d.vus = Object.keys(TYPES);
+  d.vus = Object.keys(TYPES); d.selv = 2;
   if (!d.types.length) d.types = Object.keys(TYPES);
   if (!F.some(f => f.niv === d.niv)) d.niv = (Object.keys(NIVEAUX).find(n => F.some(f => f.niv === n)) || "");
   Object.keys(NIVEAUX).forEach(n => {
     const ok = chapsOf(n).map(c => c.ck);
-    d.sel[n] = Array.isArray(d.sel[n]) ? d.sel[n].filter(k => ok.includes(k)) : ok;
-    if (!d.sel[n].length) d.sel[n] = ok;
+    d.sel[n] = Array.isArray(d.sel[n]) ? d.sel[n].filter(k => ok.includes(k)) : [];
   });
   return d;
 }
@@ -357,6 +357,7 @@ function beep(ok){
 const ROMAIN = [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
 const romain = n => ROMAIN.reduce((s, [v, l]) => { while (n >= v) { s += l; n -= v; } return s; }, "");
 const siecleDe = y => y > 0 ? Math.ceil(y / 100) : -Math.ceil(-y / 100); // pas d'an 0
+const siecleTxt = f => isDate(f) && f.debut >= SIECLE_MIN ? nomSiecle(siecleDe(Math.floor(f.debut))) : "";
 const nomSiecle = s => `${romain(Math.abs(s))}${Math.abs(s) === 1 ? "er" : "e"} siècle${s < 0 ? " av. J.-C." : ""}`;
 const isDate = f => f.type === "date" && f.debut !== null;
 const SIECLE_MIN = -1000; // pas de « Quel siècle ? » pour la Préhistoire et les débuts de l'Antiquité
@@ -436,7 +437,7 @@ function makeQCM(f, pool){
     const seen = new Set([norm(f.verso)]), wrong = [];
     const add = x => { const n = norm(x); if (wrong.length < 3 && x && !seen.has(n)) { seen.add(n); wrong.push(x); } };
     shuffle(f.faux).forEach(add); others(f, pool).forEach(o => add(o.verso));
-    return {f, type:"qcm", kind:"qcm", label:"", word:f.recto, long:true, choices:shuffle([f.verso, ...wrong]).map(label => ({label, ok:label === f.verso}))};
+    return {f, type:"qcm", kind:"qcm", label:f.partie, word:f.recto, long:true, choices:shuffle([f.verso, ...wrong]).map(label => ({label, ok:label === f.verso}))};
   }
   const sens = S.opts.sens === "mix" ? (Math.random() < .5 ? "recto" : "verso") : S.opts.sens; // sens = ce qu'on montre
   const champ = sens === "recto" ? "verso" : "recto", good = f[champ], seen = new Set([norm(good)]), wrong = [];
@@ -595,10 +596,10 @@ function renderFlash(){
   const f = G.queue[0], c = colorOf(f), T = TYPES[f.type];
   const big = f.recto.length > 30 ? "qtext" : "qword";
   const front = G.front === "recto" || f.type === "question"
-    ? `<div class="${big}">${esc(f.recto)}</div><div class="qlabel">${T.ico} ${f.type === "question" ? "Quelle est la réponse ?" : esc(T.r) + " : que sais-tu de ce repère ?"}</div>`
+    ? `<div class="${big}">${esc(f.recto)}</div><div class="qlabel">${T.ico} ${f.type === "question" ? esc(f.partie) : esc(T.r) + " : que sais-tu de ce repère ?"}</div>`
     : `<div class="qtext">${esc(f.verso)}</div><div class="qlabel">${T.ico} Quel est ce repère ?</div>`;
   const back = `<div class="${big}" style="${f.type === "question" ? "font-size:1rem;color:var(--muted)" : ""}">${esc(f.recto)}</div><div class="qtext" style="font-weight:700">${f.riche ? md(f.riche) : esc(f.verso)}</div>
-    <span class="badge">${esc(f.chap)}${isDate(f) ? " · " + nomSiecle(siecleDe(Math.floor(f.debut))) : ""}</span>`;
+    <span class="badge">${esc(f.chap)}${siecleTxt(f) ? " · " + siecleTxt(f) : ""}</span>`;
   app.innerHTML = `<div class="stage">${topbar(G.done, G.total)}
     <div class="flip ${G.flipped ? "on" : ""}" id="flip" data-act="flip"><div class="inner">
       <div class="face" style="--c:${c}">${tagOf(f)}${front}<span class="tip">Clique sur la carte (ou Espace) pour la retourner</span></div>
@@ -839,7 +840,7 @@ function getHints(q){
   if (q.noHint || q.choices.length < 3) return (q.hl = out);
   out.push({t:"J'élimine deux mauvaises réponses.", fifty:true});
   const good = q.choices.find(c => c.ok).label, f = q.f;
-  if (q.type === "qcm" && good === f.recto && isDate(f)) out.push({t:`C'est au <b>${nomSiecle(siecleDe(Math.floor(f.debut)))}</b>.`});
+  if (q.type === "qcm" && good === f.recto && siecleTxt(f)) out.push({t:`C'est au <b>${siecleTxt(f)}</b>.`});
   else if (q.type === "qcm" && good === f.recto) out.push({t:`La réponse commence par « <b>${esc(good[0])}</b> ».`});
   else out.push({t: f.partie && f.partie !== REP ? `Partie : <b>${esc(f.partie)}</b>.` : `Chapitre : <b>${esc(f.chap)}</b>.`});
   return (q.hl = out);

@@ -52,7 +52,7 @@ window.CHAPITRE = {
     {
       titre: "2. Où vivent les hommes ?",
       questions: [
-        { q: "Où les densités sont-elles les plus fortes ?",
+        { q: "Dans le monde, où les densités de population sont-elles les plus fortes ?",
           r: ["Dans 2 espaces importants :",
               "- **près des littoraux** : une grande partie de la population mondiale vit à moins de 50 km d'un littoral ;",
               "- **dans les villes** : plus de la moitié de la population mondiale vit en ville, à la suite de l'**exode rural**."],
@@ -68,7 +68,7 @@ window.CHAPITRE = {
           faux: ["Le départ des habitants des villes vers les campagnes",
                  "Un voyage de vacances à la campagne",
                  "L'arrivée de touristes sur un littoral"] },
-        { q: "Où les densités sont-elles plus faibles ?",
+        { q: "Dans le monde, où les densités de population sont-elles les plus faibles ?",
           r: "Dans les **hautes montagnes**, les **climats froids ou secs** (les **déserts**) ou encore les **forêts denses**.",
           bonne: "Dans les hautes montagnes, les climats froids ou secs (déserts) et les forêts denses",
           faux: ["Sur les littoraux et dans les villes",

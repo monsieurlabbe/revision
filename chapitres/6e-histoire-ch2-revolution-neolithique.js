@@ -45,7 +45,7 @@ window.CHAPITRE = {
           r: "Vers **–10 000**, d'abord au **Proche-Orient**, puis elle **se diffuse partout dans le monde** pendant plusieurs millénaires.",
           bonne: "Vers –10 000, d'abord au Proche-Orient",
           faux: ["Vers –10 000, d'abord en Europe", "Vers –3 300, en Égypte", "Il y a 3 millions d'années, en Afrique de l'Est"] },
-        { q: "Quels sont les bouleversements sociaux importants ?",
+        { q: "Quels sont les grands bouleversements sociaux du Néolithique ?",
           r: "L'**agriculture** et l'**élevage** nourrissent davantage de personnes. La population **augmente et se sédentarise**. De nouvelles relations sociales s'installent avec l'apparition de **chefs** et de **guerres** pour protéger les constructions et les champs.",
           bonne: "La population augmente et se sédentarise ; des chefs et des guerres apparaissent",
           faux: ["La population diminue et redevient nomade",
