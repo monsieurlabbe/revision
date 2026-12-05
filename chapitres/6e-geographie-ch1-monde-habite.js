@@ -107,5 +107,18 @@ window.CHAPITRE = {
                  "Uniquement le climat"] }
       ]
     }
-  ]
+  ],
+  /* Repères du chapitre : une ligne par fiche, champs séparés par |
+       type | recto | verso | quand | indices
+     type : date, notion, personnage ou lieu.
+     quand : pour les dates (1917 · 1914-1918 · 1940-06-18 · -3300 · -52).
+     indices : pour « Qui suis-je ? », du plus difficile au plus facile, séparés par ;
+     Les questions de définition de la fiche (« Qu'est-ce que… ? ») deviennent déjà
+     des notions toutes seules : inutile de les recopier ici. */
+  reperes: `
+lieu | Asie | Le continent où vit 60 % de l'humanité
+lieu | Asie de l'Est | Un foyer de peuplement d'environ 1,6 milliard d'habitants (Chine)
+lieu | Asie du Sud | Un foyer de peuplement d'environ 2 milliards d'habitants (Inde)
+lieu | Europe | Le troisième grand foyer de peuplement
+`
 };

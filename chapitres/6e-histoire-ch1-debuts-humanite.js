@@ -18,7 +18,7 @@ window.CHAPITRE = {
           faux: ["7 millions d'années", "400 000 ans", "3 300 ans"] },
         { q: "Quand apparaissent les premiers êtres humains ?", r: "Il y a environ **3 millions d'années**.", bonne: "Il y a environ 3 millions d'années",
           faux: ["Il y a environ 7 millions d'années", "Il y a environ 400 000 ans", "Vers 3 300 avant J.-C."] },
-        { q: "Qui sont les hominidés ?",
+        { notion: "Hominidés", q: "Qui sont les hominidés ?",
           r: "Un **groupe de mammifères** pouvant **se tenir debout sur deux jambes** et dont est issu l'**Homme moderne**.",
           bonne: "Des mammifères qui peuvent se tenir debout sur deux jambes, dont est issu l'Homme moderne",
           faux: ["Les premiers agriculteurs de la Préhistoire", "Des scientifiques qui étudient les fossiles", "Des animaux disparus sans lien avec l'Homme"] },
@@ -47,7 +47,7 @@ window.CHAPITRE = {
           faux: ["La période qui va de l'écriture (–3 300) à nos jours",
                  "La période qui va de l'agriculture (–10 000) à l'écriture (–3 300)",
                  "La période qui va de la naissance de la Terre à l'apparition des dinosaures"] },
-        { q: "Qu'est-ce qu'un ou une paléontologue ?",
+        { notion: "Paléontologue", q: "Qu'est-ce qu'un ou une paléontologue ?",
           r: "Le **paléontologue étudie les restes fossiles** des êtres vivants du passé, enfouis dans les roches ou dans les sédiments géologiques.",
           bonne: "Un scientifique qui étudie les restes fossiles des êtres vivants du passé",
           faux: ["Un scientifique qui étudie les étoiles", "Un artiste qui peint sur les parois des grottes", "Un chasseur de la Préhistoire"] },
@@ -94,5 +94,24 @@ window.CHAPITRE = {
           faux: ["Une statue en bronze", "Un monument de grosses pierres", "Un objet en terre cuite"] }
       ]
     }
-  ]
+  ],
+  /* Repères du chapitre : une ligne par fiche, champs séparés par |
+       type | recto | verso | quand | indices
+     type : date, notion, personnage ou lieu.
+     quand : pour les dates (1917 · 1914-1918 · 1940-06-18 · -3300 · -52).
+     indices : pour « Qui suis-je ? », du plus difficile au plus facile, séparés par ;
+     Les questions de définition de la fiche (« Qu'est-ce que… ? ») deviennent déjà
+     des notions toutes seules : inutile de les recopier ici. */
+  reperes: `
+date | –7 millions d'années | Le fossile de Toumaï | -7000000
+date | –3,2 millions d'années | Le fossile de Lucy | -3200000
+date | –3 millions d'années | Apparition des premiers êtres humains (genre Homo), en Afrique de l'Est | -3000000
+date | –400 000 | Maîtrise du feu | -400000
+notion | Homo habilis | La première espèce du genre humain (Homo)
+notion | Biface | Un outil utilisé par Homo erectus
+personnage | Toumaï | Un fossile vieux de 7 millions d'années
+personnage | Lucy | Un fossile vieux de 3,2 millions d'années
+lieu | Afrique de l'Est | La région où apparaissent les premiers Homo
+lieu | Lascaux | Une grotte ornée de peintures : un exemple d'art pariétal
+`
 };

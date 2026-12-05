@@ -1,71 +1,84 @@
-MOTEUR DE RÉVISION – Cartes-éclair + QCM
-=========================================
+RÉVISION – « Repères » (histoire-géographie, EMC, 6e à 3e)
+==========================================================
 
 CONTENU
-  index.html                               le moteur (ne change pas d'un chapitre à l'autre)
-  chapitres/liste.js                       la liste des chapitres (page d'accueil du moteur)
-  chapitres/3e-histoire-ch2-totalitarismes.js   les questions du chapitre 2
+  index.html            le moteur du jeu (ne change pas d'un chapitre à l'autre)
+  chapitres/liste.js    la liste des chapitres proposés aux élèves
+  chapitres/<id>.js     un fichier par chapitre : les questions de la fiche de mémorisation
+                        + les repères (dates, notions, personnages, lieux)
+  chapitres/periodes.js les grandes périodes de « Range dans la bonne période »
+  chapitres/3e-...-brouillon-....js
+                        chapitres du prototype rédigés par Claude, PAS encore proposés
+                        aux élèves (absents de liste.js) : à relire avant de les activer
 
-MISE EN LIGNE (GitHub Pages)
-  1. Sur GitHub (compte monsieurlabbe), crée un dépôt public « revision ».
-  2. Dépose index.html et le dossier chapitres/ à la racine du dépôt
-     (Add file > Upload files, en gardant le dossier chapitres).
-  3. Settings > Pages > Branch : main / (root) > Save.
-  4. Au bout d'une minute, le moteur est en ligne. Trois façons de l'ouvrir :
-     - Accueil (l'élève choisit son niveau puis son chapitre) :
-         https://monsieurlabbe.github.io/revision/
-     - Accueil déjà réglé sur un niveau (pratique pour la page « 3e » du site) :
-         https://monsieurlabbe.github.io/revision/?niveau=3e
-     - Un chapitre directement :
-         https://monsieurlabbe.github.io/revision/?chap=3e-histoire-ch2-totalitarismes
-     Depuis un chapitre, le bouton « ← Chapitres » ramène à la liste du niveau.
-     Le site retient le dernier niveau choisi par l'élève.
+ADRESSES (à intégrer dans Google Sites « Par URL », cadre d'environ 900 px de haut)
+  Accueil :                        https://monsieurlabbe.github.io/revision/
+  Accueil réglé sur un niveau :    https://monsieurlabbe.github.io/revision/?niveau=3e
+  Un chapitre directement :        https://monsieurlabbe.github.io/revision/?chap=3e-histoire-ch2-totalitarismes
+  Les anciennes adresses du moteur de révision marchent toujours.
 
-INTÉGRATION DANS GOOGLE SITES
-  Insérer > Intégrer > « Par URL » > colle l'adresse ci-dessus.
-  Agrandis ensuite le cadre à environ 800 pixels de haut.
+CE QUE FAIT LE JEU
+  1. L'élève choisit son niveau, puis ses chapitres (et, s'il n'en a coché qu'un, les parties).
+     Boutons « ⭐ Mes fiches à revoir » et, en 3e, « 🎓 Spécial brevet ».
+  2. Il choisit une activité :
+     J'apprends   : cartes-éclair, liste et fiche à trous (à imprimer ou à copier)
+     Je m'entraîne: QCM, Définition ↔ notion, Qui suis-je ?, Avant ou après ?, Quel siècle ?,
+                    Range dans la bonne période
+     Je joue      : memory, défi chrono, survie, duel à deux, projection au tableau
+  3. À la fin d'une série : les fiches ratées, et une ligne avec un code pour le professeur
+     (vérifiable dans « 🎓 Espace professeur »).
+
+LES CINQ TYPES DE FICHES
+  ❓ Questions de cours : les questions du fichier du chapitre (comme avant).
+  💡 Notions : les questions de définition (« Qu'est-ce qu'une tranchée ? », « Définissez… »,
+     « Donnez la définition de… », « Que veut dire… ? ») deviennent des notions toutes seules.
+     Dans une question :  notion: "Mot",  en fait une notion (ex. « Qu'est-ce que l'Anschluss ? Quand ? »)
+     et impose le mot affiché ;  notion: false,  la garde en question.
+     Ne recopie pas dans « reperes » une notion qui est déjà une question de la fiche.
+  📅 Dates, 👤 Personnages, 📍 Lieux (et notions en plus) : dans le bloc « reperes » à la fin
+     du fichier du chapitre, une ligne par fiche :
+        type | recto | verso | quand | indices
+        date | 30 janvier 1933 | Hitler est nommé chancelier | 1933-01-30
+        lieu | Verdun | Lieu d'une bataille de 1916 | | Indice 1 ; Indice 2 ; Indice 3
+     « quand » sert à ranger les dates : 1917 · 1914-1918 · 1940-06-18 · -3300 · -3000000 à -10001
+     Les indices (facultatifs) servent à « Qui suis-je ? », du plus difficile au plus facile.
+     On peut aussi coller des lignes copiées d'un tableur (colonnes dans le même ordre).
 
 AJOUTER UN CHAPITRE
-  1. Copie le fichier du chapitre 2, renomme-le (minuscules, chiffres et tirets
-     seulement, ex. : 3e-histoire-ch3-seconde-guerre.js).
-  2. Change id (= le nom du fichier sans .js), niveau, matiere, titre et les questions.
+  1. Copie un fichier de chapitre, renomme-le (minuscules, chiffres et tirets),
+     change id (= nom du fichier sans .js), niveau, matiere, titre, titreCourt, les questions
+     et le bloc reperes.
      matiere : "Histoire" (orange), "Géographie" (vert) ou "EMC" (bleu).
-  3. Ajoute une ligne dans chapitres/liste.js (avec le bon niveau : c'est ce qui
-     le range sous 6e, 5e ou 3e sur l'accueil).
-  Pour proposer un autre niveau (ex. 4e) : dans index.html, modifie la ligne
-     var NIVEAUX = ["6e", "5e", "3e"];
-  « faux » (les mauvaises réponses du QCM) est facultatif : sans lui, le moteur
-  utilise les réponses d'autres questions du chapitre.
+  2. Ajoute une ligne dans chapitres/liste.js.
+  3. Pour « Range dans la bonne période », ajoute si besoin les périodes du niveau dans periodes.js.
+  Une erreur de frappe s'affiche en haut de l'accueil (⚠️ À vérifier dans le code).
+  La 4e apparaît toute seule dès qu'un chapitre de 4e est dans liste.js.
 
-DONNÉES DES ÉLÈVES
-  Aucune donnée n'est envoyée. Les « cartes à revoir » sont gardées dans le
-  navigateur de l'élève (sur son appareil).
-
-COULEURS
-  Classes  : 6e = bleu ciel · 5e = violet · 4e = framboise (si activée) · 3e = rouge
-             (accueil : boutons de niveau, bandeau ; dans un chapitre : pastille du niveau)
-  Matières : Histoire = orange · Géographie = vert · EMC = bleu foncé
-  Pour les changer : dans index.html, lignes COULEURS_NIVEAUX et COULEURS.
-
-MODE CLASSE (vidéoprojecteur)
-  Dans un chapitre : coche les parties, puis « Mode classe ».
-  Réglages : 2 à 6 équipes (noms modifiables), nombre de questions, chrono (10 à 45 s ou sans), son.
-  Pendant la partie, tout se fait au clavier :
-    Espace / Entrée = révéler la réponse, valider, question suivante
-    1 à 6           = cocher / décocher les équipes qui ont trouvé
-  1 bonne réponse = 1 point. Classement après chaque question, podium à la fin.
-  Conseil : au vidéoprojecteur, ouvre l'adresse directe du chapitre (pas la page Google Sites),
-  pour que le bouton « Plein écran » fonctionne.
-
-DUEL (deux joueurs, même écran)
-  Dans un chapitre : « Duel ». Le premier qui donne la bonne réponse marque 1 point.
-  Une erreur bloque le joueur pour la question ; l'autre peut encore répondre.
-  Ordinateur : joueur 1 = touches A Z E R, joueur 2 = U I O P, Espace = question suivante.
-  Téléphone / tablette en portrait : appareil posé à plat entre les deux joueurs,
-  la moitié du joueur 1 est retournée pour qu'il la lise en face.
+VÉRIFIER APRÈS UNE MODIFICATION
+  Ouvre https://monsieurlabbe.github.io/revision/test.html : toutes les lignes doivent être ✅
+  (aucun avertissement, chaque chapitre a des fiches, chaque date est lisible…).
 
 SPÉCIAL BREVET
-  Dans les chapitres de 3e, le bouton « 🎓 Spécial brevet » ne garde que les 20 questions
-  essentielles (marquées dnb: true dans le fichier du chapitre). Il marche avec tous les modes
-  (cartes, QCM, classe, duel) et se combine avec le choix des parties.
-  Pour changer la sélection : ajoute ou retire « dnb: true, » au début d'une question.
+  Garde les questions marquées  dnb: true  et toutes les dates du niveau.
+
+PROJECTION AU TABLEAU (remplace l'ancien « mode classe »)
+  Réglages : nombre de questions, équipes (ardoise sans points, ou 2 à 6 équipes aux noms
+  modifiables), temps par question (sans, 10, 20, 30 ou 45 s).
+  Espace / Entrée : révéler la réponse, puis question suivante.
+  Touches 1 à 6 (ou clic) : cocher les équipes qui ont trouvé. Podium à la fin.
+  Conseil : au vidéoprojecteur, ouvre l'adresse directe (pas la page Google Sites)
+  pour que le bouton « Plein écran » fonctionne.
+
+DUEL
+  Le premier qui donne la bonne réponse marque 1 point ; une erreur fait passer son tour.
+  Ordinateur : joueur 1 = A Z E R, joueur 2 = U I O P.
+  Téléphone ou tablette en portrait : posé à plat entre les deux joueurs,
+  la moitié du joueur 1 est retournée.
+
+DONNÉES DES ÉLÈVES
+  Rien n'est envoyé. La progression (fiches acquises, à revoir, records) reste dans le
+  navigateur de l'élève. Le nom tapé pour le récapitulatif n'est jamais enregistré.
+
+COULEURS
+  Niveaux : 6e bleu ciel · 5e violet · 4e prune · 3e rouge (ligne NIVEAUX dans index.html)
+  Matières : Histoire orange · Géographie vert · EMC bleu (ligne MATIERES dans index.html)

@@ -1,12 +1,10 @@
 /*
-  Liste des chapitres proposés sur la page d'accueil du moteur.
+  Liste des chapitres proposés aux élèves, dans l'ordre d'affichage.
   Pour ajouter un chapitre : créer son fichier dans ce dossier, puis ajouter une ligne ici.
-    id       = nom du fichier sans ".js"
-    niveau   = "6e", "5e" ou "3e"
-    matiere  = "Histoire", "Géographie" ou "EMC"
-    titre    = ce qui s'affiche sur le bouton
-    sousTitre (facultatif) = petite ligne sous le titre
-  Les chapitres s'affichent dans l'ordre de cette liste.
+  Le jeu n'utilise que « id » (= nom du fichier sans ".js").
+  Le titre, le niveau et la matière affichés viennent du fichier du chapitre
+  (titreCourt, niveau, matiere) : c'est là qu'il faut les modifier.
+  Les autres champs ci-dessous servent seulement à t'y retrouver.
 */
 window.LISTE_CHAPITRES = [
   { id: "6e-histoire-ch1-debuts-humanite", niveau: "6e", matiere: "Histoire",

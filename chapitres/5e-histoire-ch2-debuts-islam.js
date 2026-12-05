@@ -62,13 +62,13 @@ window.CHAPITRE = {
           r: "Au **VIIe siècle**, dans la **péninsule arabique** : **Muhammad** commence à prêcher à **La Mecque** vers 610. En **622**, il part s'installer à **Médine** (l'**Hégire**), où se forme la première communauté musulmane.",
           bonne: "Au VIIe siècle, en Arabie (La Mecque, puis Médine en 622)",
           faux: ["Au Ier siècle, à Jérusalem", "Au XIe siècle, à Bagdad", "Au VIIe siècle, à Rome"] },
-        { q: "Qu'est-ce que l'Hégire ? Datez cet événement.",
+        { notion: "Hégire", q: "Qu'est-ce que l'Hégire ? Datez cet événement.",
           r: "Le **départ de Muhammad de La Mecque pour Médine**, en **622**. C'est l'**événement fondateur de l'islam** : il marque le **début du calendrier musulman**.",
           bonne: "Le départ de Muhammad de La Mecque pour Médine, en 622",
           faux: ["La mort de Muhammad, en 632", "La prise de Jérusalem par Saladin, en 1187", "Le début des croisades, en 1096"] },
         { q: "Donnez la date de la mort de Muhammad.", r: "**632**.", bonne: "632",
           faux: ["622", "661", "750"] },
-        { q: "Donnez la définition de calife et de califat.",
+        { notion: "Calife et califat", q: "Donnez la définition de calife et de califat.",
           r: "**Calife** : chef **religieux, politique et militaire**, à l'image de Muhammad. Le **territoire** sous domination arabo-musulmane s'appelle un **califat**.",
           bonne: "Calife : chef religieux, politique et militaire ; califat : le territoire qu'il gouverne",
           faux: ["Calife : la personne qui appelle à la prière ; califat : la mosquée",
@@ -128,7 +128,7 @@ window.CHAPITRE = {
           r: "Le **mur de la qibla** indique la **direction de La Mecque**, vers laquelle les musulmans prient.",
           bonne: "Le mur qui indique la direction de La Mecque",
           faux: ["La tour d'où l'on appelle à la prière", "La niche où se tient le calife", "La fontaine pour les ablutions"] },
-        { q: "Qu'est-ce qu'un minaret et un muezzin ?",
+        { notion: "Minaret et muezzin", q: "Qu'est-ce qu'un minaret et un muezzin ?",
           r: "Le **minaret** est la **tour** du haut de laquelle le **muezzin** lance l'**appel à la prière**.",
           bonne: "Le minaret est la tour d'où le muezzin lance l'appel à la prière",
           faux: ["Le minaret est la niche de prière ; le muezzin est le calife",
@@ -159,5 +159,31 @@ window.CHAPITRE = {
           faux: ["1099", "1258", "632"] }
       ]
     }
-  ]
+  ],
+  /* Repères du chapitre : une ligne par fiche, champs séparés par |
+       type | recto | verso | quand | indices
+     type : date, notion, personnage ou lieu.
+     quand : pour les dates (1917 · 1914-1918 · 1940-06-18 · -3300 · -52).
+     indices : pour « Qui suis-je ? », du plus difficile au plus facile, séparés par ;
+     Les questions de définition de la fiche (« Qu'est-ce que… ? ») deviennent déjà
+     des notions toutes seules : inutile de les recopier ici. */
+  reperes: `
+date | 622 | L'Hégire : Muhammad quitte La Mecque pour Médine | 622
+date | 632 | Mort de Muhammad | 632
+date | 661-750 | L'Empire omeyyade (capitale Damas) | 661-750
+date | 750-1258 | L'Empire abbasside (capitale Bagdad) | 750-1258
+date | 1096-1099 | La première croisade | 1096-1099
+date | 1187 | Prise de Jérusalem par Saladin | 1187
+date | 1258 | Prise de Bagdad par les Mongols | 1258
+notion | Sîra | Le récit de la vie de Muhammad
+notion | Les 5 piliers de l'islam | Les règles à respecter pour les musulmans
+personnage | Muhammad | Le prophète de l'islam |  | Je commence à prêcher à La Mecque vers 610 ; En 622, je pars m'installer à Médine : c'est l'Hégire ; Je suis le prophète de l'islam, mort en 632
+personnage | Ali | Celui que les chiites considèrent, avec ses descendants, comme le seul successeur de Muhammad
+personnage | Saladin | Celui qui prend Jérusalem en 1187
+lieu | La Mecque | La ville où Muhammad commence à prêcher, vers 610 |  | Je suis une ville de la péninsule arabique ; Muhammad y commence à prêcher vers 610 ; Les musulmans prient tournés vers moi
+lieu | Médine | La ville où Muhammad s'installe en 622 et où se forme la première communauté musulmane |  | Je suis une ville de la péninsule arabique ; Muhammad s'y installe en 622 ; La première communauté musulmane s'y forme
+lieu | Damas | La capitale de l'Empire omeyyade |  | Je suis une capitale ; Ma dynastie règne de 661 à 750 ; Je suis la capitale des Omeyyades
+lieu | Bagdad | La capitale de l'Empire abbasside, prise par les Mongols en 1258 |  | Je suis la capitale d'un califat de 750 à 1258 ; Les Mongols me prennent en 1258 ; Je suis la capitale des Abbassides
+lieu | Jérusalem | La ville de Terre sainte prise par Saladin en 1187 |  | Je suis au cœur de la Terre sainte ; Les croisés veulent me délivrer ; Saladin me prend en 1187
+`
 };

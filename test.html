@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Test du jeu Repères</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:800px;margin:20px auto;padding:0 12px}
+li.ok::marker{content:"✅ "} li.ko::marker{content:"❌ "} li.ko{color:#b91c1c;font-weight:700}
+iframe{display:none}
+</style>
+</head>
+<body>
+<h1>Test du jeu Repères</h1>
+<p>Ouvre cette page après avoir modifié un chapitre : tout doit être ✅. Elle ne change rien et n'enregistre rien.</p>
+<ul id="res"><li>Chargement…</li></ul>
+<iframe id="jeu" src="index.html#test"></iframe>
+<script>
+const res = document.getElementById("res"), out = [];
+const ok = (cond, txt) => out.push(`<li class="${cond ? "ok" : "ko"}">${txt}</li>`);
+const fiche = (recto, quand) => ({type:"date", recto, debut:quand[0], fin:quand[1]});
+function tester(t){
+  // les chapitres
+  ok(t.WARN.length === 0, t.WARN.length ? "Avertissements : " + t.WARN.join(" · ") : "Aucun avertissement au chargement");
+  const vides = (frames[0].LISTE_CHAPITRES || []).filter(c => !t.F.some(f => f.ck === c.id)).map(c => c.id);
+  ok(!vides.length, vides.length ? "Chapitres sans aucune fiche : " + vides.join(", ") : "Chaque chapitre de liste.js a des fiches");
+  const sansAnnee = t.F.filter(f => f.type === "date" && f.debut === null).map(f => f.recto);
+  ok(!sansAnnee.length, sansAnnee.length ? "Dates sans année lisible : " + sansAnnee.join(", ") : "Chaque date a une année lisible");
+  // lecture des dates
+  const q = t.lireQuand;
+  ok(q("1917").debut === 1917 && q("1914-1918").fin > 1918 && q("1914-1918").fin < 1919, "Dates : 1917 et 1914-1918");
+  ok(q("1940-06-18").debut > 1940.4 && q("1940-06-18").debut < 1940.5, "Dates : 1940-06-18 tombe en juin");
+  ok(q("-3300").debut === -3300 && q("-3000000 à -10001").fin < -10000, "Dates avant J.-C. : -3300 et -3000000 à -10001");
+  ok(q("vers 1500") === null, "Une date illisible est signalée");
+  // questions de définition → notions
+  const d = t.defTerm;
+  ok(d("Qu'est-ce qu'une tranchée ?") === "Tranchée", "« Qu'est-ce qu'une tranchée ? » → Tranchée");
+  ok(d("Donnez la définition de l'agriculture.") === "Agriculture", "« Donnez la définition de l'agriculture. » → Agriculture");
+  ok(d("Que veut dire abroger ?") === "Abroger" && d("Que veut dire « laïque » ?") === "Laïque", "« Que veut dire… ? » → le mot");
+  ok(d("Qu'est-ce que la Grande Terreur ? Quand ?") === null && d("Qu'est-ce qui provoque la crise de 1914 ?") === null, "Les questions doubles ou « Qu'est-ce qui… » restent des questions");
+  // « Avant ou après ? » ne propose que des dates séparées dans le temps
+  ok(t.poolFor("avant", [fiche("1917-1922", [1917, 1922.999]), fiche("1922", [1922, 1922.999])]).length === 0, "Avant ou après : deux dates qui se chevauchent ne lancent pas l'activité");
+  ok(t.poolFor("avant", [fiche("1922", [1922, 1922.999]), fiche("1933", [1933, 1933.999])]).length === 2, "Avant ou après : deux dates séparées sont gardées");
+  // une partie décochée ne compte que si un seul chapitre est coché
+  const S = t.S, niv = S.niv, chaps = [...new Set(t.F.filter(f => f.niv === niv).map(f => f.ck))];
+  const sauve = JSON.stringify({sel:S.sel[niv], off:S.off, src:S.src[niv], brevet:S.brevet, types:S.types});
+  S.src[niv] = ""; S.brevet = false; S.types = Object.keys({question:1, date:1, notion:1, personnage:1, lieu:1});
+  S.sel[niv] = chaps; const tout = t.getPool().length;
+  S.off = {[chaps[0]]: [t.F.find(f => f.ck === chaps[0]).partie]};
+  ok(chaps.length < 2 || t.getPool().length === tout, "Une partie décochée ne cache rien quand plusieurs chapitres sont cochés");
+  Object.assign(S, (b => ({off:b.off, brevet:b.brevet, types:b.types}))(JSON.parse(sauve)));
+  const b = JSON.parse(sauve); S.sel[niv] = b.sel; S.src[niv] = b.src;
+  res.innerHTML = out.join("") + `<li class="ok">${t.F.length} fiches chargées</li>`;
+}
+let essais = 0;
+(function attendre(){
+  const t = frames[0] && frames[0].__t;
+  if (t && t.S) return tester(t);
+  if (++essais > 100) { res.innerHTML = '<li class="ko">Le jeu ne s\'est pas chargé (index.html ou chapitres/liste.js introuvable ?)</li>'; return; }
+  setTimeout(attendre, 100);
+})();
+</script>
+</body>
+</html>

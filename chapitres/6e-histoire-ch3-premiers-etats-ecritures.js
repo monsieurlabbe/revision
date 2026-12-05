@@ -124,5 +124,25 @@ window.CHAPITRE = {
           faux: ["De 476 à 1492", "De 3500 av. J.-C. à 3100 av. J.-C.", "De 1492 à 1789"] }
       ]
     }
-  ]
+  ],
+  /* Repères du chapitre : une ligne par fiche, champs séparés par |
+       type | recto | verso | quand | indices
+     type : date, notion, personnage ou lieu.
+     quand : pour les dates (1917 · 1914-1918 · 1940-06-18 · -3300 · -52).
+     indices : pour « Qui suis-je ? », du plus difficile au plus facile, séparés par ;
+     Les questions de définition de la fiche (« Qu'est-ce que… ? ») deviennent déjà
+     des notions toutes seules : inutile de les recopier ici. */
+  reperes: `
+date | Vers –3 500 | Apparition des premières cités, en Mésopotamie | -3500
+date | –3 300 | Invention de l'écriture en Mésopotamie : début de l'Histoire et de l'Antiquité | -3300
+date | Vers –3 100 | Unification de la Haute et de la Basse-Égypte sous un seul roi | -3100
+date | 476 | Fin de l'Antiquité | 476
+notion | Fonctionnaire | Une personne qui travaille au service de l'État, comme les scribes
+notion | Pictogrammes | Les premiers signes d'écriture : des dessins
+notion | Hiéroglyphes | L'écriture égyptienne, sur des papyrus ou gravée sur les murs des temples et des tombeaux
+personnage | Osiris | Un dieu égyptien
+lieu | Mésopotamie | La région entre le Tigre et l'Euphrate où naissent les premières cités et l'écriture |  | Je suis une région du Proche-Orient ; Mon nom veut dire « entre les fleuves » : le Tigre et l'Euphrate ; Les premières cités et l'écriture y apparaissent vers –3 300
+lieu | Uruk | Un exemple de cité-État de Mésopotamie |  | Je suis une ville indépendante qui se gouverne elle-même ; Je me trouve en Mésopotamie ; Je suis l'exemple de cité-État étudié en classe
+lieu | Le Nil | Le fleuve qui traverse l'Égypte et dépose un limon fertile lors des crues |  | Je traverse un pays de désert ; Mes crues déposent un limon fertile ; Sans moi, pas d'Égypte des pharaons
+`
 };

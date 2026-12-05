@@ -97,7 +97,7 @@ window.CHAPITRE = {
           faux: ["Par des plans décennaux (plans de 10 ans)", "En laissant faire le marché et la concurrence", "Par des plans annuels décidés par chaque usine"] },
         { q: "Quelle est la police politique soviétique ?", r: "L'**OGPU**, puis le **NKVD**.", bonne: "L'OGPU, puis le NKVD",
           faux: ["La Gestapo", "Les SS", "Les SA"] },
-        { dnb: true, q: "Qu'est-ce que la Grande Terreur ? Quand ?",
+        { dnb: true, notion: "Grande Terreur", q: "Qu'est-ce que la Grande Terreur ? Quand ?",
           r: "Une vague de répression de masse (arrestations, exécutions, déportations) en **1937 – 1938**.",
           bonne: "Une vague de répression de masse en 1937-1938",
           faux: ["La collectivisation des terres en 1929", "La guerre civile de 1917-1922", "Un pogrom contre les Juifs en 1938"] },
@@ -144,7 +144,7 @@ window.CHAPITRE = {
           r: "La **supériorité de la race aryenne** et l'**antisémitisme** (**haine des Juifs**).",
           bonne: "La supériorité de la « race aryenne » et l'antisémitisme",
           faux: ["L'égalité de tous les peuples", "La lutte des classes et la fin de la propriété privée", "La supériorité des peuples slaves"] },
-        { q: "Qu'appelle-t-on les Aryens ?",
+        { notion: "Aryens", q: "Qu'appelle-t-on les Aryens ?",
           r: "Une **race inventée** par les théoriciens racistes, d'où seraient issus les Allemands. Les nazis la considèrent comme **pure et supérieure**.",
           bonne: "Une race inventée par les théoriciens racistes, que les nazis considèrent comme pure et supérieure",
           faux: ["Les opposants politiques au nazisme", "La police politique nazie", "Les soldats de l'armée allemande en 1918"] },
@@ -187,11 +187,11 @@ window.CHAPITRE = {
           faux: ["Kaiser (l'empereur)", "Petit père des peuples", "Président de la République"] },
         { q: "Comment s'appelle le régime d'Hitler (1933 – 1945) ?", r: "Le **IIIe Reich**.", bonne: "Le IIIe Reich",
           faux: ["La République de Weimar", "Le IIe Reich", "L'URSS"] },
-        { q: "Qui sont les SA (Sturmabteilung) ?",
+        { notion: "SA (Sturmabteilung)", q: "Qui sont les SA (Sturmabteilung) ?",
           r: "Les **sections d'assaut** : le service d'ordre du parti nazi jusqu'en 1934, en **uniforme brun**.",
           bonne: "Les sections d'assaut du parti nazi, en uniforme brun",
           faux: ["Les escouades de protection d'Hitler, en uniforme noir", "La police politique soviétique", "L'organisation de jeunesse nazie"] },
-        { q: "Qui sont les SS (Schutzstaffel) ?",
+        { notion: "SS (Schutzstaffel)", q: "Qui sont les SS (Schutzstaffel) ?",
           r: "Les **escouades de protection** : service d'ordre du parti nazi, chargé de la **protection d'Hitler**, en **uniforme noir**.",
           bonne: "Les escouades de protection d'Hitler, en uniforme noir",
           faux: ["Les sections d'assaut du parti nazi, en uniforme brun", "La police politique soviétique", "Les soldats spartakistes de 1919"] },
@@ -213,10 +213,10 @@ window.CHAPITRE = {
           r: "Une **émeute sanglante** dirigée contre une **minorité ethnique ou religieuse**.",
           bonne: "Une émeute sanglante dirigée contre une minorité ethnique ou religieuse",
           faux: ["Un camp de travail soviétique", "Une loi qui exclut les Juifs de la société", "Un procès truqué contre des opposants"] },
-        { dnb: true, q: "Qu'est-ce que la Nuit de Cristal ? Quand ?", r: "Un **pogrom** contre les Juifs d'Allemagne, en **1938**.",
+        { dnb: true, notion: "Nuit de Cristal", q: "Qu'est-ce que la Nuit de Cristal ? Quand ?", r: "Un **pogrom** contre les Juifs d'Allemagne, en **1938**.",
           bonne: "Un pogrom contre les Juifs d'Allemagne, en 1938",
           faux: ["L'assassinat des dirigeants des SA, en 1934", "L'incendie du Parlement, en 1933", "Un procès de Moscou, en 1937"] },
-        { q: "Qu'est-ce que l'Anschluss ? Quand ?",
+        { notion: "Anschluss", q: "Qu'est-ce que l'Anschluss ? Quand ?",
           r: "L'**annexion de l'Autriche** par l'Allemagne en **1938**, pour agrandir l'« **espace vital** ».",
           bonne: "L'annexion de l'Autriche en 1938, pour agrandir l'« espace vital »",
           faux: ["L'invasion de la Pologne en 1939", "Un traité de paix avec la France en 1938", "La collectivisation des terres allemandes en 1933"] },
@@ -262,7 +262,7 @@ window.CHAPITRE = {
           faux: ["Léon Blum devient président du Conseil ; la droite manifeste contre lui",
                  "Les ouvriers occupent les usines ; le patronat signe des accords",
                  "Hitler est nommé chancelier ; la France déclare la guerre"] },
-        { dnb: true, q: "Qu'est-ce que le Front populaire ? Qui sont ses principaux leaders ?",
+        { dnb: true, notion: "Front populaire", q: "Qu'est-ce que le Front populaire ? Qui sont ses principaux leaders ?",
           r: ["Le Front populaire est une **alliance des partis de gauche** formée en **1935** :",
               "- le **Parti communiste (PCF)** avec **Maurice Thorez** ;",
               "- la **SFIO** avec **Léon Blum** ;",
@@ -283,7 +283,7 @@ window.CHAPITRE = {
           faux: ["Les ligues prennent le pouvoir par la force",
                  "Les ouvriers partent tous en vacances à la mer",
                  "Le gouvernement interdit les syndicats"] },
-        { dnb: true, q: "Que sont les accords de Matignon ?",
+        { dnb: true, notion: "Accords de Matignon", q: "Que sont les accords de Matignon ?",
           r: ["Les accords de Matignon sont signés le **7 juin 1936** entre le **patronat**, la **CGT** et le **gouvernement** pour **mettre fin aux grèves**. Ils prévoient :",
               "- des **salaires augmentés** de 15 % pour les moins élevés et de 7 % pour les plus élevés ;",
               "- la **liberté d'opinion** et le **droit d'adhérer à un syndicat** ;",
@@ -334,5 +334,60 @@ window.CHAPITRE = {
                  "La fin définitive du chômage"] }
       ]
     }
-  ]
+  ],
+  /* Repères du chapitre : une ligne par fiche, champs séparés par |
+       type | recto | verso | quand | indices
+     type : date, notion, personnage ou lieu.
+     quand : pour les dates (1917 · 1914-1918 · 1940-06-18 · -3300 · -52).
+     indices : pour « Qui suis-je ? », du plus difficile au plus facile, séparés par ;
+     Les questions de définition de la fiche (« Qu'est-ce que… ? ») deviennent déjà
+     des notions toutes seules : inutile de les recopier ici. */
+  reperes: `
+date | 9 novembre 1918 | Fin de l'Empire allemand et début de la République de Weimar | 1918-11-09
+date | 1917-1922 | La guerre civile russe | 1917-1922
+date | 1922 | Création de l'URSS | 1922
+date | 1923 | Hitler échoue à prendre le pouvoir par la force : le coup d'État de Munich | 1923
+date | 1924 | Mort de Lénine : Staline arrive au pouvoir | 1924
+date | 1929 | Collectivisation des terres en URSS | 1929
+date | Octobre 1929 | Début de la grave crise économique qui frappe l'Allemagne | 1929-10-24
+date | 30 janvier 1933 | Hitler est nommé chancelier | 1933-01-30
+date | 27-28 février 1933 | Incendie du Parlement (Reichstag) | 1933-02-27
+date | Mars 1933 | Hitler obtient les pleins pouvoirs | 1933-03-23
+date | 6 février 1934 | Une manifestation des ligues d'extrême droite tourne à l'émeute | 1934-02-06
+date | 30 juin 1934 | La Nuit des longs couteaux : les dirigeants des SA sont assassinés | 1934-06-30
+date | 1935 | Lois de Nuremberg : exclusion et persécution des Juifs | 1935
+date | 1936-1938 | Les procès de Moscou | 1936-1938
+date | Mai 1936 | Victoire du Front populaire ; Léon Blum devient président du Conseil | 1936-05-03
+date | 7 juin 1936 | Accords de Matignon | 1936-06-07
+date | Juin 1936 | Lois sociales : semaine de 40 heures et 2 semaines de congés payés | 1936-06-20
+date | 1937-1938 | La Grande Terreur en URSS | 1937-1938
+date | Juin 1937 | Démission de Léon Blum | 1937-06-21
+date | Mars 1938 | L'Anschluss : annexion de l'Autriche par l'Allemagne | 1938-03-12
+date | Novembre 1938 | La Nuit de Cristal ; Daladier revient sur la semaine de 40 heures | 1938-11-09
+date | Septembre 1939 | Hitler envahit la Pologne | 1939-09-01
+notion | URSS | Union des républiques socialistes soviétiques, créée en 1922
+notion | PCUS | Le Parti communiste d'Union soviétique, parti unique en URSS
+notion | Collectivisation | Les paysans doivent travailler dans des fermes collectives, les kolkhozes
+notion | Plans quinquennaux | Des plans de 5 ans par lesquels l'État dirige l'économie
+notion | NKVD | La police politique soviétique (après l'OGPU)
+notion | Komsomol | Une organisation qui embrigade la jeunesse soviétique, comme les Pionniers
+notion | Goulag | Les camps de travail soviétiques
+notion | NSDAP | Le parti nazi, parti unique en Allemagne
+notion | Mein Kampf | Le livre écrit par Hitler en prison : « Mon combat »
+notion | Führer | Le titre pris par Hitler en 1934 : le guide
+notion | IIIe Reich | Le régime d'Hitler (1933-1945)
+notion | Jeunesses hitlériennes | L'organisation qui embrigade la jeunesse allemande
+notion | Grèves joyeuses | Les ouvriers occupent les usines dans une ambiance festive après les élections de mai 1936
+notion | CGT | Confédération générale du travail : le principal syndicat
+personnage | Lénine | Chef des bolcheviks, il dirige la Russie de 1917 à 1924 |  | Je suis le chef des bolcheviks ; Je dirige la Russie à partir d'octobre 1917 ; Je crée l'URSS en 1922 et meurs en 1924
+personnage | Staline | Le dirigeant de l'URSS de 1924 à 1953 |  | J'ai écarté mon rival Trotski ; Mes opposants sont éliminés lors de procès truqués ; On me surnomme le « Petit père des peuples »
+personnage | Trotski | Le rival écarté par Staline
+personnage | Adolf Hitler | Chef du parti nazi, Führer du IIIe Reich (1933-1945) |  | J'échoue à prendre le pouvoir par la force en 1923 ; J'écris Mein Kampf en prison ; Je suis nommé chancelier le 30 janvier 1933
+personnage | Goebbels | Le ministre de la Propagande nazi
+personnage | Franco | Le dictateur espagnol aidé par Hitler de 1936 à 1939
+personnage | Léon Blum | Leader de la SFIO, président du Conseil du Front populaire en 1936 |  | Je dirige la SFIO ; Je deviens président du Conseil en mai 1936 ; Je démissionne en juin 1937
+personnage | Maurice Thorez | Le leader du Parti communiste (PCF) au sein du Front populaire
+personnage | Édouard Daladier | Leader du Parti radical, il met fin au Front populaire en 1938
+lieu | Dachau | Un exemple de camp de concentration nazi
+`
 };

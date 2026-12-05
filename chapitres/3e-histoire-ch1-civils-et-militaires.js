@@ -157,7 +157,7 @@ window.CHAPITRE = {
                  "La Russie signe le traité de Versailles"] },
         { q: "Qui est le chef des bolcheviks ?", r: "**Lénine**.", bonne: "Lénine",
           faux: ["Nicolas II", "Karl Marx", "Talat Pacha"] },
-        { q: "Qui sont les bolcheviks ?",
+        { notion: "Bolcheviks", q: "Qui sont les bolcheviks ?",
           r: "Militants du parti ouvrier social-démocrate fondé par **Lénine**, favorables à une **révolution communiste**.",
           bonne: "Les militants du parti de Lénine, favorables à une révolution communiste",
           faux: ["Les soldats fidèles au tsar Nicolas II", "Les conseils d'ouvriers, de paysans et de soldats", "Les soldats français de la Grande Guerre"] },
@@ -220,5 +220,30 @@ window.CHAPITRE = {
                  "Les frontières de 1914 sont conservées sans changement"] }
       ]
     }
-  ]
+  ],
+  /* Repères du chapitre : une ligne par fiche, champs séparés par |
+       type | recto | verso | quand | indices
+     type : date, notion, personnage ou lieu.
+     quand : pour les dates (1917 · 1914-1918 · 1940-06-18 · -3300 · -52).
+     indices : pour « Qui suis-je ? », du plus difficile au plus facile, séparés par ;
+     Les questions de définition de la fiche (« Qu'est-ce que… ? ») deviennent déjà
+     des notions toutes seules : inutile de les recopier ici. */
+  reperes: `
+date | 1914-1918 | La Première Guerre mondiale (28 juillet 1914 – 11 novembre 1918) | 1914-1918
+date | Avril 1915 | Début du génocide arménien | 1915-04-01
+date | 1916 | Bataille de Verdun | 1916
+date | Février 1917 | Première phase de la révolution russe : le tsar Nicolas II abdique | 1917-02-15
+date | Avril 1917 | Entrée en guerre des États-Unis | 1917-04-15
+date | Octobre 1917 | Les bolcheviks de Lénine prennent le pouvoir en Russie | 1917-10-25
+date | 11 novembre 1918 | Armistice : fin des combats de la Première Guerre mondiale | 1918-11-11
+date | Juin 1919 | Signature du traité de Versailles | 1919-06-28
+notion | Munitionnettes | Les femmes qui travaillent dans les usines d'armement
+notion | Diktat | Le surnom du traité de Versailles en Allemagne
+notion | SDN (Société des Nations) | L'organisation chargée de maintenir la paix dans le monde, créée par le traité de Versailles
+notion | Droit des peuples à disposer d'eux-mêmes | Le principe qui réorganise l'Europe après la guerre : un peuple = un pays
+personnage | Georges Clemenceau | Chef du gouvernement français de 1917 à 1920, surnommé le « Père la Victoire » |  | Je suis chef du gouvernement français de 1917 à 1920 ; Je représente la France lors des négociations de paix ; On me surnomme le « Père la Victoire »
+personnage | Talat Pacha | Le ministre de l'Intérieur ottoman qui planifie le génocide arménien
+personnage | Nicolas II | Le tsar de Russie, obligé d'abdiquer en février 1917
+lieu | Verdun | Lieu d'une bataille de 1916 où 60 millions d'obus ont été tirés |  | Je suis une ville de la Meuse ; En 1916, Français et Allemands s'y affrontent ; 60 millions d'obus y sont tirés
+`
 };

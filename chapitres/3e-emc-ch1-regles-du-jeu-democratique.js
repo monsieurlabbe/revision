@@ -20,7 +20,7 @@ window.CHAPITRE = {
                  "Un traité qui organise l'Union européenne"] },
         { dnb: true, q: "Quand la Constitution actuelle a-t-elle été adoptée ?", r: "En **1958**.", bonne: "En 1958",
           faux: ["En 1789", "En 1946", "En 1981"] },
-        { dnb: true, q: "Que veut dire « laïque » ?",
+        { dnb: true, notion: "République laïque", q: "Que veut dire « laïque » ?",
           r: "L'État est **indépendant des religions** : il **n'en favorise aucune** et garantit la **liberté de croire ou de ne pas croire**.",
           bonne: "L'État est indépendant des religions, n'en favorise aucune et garantit la liberté de croire ou de ne pas croire",
           faux: ["L'État interdit toutes les religions",
@@ -122,15 +122,15 @@ window.CHAPITRE = {
           faux: ["Au suffrage universel direct, par tous les citoyens, pour 5 ans",
                  "Ils sont nommés par le président de la République",
                  "Par les députés de l'Assemblée nationale, pour 9 ans"] },
-        { dnb: true, q: "Quel est le rôle du Conseil constitutionnel ?",
+        { dnb: true, notion: "Conseil constitutionnel", q: "Quel est le rôle du Conseil constitutionnel ?",
           r: "Il **vérifie que les lois respectent la Constitution**.",
           bonne: "Il vérifie que les lois respectent la Constitution",
           faux: ["Il vote les lois", "Il nomme le Premier ministre", "Il juge les crimes"] },
-        { q: "Quel est le rôle du Conseil européen ?",
+        { notion: "Conseil européen", q: "Quel est le rôle du Conseil européen ?",
           r: "Il réunit les **chefs d'État ou de gouvernement** et fixe les **grandes orientations** de l'UE.",
           bonne: "Il réunit les chefs d'État ou de gouvernement et fixe les grandes orientations",
           faux: ["Il réunit 720 députés élus et vote les lois", "Il gère l'euro", "Il fait respecter le droit de l'UE"] },
-        { dnb: true, q: "Quel est le rôle de la Commission européenne ?",
+        { dnb: true, notion: "Commission européenne", q: "Quel est le rôle de la Commission européenne ?",
           r: "**27 commissaires** : elle **propose les lois et les applique**.",
           bonne: "Elle propose les lois et les applique (27 commissaires)",
           faux: ["Elle réunit les ministres des États membres", "Elle gère l'euro", "Elle juge les citoyens européens"] },
@@ -146,13 +146,31 @@ window.CHAPITRE = {
           faux: ["La Commission européenne et la Banque centrale européenne",
                  "Le Conseil européen et la Cour de justice de l'UE",
                  "L'Assemblée nationale et le Sénat"] },
-        { q: "Quel est le rôle de la Cour de justice de l'UE ?",
+        { notion: "Cour de justice de l'UE", q: "Quel est le rôle de la Cour de justice de l'UE ?",
           r: "Elle **fait respecter le droit de l'UE**.", bonne: "Elle fait respecter le droit de l'UE",
           faux: ["Elle gère l'euro", "Elle propose les lois", "Elle élit le président de la Commission"] },
-        { q: "Quel est le rôle de la Banque centrale européenne (BCE) ?",
+        { notion: "BCE (Banque centrale européenne)", q: "Quel est le rôle de la Banque centrale européenne (BCE) ?",
           r: "Elle **gère l'euro** (politique monétaire).", bonne: "Elle gère l'euro (politique monétaire)",
           faux: ["Elle vote le budget de l'UE", "Elle fait respecter le droit de l'UE", "Elle fixe les grandes orientations"] }
       ]
     }
-  ]
+  ],
+  /* Repères du chapitre : une ligne par fiche, champs séparés par |
+       type | recto | verso | quand | indices
+     type : date, notion, personnage ou lieu.
+     quand : pour les dates (1917 · 1914-1918 · 1940-06-18 · -3300 · -52).
+     indices : pour « Qui suis-je ? », du plus difficile au plus facile, séparés par ;
+     Les questions de définition de la fiche (« Qu'est-ce que… ? ») deviennent déjà
+     des notions toutes seules : inutile de les recopier ici. */
+  reperes: `
+date | 1958 | Adoption de la Constitution actuelle | 1958
+notion | Souveraineté nationale | Elle appartient au peuple, qui l'exerce par ses représentants élus et par le référendum
+notion | Pouvoir législatif | Voter les lois (Parlement)
+notion | Pouvoir exécutif | Faire appliquer les lois (président, Gouvernement)
+notion | Pouvoir judiciaire | Juger en appliquant les lois (juges, tribunaux)
+notion | Motion de censure | Le moyen pour l'Assemblée nationale de renverser le Gouvernement
+notion | Sénat | 348 sénateurs élus au suffrage universel indirect par des « grands électeurs », pour 6 ans
+notion | Assemblée nationale | 577 députés élus par les citoyens pour 5 ans
+notion | Citoyenneté européenne | Elle appartient à tout citoyen d'un État membre de l'UE
+`
 };

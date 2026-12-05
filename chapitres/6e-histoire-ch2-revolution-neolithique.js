@@ -28,7 +28,7 @@ window.CHAPITRE = {
           r: "La **fabrication d'objets en métal** (**cuivre, bronze, fer**, puis alliages).",
           bonne: "La fabrication d'objets en métal (cuivre, bronze, fer)",
           faux: ["La fabrication d'objets en terre cuite", "L'étude des fossiles", "La culture des céréales"] },
-        { q: "Donnez la définition de la « révolution » néolithique.",
+        { notion: "« Révolution » néolithique", q: "Donnez la définition de la « révolution » néolithique.",
           r: "L'**ensemble des innovations** qui apparaissent au **Néolithique**, la **dernière période de la Préhistoire**.",
           bonne: "L'ensemble des innovations qui apparaissent au Néolithique, dernière période de la Préhistoire",
           faux: ["Une révolte des chasseurs-cueilleurs contre leurs chefs",
@@ -91,5 +91,17 @@ window.CHAPITRE = {
         { q: "Écris VII en chiffres arabes.", r: "**7**", bonne: "7", faux: ["3", "8", "6"] }
       ]
     }
-  ]
+  ],
+  /* Repères du chapitre : une ligne par fiche, champs séparés par |
+       type | recto | verso | quand | indices
+     type : date, notion, personnage ou lieu.
+     quand : pour les dates (1917 · 1914-1918 · 1940-06-18 · -3300 · -52).
+     indices : pour « Qui suis-je ? », du plus difficile au plus facile, séparés par ;
+     Les questions de définition de la fiche (« Qu'est-ce que… ? ») deviennent déjà
+     des notions toutes seules : inutile de les recopier ici. */
+  reperes: `
+date | –10 000 | Début de l'agriculture : la « révolution » néolithique commence au Proche-Orient | -10000
+date | –8 000 | Domestication des animaux | -8000
+lieu | Proche-Orient | La région où apparaît d'abord la « révolution » néolithique, vers –10 000
+`
 };
