@@ -30,7 +30,7 @@ window.LISTE_CHAPITRES = [
     titre: "Ch. 2 – Les débuts de l'islam",
     sousTitre: "Muhammad, le Coran, les califats, la mosquée, les croisades" },
   { id: "5e-histoire-ch3-seigneurs-paysans-eglise", niveau: "5e", matiere: "Histoire",
-    titre: "Ch. 3 – Seigneurs, paysans et Église", sousTitre: "Seigneurie, chevaliers, paysans, clergé, art roman et gothique" },
+    titre: "Ch. 3 – L'ordre seigneurial", sousTitre: "Seigneurie, chevaliers, paysans, clergé, art roman et gothique" },
   { id: "5e-histoire-ch4-societe-urbaine", niveau: "5e", matiere: "Histoire",
     titre: "Ch. 4 – L'émergence d'une nouvelle société urbaine", sousTitre: "Bourgeois, foires, corporations, universités" },
   { id: "5e-histoire-ch5-etat-monarchique", niveau: "5e", matiere: "Histoire",
