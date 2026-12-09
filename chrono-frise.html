@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chrono-Frise – Remets l’histoire dans l’ordre !</title>
+<style>
+:root{
+  --or:#e8730c; --or-d:#b55600; --or-l:#fde8d4; --or-xl:#fff4ea;
+  --bg:#fdecd9; --ink:#2b2118; --muted:#7a6a5c;
+  --ok:#2e9e5b; --ok-l:#e3f6ea; --ko:#d63a3a; --ko-l:#fde6e6;
+  --shadow:0 2px 10px rgba(80,40,0,.14);
+  --n6:#f2a65a; --n5:#e2703a; --n4:#c4501c; --n3:#8f3512;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg) radial-gradient(circle at 1px 1px,rgba(232,115,12,.13) 1.2px,transparent 0) 0 0/22px 22px;color:var(--ink);line-height:1.35}
+button{font:inherit;cursor:pointer;color:inherit}
+.hidden{display:none!important}
+body.playing{-webkit-user-select:none;user-select:none}
+.wrap{max-width:1280px;margin:0 auto;padding:14px}
+
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+header.top h1{margin:0;font-size:1.55rem;color:var(--or-d);letter-spacing:.3px}
+header.top h1 span{color:var(--ink);font-weight:500;font-size:1rem;display:block}
+
+/* ---------- Réglages ---------- */
+.panel{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
+.panel h2{margin:0 0 10px;font-size:1.05rem;color:var(--or-d)}
+.panel{border-left:6px solid var(--or)}
+.modes{display:flex;gap:10px;flex-wrap:wrap}
+.opt{flex:1 1 220px;border:2px solid var(--or-l);background:var(--or-xl);border-radius:12px;padding:10px 12px;text-align:left}
+.opt b{display:block;font-size:1.05rem}
+.opt small{color:var(--muted)}
+.opt.on{border-color:var(--or);background:var(--or-l)}
+.opts-row{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.tog{display:flex;gap:8px;align-items:center;cursor:pointer;flex-wrap:wrap}
+.tog.disabled{opacity:.45;cursor:not-allowed}
+.names{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:center;background:var(--or-xl);border:2px dashed var(--or);border-radius:14px;padding:12px 14px}
+.names-title{width:100%;margin:0;font-weight:700;color:var(--or-d)}
+.namebox{flex:1 1 200px;display:flex;flex-direction:column;gap:4px}
+.namebox label{font-weight:700;color:var(--pc);font-size:.95rem}
+.namebox input{border:3px solid var(--pc);border-radius:12px;padding:11px 12px;font:inherit;font-size:1.1rem;font-weight:600;background:#fff;width:100%;box-shadow:var(--shadow)}
+.namebox input:focus{outline:3px solid color-mix(in srgb,var(--pc) 30%,transparent);outline-offset:1px}
+.namebox input::placeholder{color:#b9aa9c;font-weight:400}
+.vs-small{font-weight:800;color:var(--or-d)}
+.lvl-top{display:flex;align-items:center;gap:6px;border-bottom:1px dashed var(--or-l);margin-bottom:6px}
+.lvl-top .lvl-head{flex:1;border:none;margin:0}
+.fold{border:none;background:var(--or-xl);border-radius:8px;width:34px;height:34px;font-size:1.1rem;color:var(--or-d);transition:transform .2s}
+.lvl.folded .lvl-body{display:none}
+.lvl.folded .fold{transform:rotate(-90deg)}
+.lvl.folded .lvl-top{border-bottom:none;margin:0}
+/* fin de partie à deux */
+.duo-end{display:flex;align-items:stretch;justify-content:center;gap:14px;margin:8px 0;flex-wrap:wrap}
+.pcard{flex:0 1 220px;background:#fff;border:3px solid var(--pc);border-radius:16px;padding:10px 14px 14px;box-shadow:var(--shadow);color:var(--ink)}
+.pcard.win{background:color-mix(in srgb,var(--pc) 10%,#fff);transform:scale(1.05);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.pcard .crown{font-size:.95rem;font-weight:700;color:var(--pc);min-height:1.3em}
+.pcard .pname{font-size:1.25rem;font-weight:800;color:var(--pc);overflow-wrap:anywhere}
+.pcard .pscore{font-size:3.4rem;font-weight:900;line-height:1.05;color:var(--pc)}
+.pcard .punit{font-size:.85rem;color:var(--muted);font-weight:500}
+.vs{align-self:center;font-weight:900;font-size:1.3rem;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:2px solid var(--or-l);background:#fff;border-radius:999px;padding:5px 14px}
+.chip.on{background:var(--or);border-color:var(--or);color:#fff}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.lvl{border:2px solid var(--or-l);border-radius:12px;padding:8px 10px;background:#fff}
+.lvl-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.1rem;padding:4px 2px 6px;border-bottom:1px dashed var(--or-l);margin-bottom:6px;cursor:pointer}
+.lvl-head .pill{color:#fff;border-radius:8px;padding:1px 9px}
+.lvl-head .cnt{margin-left:auto;font-size:.8rem;font-weight:500;color:var(--muted)}
+.theme{font-size:.74rem;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin:8px 2px 2px}
+.chap{display:flex;gap:7px;align-items:flex-start;padding:4px 2px;border-radius:6px;cursor:pointer;font-size:.92rem}
+.chap:hover{background:var(--or-xl)}
+.chap .n{margin-left:auto;color:var(--muted);font-size:.78rem;white-space:nowrap}
+input[type=checkbox]{accent-color:var(--or);width:17px;height:17px;flex:none;margin-top:1px}
+.startbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+.big{background:var(--or);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-size:1.1rem;font-weight:700;box-shadow:var(--shadow)}
+.big:disabled{background:#d9cfc6;box-shadow:none;cursor:not-allowed}
+.ghostbtn{background:#fff;border:2px solid var(--or-l);border-radius:10px;padding:8px 14px}
+.info{color:var(--muted);font-size:.92rem}
+
+/* ---------- Jeu ---------- */
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.hudstats{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stat,.pl{background:#fff;border-radius:10px;padding:5px 11px;box-shadow:var(--shadow);font-weight:600}
+.stat.ok{color:var(--ok)} .stat.ko{color:var(--ko)}
+.pl{border:3px solid transparent;transition:all .25s}
+.pl.active{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 12%,#fff);transform:scale(1.06)}
+.pl b{color:var(--pc);font-size:1.1em}
+.hud .sp{flex:1}
+.progress{height:8px;background:var(--or-l);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.progress i{display:block;height:100%;width:0;background:var(--or);transition:width .4s}
+
+.deck{display:flex;align-items:center;gap:18px;justify-content:center;flex-wrap:wrap;min-height:170px;padding:6px 0 10px}
+.pile{position:relative;width:200px;height:190px}
+.pile .back{position:absolute;inset:0;border-radius:12px;background:repeating-linear-gradient(45deg,var(--or) 0 8px,var(--or-d) 8px 16px);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.6rem}
+.pile .back:nth-child(1){transform:translate(6px,6px) rotate(3deg);opacity:.5}
+.pile .back:nth-child(2){transform:translate(3px,3px) rotate(1.5deg);opacity:.75}
+.slot{width:300px;min-height:190px}
+.ccard{width:300px;min-height:190px;background:#fff;border:3px solid var(--or);border-radius:14px;box-shadow:0 6px 18px rgba(80,40,0,.22);padding:10px 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;gap:6px}
+.ccard:active{cursor:grabbing}
+.ccard .q{font-weight:800;font-size:1.45rem;color:var(--or)}
+.ccard .t{font-weight:700;font-size:1.3rem;line-height:1.25}
+.ccard .h{margin-top:auto;font-size:.88rem;color:var(--muted)}
+.ccard.lifted{opacity:.25}
+.ccard.arrive{animation:arrive .45s cubic-bezier(.2,1.3,.4,1)}
+.ccard.periodcard{border-style:double;border-width:6px;background:repeating-linear-gradient(135deg,#fff 0 10px,var(--or-xl) 10px 20px)}
+.ccard.datecard{cursor:default;touch-action:auto;justify-content:center;text-align:center}
+.ccard.datecard .q{font-size:2rem;color:var(--or-d)}
+.ccard.datecard .h{margin-top:6px}
+.tag-period{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--or-d)}
+@keyframes arrive{from{transform:translate(-120px,-10px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.dragghost{position:fixed;left:0;top:0;animation:none!important;z-index:1000;pointer-events:none;transform-origin:center;box-shadow:0 14px 30px rgba(80,40,0,.35)}
+.hint{font-size:.85rem;color:var(--muted);text-align:center;margin:6px auto 0}
+
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:900px;margin:0 auto 8px}
+.choice{background:#fff;border:2px solid var(--or-l);border-radius:12px;padding:14px 16px;text-align:left;font-weight:600;font-size:1.12rem;min-height:68px;box-shadow:var(--shadow);animation:arrive .35s ease-out backwards}
+.choice:nth-child(2){animation-delay:.05s}.choice:nth-child(3){animation-delay:.1s}.choice:nth-child(4){animation-delay:.15s}
+.choice:hover:not(:disabled){border-color:var(--or);background:var(--or-xl)}
+.choice:disabled{cursor:default;opacity:.6}
+.choice.right{border-color:var(--ok);background:var(--ok-l);opacity:1}
+.choice.wrong{border-color:var(--ko);background:var(--ko-l);opacity:1}
+
+.feedback{min-height:46px;margin:4px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;text-align:center}
+.feedback .msg{padding:8px 14px;border-radius:10px;font-weight:600;font-size:1.05rem;max-width:900px}
+.expl{font-weight:500;color:var(--ink);margin-top:4px;font-size:.98rem}
+.feedback .msg .expl{border-top:1px dashed currentColor;padding-top:5px}
+.turnbar{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--pc);color:#fff;margin:-10px -12px 4px;padding:5px 12px;border-radius:10px 10px 0 0;font-weight:800;font-size:.95rem}
+.bonus{background:#fff;color:#8a5a00;border-radius:8px;padding:1px 8px;font-size:.85rem;white-space:nowrap}
+.bonus.one{color:var(--muted)}
+.pgood{font-size:.8rem;color:var(--muted);margin-top:2px}
+.axis .mid{font-weight:500;font-style:italic}
+.feedback .good{background:var(--ok-l);color:var(--ok)}
+.feedback .bad{background:var(--ko-l);color:var(--ko)}
+
+.axis{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);padding:2px 0 6px;font-weight:600;gap:10px}
+.axis .l,.axis .r{font-size:1.15rem;font-weight:900;letter-spacing:.6px;color:#fff;background:var(--or);border-radius:999px;padding:4px 16px;white-space:nowrap;box-shadow:var(--shadow)}
+.axis .l{background:var(--or-d)}
+.axis .mid{text-align:center}
+.tlwrap{background:#fff;border-radius:14px;box-shadow:var(--shadow);overflow-x:scroll;overflow-y:hidden;border-top:5px solid var(--or);scrollbar-color:var(--or) var(--or-l);scrollbar-width:auto}
+/* Ascenseur bien visible pour faire défiler la frise à la souris */
+.tlwrap::-webkit-scrollbar{height:16px;width:14px}
+.tlwrap::-webkit-scrollbar-track{background:var(--or-l);border-radius:0 0 14px 14px}
+.tlwrap::-webkit-scrollbar-thumb{background:var(--or);border-radius:10px;border:3px solid var(--or-l)}
+.tlwrap::-webkit-scrollbar-thumb:hover{background:var(--or-d)}
+.tlnav{display:flex;align-items:center;gap:8px;margin-top:6px}
+.tlnav button{border:none;background:var(--or);color:#fff;border-radius:10px;width:42px;height:32px;font-size:1rem;font-weight:900;box-shadow:var(--shadow)}
+.tlnav button:hover{background:var(--or-d)}
+.tlnav input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:14px;border-radius:99px;background:#f3bf8c;cursor:pointer;margin:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
+.tlnav input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:56px;height:22px;border-radius:99px;background:var(--or);border:3px solid #fff;box-shadow:var(--shadow)}
+.tlnav input[type=range]::-moz-range-thumb{width:50px;height:16px;border-radius:99px;background:var(--or);border:3px solid #fff}
+.tlnav input[type=range]::-moz-range-track{height:14px;border-radius:99px;background:#f3bf8c}
+.tlnav.hidden{display:none}
+.timeline{position:relative;display:flex;align-items:stretch;padding:16px 10px;min-width:max-content;min-height:60px}
+.timeline .empty{color:var(--muted);font-style:italic;padding:12px}
+.timeline .sep{width:10px;flex:none}
+.gap{width:40px;flex:none;border:none;background:none;display:flex;align-items:center;justify-content:center;padding:0;color:var(--or);opacity:.45;border-radius:8px;position:relative}
+.gap::before{content:"";position:absolute;top:8px;bottom:8px;left:50%;width:0;border-left:3px dashed transparent;transform:translateX(-50%)}
+.gap span{font-size:1.2rem;font-weight:800;line-height:1}
+.gap:hover,.gap:focus-visible{opacity:1;background:var(--or-xl);outline:none}
+.gap.hot{opacity:1;background:var(--or-l)}
+.gap.hot::before{border-left-color:var(--or)}
+.dragging .gap span{opacity:0}
+.gap.labeled{width:78px;flex-direction:column;gap:2px;opacity:.85;background:var(--or-xl);border:2px dashed var(--or-l)}
+.gap.labeled em{font-style:normal;font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.5px}
+.gap.labeled.hot,.gap.labeled:hover{border-color:var(--or)}
+.pinfo{font-size:.85rem;color:var(--or-d);background:var(--or-xl);border-radius:8px;padding:4px 7px}
+#helpBtn{padding:8px 12px}
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:3000}
+/* tutoriel */
+.howto{position:fixed;inset:0;z-index:2000;background:rgba(43,33,24,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+.howto-box{background:#fff;border-radius:18px;max-width:720px;width:100%;max-height:calc(100dvh - 24px);overflow:auto;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.howto-box h2{margin:0 0 8px;color:var(--or-d)}
+.steps{margin:0 0 12px;padding-left:22px;font-size:1.05rem}
+.steps li{margin-bottom:6px}
+.howto-skip{margin:10px 0;color:var(--muted);font-size:.9rem}
+#howtoGo{width:100%}
+.demo{background:var(--or-xl);border-radius:14px;padding:12px;margin-bottom:10px}
+.demo-axis{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700;margin-bottom:4px}
+.demo-axis span:last-child::after{content:" ➡"} .demo-axis span:first-child::before{content:"⬅ "}
+.demo-line{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:80px;margin-top:40px}
+.demo-line.small{min-height:0;flex-wrap:wrap;margin-top:0}
+.dcard{box-sizing:border-box;background:#fff;border:2px solid var(--or-l);border-radius:10px;padding:6px 9px;font-size:.85rem;width:120px;display:flex;flex-direction:column}
+.dcard b{color:var(--or-d)}
+.dcard.per{border-style:double;border-width:4px;border-color:var(--or)}
+.dcard.per small{font-size:.6rem;font-weight:800;color:var(--or-d)}
+.dcard.out{opacity:.45}
+.dslot{width:120px;height:66px;border:2px dashed var(--or-l);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;color:var(--or);text-transform:uppercase}
+.dslot.r{animation:slotHot 5s infinite}
+.dcard.moving{position:absolute;left:50%;top:calc(50% - 33px);height:66px;border-color:var(--or);box-shadow:var(--shadow);animation:demoMove 5s infinite}
+.dcard.moving{padding-top:24px}
+.dcard.moving .dq,.dcard.moving .dd{position:absolute;top:5px;left:9px}
+.dcard.moving .dd{color:var(--ok);opacity:0;animation:demoD 5s infinite}
+.dcard.moving .dq{animation:demoQ 5s infinite}
+@keyframes demoMove{0%,15%{transform:translate(-50%,-62px);opacity:0}25%{transform:translate(-50%,-62px);opacity:1}55%,100%{transform:translate(68px,0);opacity:1}}
+@keyframes demoQ{0%,55%{opacity:1}58%,100%{opacity:0}}
+@keyframes demoD{0%,55%{opacity:0}58%,100%{opacity:1}}
+@keyframes slotHot{0%,35%{border-color:var(--or-l)}45%,100%{border-color:var(--ok);background:var(--ok-l)}}
+.demo-cap{margin:8px 0 0;font-size:.92rem;text-align:center}
+.period-demo .pband{border:2px solid var(--or);border-bottom:none;border-radius:10px 10px 0 0;background:linear-gradient(rgba(232,115,12,.22),rgba(232,115,12,.04));color:var(--or-d);font-weight:800;font-size:.8rem;padding:2px 8px;margin:0 auto;width:calc(3*120px + 2*8px + 6px);max-width:100%}
+.dcard.date{margin:0 auto 8px;width:120px;align-items:center;font-size:1.4rem;border-color:var(--or)}
+.dchoices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dchoices span{background:#fff;border:2px solid var(--or-l);border-radius:8px;padding:5px 8px;font-size:.85rem;font-weight:600}
+.dchoices .ok{border-color:var(--ok);background:var(--ok-l)}
+.tcard{width:185px;flex:none;background:var(--or-xl);border:2px solid var(--or-l);border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:5px;user-select:none;-webkit-user-select:none;cursor:pointer;position:relative;z-index:1}
+.tcard:focus-visible{outline:3px solid var(--or)}
+.tcard .ex{display:none;font-size:.85rem;color:var(--ink);background:#fff;border-radius:8px;padding:6px 7px;line-height:1.3}
+.tcard.open{width:260px}
+.tcard.open .ex{display:block}
+.tcard .more{margin-left:auto;font-size:.8rem;opacity:.55}
+.tcard .ill{position:absolute;top:6px;right:8px;font-size:1.7rem;line-height:1;pointer-events:none}
+.tcard .ill img{width:52px;height:52px;object-fit:cover;border-radius:8px;display:block}
+.tcard .d{padding-right:34px}
+.tcard.just .ill{animation:illPop .6s .15s both}
+@keyframes illPop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.3)}100%{transform:none}}
+.li-ill{font-size:1.2rem}
+.li-ill img{width:28px;height:28px;object-fit:cover;border-radius:5px;vertical-align:middle}
+.ccard{-webkit-touch-callout:none}
+.ccard.bounce{animation:bounce .45s}
+@keyframes bounce{30%{transform:translateY(-10px)}60%{transform:translateY(3px)}}
+.drophint{text-align:center;font-weight:700;color:var(--or-d);opacity:0;height:0;overflow:hidden;transition:opacity .2s}
+.drophint.show{opacity:1;height:auto;padding:2px 0 6px;animation:fadeHint 3s forwards}
+@keyframes fadeHint{0%,75%{opacity:1}100%{opacity:0}}
+.band{position:absolute;z-index:0;border:2px solid var(--or);border-bottom:none;border-radius:10px 10px 0 0;background:linear-gradient(rgba(232,115,12,.22),rgba(232,115,12,.04));color:var(--or-d);font-size:.8rem;font-weight:800;overflow:hidden;pointer-events:none;display:flex;align-items:center}
+.band span{padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcard.hotcard{outline:4px solid var(--or);outline-offset:2px;transform:translateY(-3px)}
+.band{pointer-events:auto;cursor:pointer}
+.band .bex{display:none;font-weight:500;font-size:.8rem;color:var(--ink);padding:4px 8px;white-space:normal}
+.band.open{height:auto!important;z-index:6;background:#fff;flex-direction:column;align-items:flex-start;border-bottom:2px solid var(--or);border-radius:10px;box-shadow:var(--shadow)}
+.band.open .bex{display:block}
+.band.empty{border-style:dashed}
+.band.justband{animation:bandIn .6s}
+@keyframes bandIn{from{transform:scaleX(.2);opacity:0}to{transform:none;opacity:1}}
+.band.ko{border-color:var(--ko);color:var(--ko);background:linear-gradient(rgba(214,58,58,.16),rgba(214,58,58,.03))}
+.tcard .d{font-weight:800;color:var(--or-d);font-size:1.08rem}
+.tcard .x{font-size:1rem;line-height:1.25}
+.tcard .tags{margin-top:auto;display:flex;gap:4px;flex-wrap:wrap}
+.tcard .lv,.tcard .who{font-size:.78rem;color:#fff;border-radius:6px;padding:1px 7px}
+.tcard.st-ok{border-color:var(--ok);background-color:var(--ok-l)}
+.tcard.st-ko{border-color:var(--ko);background-color:var(--ko-l)}
+.tcard.st-ko .d{color:var(--ko)}
+.tcard.anchor{border-style:dashed}
+.tcard.just{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* ---------- Fin ---------- */
+.score{font-size:2.4rem;font-weight:800;color:var(--or-d);margin:4px 0}
+.stars{font-size:2rem;letter-spacing:4px}
+.errlist{list-style:none;padding:0;margin:8px 0 0}
+.errlist li{padding:8px 12px;border-left:4px solid var(--ko);background:var(--ko-l);border-radius:6px;margin-bottom:6px}
+.errlist b{color:var(--ko)}
+.endbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+footer{font-size:.75rem;color:var(--muted);text-align:center;padding:10px;display:flex;flex-direction:column;gap:4px}
+footer .copy{font-weight:700;color:var(--or-d);font-size:.85rem}
+
+/* ---------- Petit écran : frise verticale ---------- */
+@media (max-width:620px){
+  .wrap{padding:8px}
+  header.top{margin-bottom:6px}
+  header.top h1{font-size:1.2rem}
+  header.top h1 span{font-size:.85rem}
+  .panel{padding:12px;margin-bottom:10px;border-radius:12px}
+  .opt{flex-basis:100%;padding:9px 11px}
+  .chip{padding:8px 16px}
+  .chap{padding:7px 2px}
+  input[type=checkbox]{width:20px;height:20px}
+  .names input,.namebox input{font-size:16px}       /* évite le zoom auto sur iPhone */
+  .vs-small{width:100%;text-align:center}
+  .startbar .big{flex:1}
+
+  /* --- Partie : tout tient dans l'écran --- */
+  body.playing header.top, body.playing footer .src{display:none}
+  body.playing footer{padding:3px 0 0}
+  body.playing footer .copy{font-size:.7rem}
+  #game:not(.hidden){display:flex;flex-direction:column;height:calc(100dvh - 34px)}
+  .hud{gap:6px;margin-bottom:6px;flex-wrap:nowrap}
+  .hudstats{gap:5px;flex-wrap:nowrap;overflow:hidden;min-width:0}
+  .stat,.pl{padding:4px 8px;font-size:.85rem;white-space:nowrap}
+  .pl .pn{display:inline-block;max-width:70px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+  .pl.active{transform:none}
+  #quitBtn{padding:4px 9px;font-size:0;flex:none}
+  #quitBtn::before{content:"✖";font-size:1rem}
+  .progress{height:6px;margin-bottom:8px}
+  .deck{min-height:0;padding:0 0 6px;gap:0}
+  .pile,.hint{display:none}
+  .slot,.ccard{width:100%;min-height:0}
+  .ccard{padding:8px 12px;gap:2px;border-radius:12px}
+  .ccard .q{font-size:1.05rem}
+  .ccard .h{font-size:.75rem}
+  .ccard .t{font-size:1.05rem}
+  .ccard .h{margin-top:2px}
+  .ccard.datecard .q{font-size:1.5rem}
+  .choices{grid-template-columns:1fr;gap:6px;margin-bottom:4px}
+  .choice{min-height:0;padding:9px 12px;font-size:.98rem}
+  .feedback{min-height:0;margin:2px 0 6px;font-size:.85rem}
+  .feedback .msg{padding:6px 10px;font-size:.88rem}
+  .expl{font-size:.84rem}
+  .axis{flex-direction:row;justify-content:space-between;gap:6px;padding:0 0 4px}
+  .axis .l,.axis .r{font-size:.82rem;padding:3px 10px}
+  .axis .arr{display:none}
+  .axis .l{font-size:0} .axis .l::after{content:"▲ PLUS ANCIEN";font-size:.8rem}
+  .axis .r{font-size:0} .axis .r::after{content:"PLUS RÉCENT ▼";font-size:.8rem}
+  .hudstats.duo .stat{display:none}
+  .pl .ptxt{display:none}
+  .tlwrap{flex:1;min-height:140px;overflow-x:hidden;overflow-y:auto;max-height:none}
+  #end .tlwrap{max-height:55vh}
+  .timeline{flex-direction:column;min-width:0;padding:6px 10px}
+  .timeline .sep{height:6px;width:auto}
+  .gap{width:100%;height:28px}
+  .gap.labeled{width:100%;height:38px;flex-direction:row;gap:8px}
+  #helpBtn{padding:4px 9px;flex:none}
+  .howto-box{padding:14px}
+  .steps{font-size:.95rem}
+  .demo-line .dcard{width:96px;font-size:.78rem}
+  .dslot{width:96px;font-size:.72rem}
+  @keyframes demoMove{0%,15%{transform:translate(-50%,-62px);opacity:0}25%{transform:translate(-50%,-62px);opacity:1}55%,100%{transform:translate(56px,0);opacity:1}}
+  .period-demo .pband{width:100%}
+  .dchoices{grid-template-columns:1fr}
+  .gap::before{top:50%;bottom:auto;left:10px;right:10px;width:auto;border-left:none;border-top:3px dashed transparent;transform:translateY(-50%)}
+  .gap.hot::before{border-top-color:var(--or)}
+  .tcard,.tcard.open{width:100%;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:6px 9px}
+  .tcard .ex{width:100%;order:5}
+  .tcard .ill{position:static;order:-1;font-size:1.3rem}
+  .tcard .ill img{width:34px;height:34px}
+  .tcard .d{padding-right:0}
+  .tcard .more{display:none}
+  .axis .mid{display:none}
+  .band{border:2px solid var(--or);border-right:none;border-radius:10px 0 0 10px;background:linear-gradient(90deg,rgba(232,115,12,.22),rgba(232,115,12,.04))}
+  .band span{writing-mode:vertical-rl;transform:rotate(180deg);padding:6px 0;font-size:.68rem;max-height:100%}
+  .turnbar{margin:-8px -12px 4px;font-size:.85rem}
+  .tcard .d{min-width:96px;font-size:.9rem}
+  .tcard .x{flex:1;font-size:.88rem}
+  .tcard .tags{margin-top:0}
+  .dragghost{opacity:.92}
+  .duo-end{gap:8px;flex-wrap:nowrap}
+  .pcard{flex:1 1 0;padding:8px}
+  .pcard .pname{font-size:1rem}
+  .pcard .pscore{font-size:2.6rem}
+  .vs{font-size:1rem}
+  .endbtns .big,.endbtns .ghostbtn{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>⏳ Chrono-Frise <span>Remets l’histoire dans l’ordre !</span></h1>
+</header>
+
+<!-- ============ ÉCRAN 1 : RÉGLAGES ============ -->
+<section id="setup">
+  <div class="panel">
+    <h2>1. Choisis ton jeu</h2>
+    <div class="modes">
+      <button class="opt on" data-group="game" data-val="frise"><b>🧭 Frise</b><small>Glisse chaque carte au bon endroit sur la frise chronologique.</small></button>
+      <button class="opt" data-group="game" data-val="inverse"><b>🎯 Date → événement</b><small>Une date s’affiche : retrouve l’événement parmi 4 propositions.</small></button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>2. Difficulté et options</h2>
+    <div class="modes">
+      <button class="opt on" data-group="mode" data-val="facile"><b>🟢 Facile</b><small>Les dates et événements essentiels. Le chapitre est indiqué sur la carte.</small></button>
+      <button class="opt" data-group="mode" data-val="challenge"><b>🔥 Challenge</b><small>Tout le programme, sans indice. Pour les experts !</small></button>
+    </div>
+    <div class="opts-row">
+      <label class="tog disabled" id="togLives"><input type="checkbox" id="optLives" disabled> ❤️ <b>Mode vies</b> : 3 erreurs et la partie s’arrête <small class="info">(Challenge, 1 joueur ou joueuse)</small></label>
+      <label class="tog"><input type="checkbox" id="optPeriods" checked> 🕰 Ajouter des cartes <b>« période »</b> (Renaissance, Trente Glorieuses…)</label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3. Joueurs et joueuses</h2>
+    <div class="modes">
+      <button class="opt on" data-group="players" data-val="1"><b>🙋 1 joueur ou joueuse</b><small>Entraîne-toi seul ou seule.</small></button>
+      <button class="opt" data-group="players" data-val="2"><b>👥 2 joueurs ou joueuses</b><small>À tour de rôle. Les cartes ⭐ (difficiles ou périodes) rapportent 2 points !</small></button>
+    </div>
+    <div class="names hidden" id="names">
+      <p class="names-title">✏️ Écrivez vos prénoms :</p>
+      <div class="namebox" style="--pc:#1565c0">
+        <label for="name1"><span>●</span> Joueur ou joueuse A</label>
+        <input id="name1" maxlength="14" placeholder="Prénom…" autocomplete="off">
+      </div>
+      <div class="vs-small">VS</div>
+      <div class="namebox" style="--pc:#c2185b">
+        <label for="name2"><span>◆</span> Joueur ou joueuse B</label>
+        <input id="name2" maxlength="14" placeholder="Prénom…" autocomplete="off">
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>4. Coche les chapitres à réviser</h2>
+    <div class="levels" id="levels"></div>
+  </div>
+
+  <div class="panel">
+    <h2>5. Nombre de cartes</h2>
+    <div class="chips" id="counts">
+      <button class="chip" data-n="10">10</button>
+      <button class="chip on" data-n="15">15</button>
+      <button class="chip" data-n="20">20</button>
+      <button class="chip" data-n="30">30</button>
+      <button class="chip" data-n="999">Toutes</button>
+    </div>
+  </div>
+
+  <div class="startbar">
+    <button class="big" id="startBtn" disabled>▶ Jouer</button>
+    <span class="info" id="poolInfo">Coche au moins un chapitre.</span>
+  </div>
+</section>
+
+<!-- ============ ÉCRAN 2 : JEU ============ -->
+<section id="game" class="hidden">
+  <div class="deckzone">
+    <div class="hud">
+      <div class="hudstats" id="hudStats"></div>
+      <span class="sp"></span>
+      <button class="ghostbtn" id="helpBtn" aria-label="Comment jouer ?">❓</button>
+      <button class="ghostbtn" id="quitBtn" aria-label="Quitter la partie">✖ Quitter</button>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="deck">
+      <div class="pile"><div class="back"></div><div class="back"></div><div class="back">?</div></div>
+      <div class="slot" id="slot"></div>
+    </div>
+    <div class="choices hidden" id="choices"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+  </div>
+  <div class="axis"><span class="l">⬅ PLUS ANCIEN</span><span class="mid">💡 Touche une carte de la frise pour revoir son explication</span><span class="r">PLUS RÉCENT <i class="arr">➡</i></span></div>
+  <div class="tlwrap" id="tlwrap"><div class="timeline" id="timeline"></div></div>
+  <div class="tlnav hidden" id="tlnav">
+    <button id="tlLeft" aria-label="Faire défiler vers le plus ancien">◀</button>
+    <input type="range" id="tlRange" min="0" max="1000" value="0" aria-label="Faire défiler la frise">
+    <button id="tlRight" aria-label="Faire défiler vers le plus récent">▶</button>
+  </div>
+  <div class="hint" id="hint"></div>
+</section>
+
+<!-- ============ TUTORIEL ============ -->
+<div class="howto hidden" id="howto" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
+  <div class="howto-box">
+    <h2 id="howtoTitle">❓ Comment jouer ?</h2>
+    <div id="howtoBody"></div>
+    <label class="tog howto-skip"><input type="checkbox" id="howtoSkip"> Ne plus afficher automatiquement</label>
+    <button class="big" id="howtoGo">C’est compris, on joue ! ▶</button>
+  </div>
+</div>
+
+<!-- ============ ÉCRAN 3 : FIN ============ -->
+<section id="end" class="hidden">
+  <div class="panel" style="text-align:center">
+    <div class="stars" id="endStars"></div>
+    <div class="score" id="endScore"></div>
+    <div id="endMsg"></div>
+  </div>
+  <div class="panel" id="errPanel">
+    <h2>📌 À revoir</h2>
+    <ul class="errlist" id="errList"></ul>
+  </div>
+  <div class="panel">
+    <h2>🧭 La frise complète</h2>
+    <div class="tlwrap"><div class="timeline" id="endTimeline"></div></div>
+  </div>
+  <div class="endbtns">
+    <button class="big hidden" id="retryBtn">🎯 Rejouer mes erreurs</button>
+    <button class="big" id="againBtn">🔁 Nouvelle partie, mêmes réglages</button>
+    <button class="ghostbtn" id="backBtn">⚙ Changer les réglages</button>
+  </div>
+</section>
+
+<footer><span class="src">Repères construits d’après les programmes d’histoire du collège en vigueur (cycle 3 – 6e et cycle 4 – BO n° 31 du 30 juillet 2020). Les dates « vers… » sont approximatives.</span><span class="copy">© M. Labbé</span></footer>
+</div>
+
+<script src="reperes-histoire.js"></script>
+<script src="suivi.js"></script>
+<script>
+
+/* =====================================================================
+   3. LOGIQUE D’ORDRE (événements seulement ; les périodes sont des bandes, voir plus bas)
+   - Un événement daté par un intervalle (ex. 1916) est accepté s’il
+     chevauche ses voisins.
+   - Avant J.-C., on tolère 5 ans d’écart seulement pour les dates approximatives
+     (« vers », « ~ », siècles) ; 509 / 508 av. J.-C. reste strict.
+   ===================================================================== */
+function canBeBefore(a,b){
+  // tolérance de 5 ans seulement pour les dates approximatives d'avant J.-C. (« vers », « ~ », siècles)
+  const approx=e=>/vers|~|siècle|s\. av/.test(e.label);
+  const slack = (a.f<0 && b.t<0 && (approx(a)||approx(b))) ? 5 : 0;
+  return a.f <= b.t + slack;
+}
+function validAt(list,card,i){
+  return (i===0 || canBeBefore(list[i-1],card)) && (i===list.length || canBeBefore(card,list[i]));
+}
+function correctIndex(list,card){
+  for(let i=0;i<=list.length;i++) if(validAt(list,card,i)) return i;
+  return list.filter(x=>x.f<card.f).length;
+}
+/* NOUVELLE RÈGLE DES PÉRIODES : une période n’est pas une carte de la file.
+   L’élève la pose SUR un événement qui s’est passé pendant cette période,
+   ou dans l’espace de la frise où elle se situe. Elle devient une bande. */
+const overlaps=(e,p)=> e.f<=p.t && e.t>=p.f;
+function periodOK(p,target){
+  if(target.card!=null) return overlaps(S.placed[target.card],p);
+  const prev=S.placed[target.gap-1], next=S.placed[target.gap];
+  return (!prev || prev.f<=p.t) && (!next || p.f<=next.t);
+}
+
+/* Carte « difficile » : rapporte 2 points en mode 2 joueurs/joueuses */
+const isHard = e => !e.easy || !!e.period;
+
+/* =====================================================================
+   4. ÉCRAN DE RÉGLAGES
+   ===================================================================== */
+const $ = s=>document.querySelector(s);
+const settings = {game:"frise", mode:"facile", players:"1", n:15, lives:false, periods:true, chapters:new Set()};
+const duo = ()=>settings.players==="2";
+const livesOn = ()=>settings.lives && settings.mode==="challenge" && !duo();
+
+function keep(e){ return (settings.mode==="challenge" || e.easy) && (settings.periods || !e.period); }
+function poolFor(){ return EVENTS.filter(e=>settings.chapters.has(e.c) && keep(e)); }
+function playedCount(poolSize){
+  let n = Math.min(settings.n, settings.game==="frise" ? poolSize-1 : poolSize);
+  if(duo() && n%2) n--;              // même nombre de cartes pour chaque élève
+  return n;
+}
+
+function buildLevels(){
+  const box=$("#levels"); box.innerHTML="";
+  for(const [niv,L] of Object.entries(LEVELS)){
+    const div=document.createElement("div"); div.className="lvl"; div.dataset.niv=niv;
+    let html=`<div class="lvl-top"><label class="lvl-head"><input type="checkbox" class="lvl-all"><span class="pill" style="background:${L.color}">${niv}</span> Tout le niveau<span class="cnt"></span></label><button class="fold" aria-label="Afficher ou masquer les chapitres">▾</button></div><div class="lvl-body">`;
+    for(const [tn,tt] of Object.entries(L.themes)){
+      html+=`<div class="theme">Thème ${tn} – ${tt}</div>`;
+      for(const c of CHAPTERS.filter(c=>c.niv===niv && c.theme==tn)){
+        html+=`<label class="chap"><input type="checkbox" value="${c.id}"><span>${c.titre}</span><span class="n" data-n="${c.id}"></span></label>`;
+      }
+    }
+    html+=`</div>`;
+    div.innerHTML=html; box.appendChild(div);
+    if(window.matchMedia("(max-width:620px)").matches) div.classList.add("folded");
+    div.querySelector(".fold").addEventListener("click",()=>div.classList.toggle("folded"));
+    div.querySelector(".lvl-all").addEventListener("change",e=>{
+      div.querySelectorAll(".chap input").forEach(i=>{i.checked=e.target.checked; toggle(i.value,i.checked)});
+      refresh();
+    });
+    div.querySelectorAll(".chap input").forEach(i=>i.addEventListener("change",()=>{toggle(i.value,i.checked);refresh();}));
+  }
+}
+function toggle(id,on){ on?settings.chapters.add(id):settings.chapters.delete(id); }
+
+function refresh(){
+  document.querySelectorAll(".chap .n").forEach(s=>{
+    const n=EVENTS.filter(e=>e.c===s.dataset.n && keep(e)).length;
+    s.textContent=n+(n>1?" cartes":" carte");
+  });
+  document.querySelectorAll(".lvl").forEach(div=>{
+    const boxes=[...div.querySelectorAll(".chap input")], on=boxes.filter(b=>b.checked).length;
+    const all=div.querySelector(".lvl-all");
+    all.checked = on===boxes.length; all.indeterminate = on>0 && on<boxes.length;
+    div.querySelector(".cnt").textContent = on? on+"/"+boxes.length+" chap.":"";
+  });
+  const livesAllowed = settings.mode==="challenge" && !duo();
+  $("#optLives").disabled=!livesAllowed; $("#togLives").classList.toggle("disabled",!livesAllowed);
+  $("#names").classList.toggle("hidden",!duo());
+
+  const pool=poolFor().length, btn=$("#startBtn"), info=$("#poolInfo");
+  if(settings.chapters.size===0){btn.disabled=true;info.textContent="Coche au moins un chapitre.";return;}
+  const n=playedCount(pool);
+  if(n<2 || (isFrise() && !poolFor().some(e=>!e.period))){btn.disabled=true;info.textContent="Pas assez de cartes : coche un autre chapitre ou passe en mode Challenge.";return;}
+  btn.disabled=false;
+  info.textContent=`${pool} cartes disponibles → ${n} cartes à jouer`
+    +(settings.game==="frise"?" (+1 carte de départ)":"")
+    +(duo()?`, soit ${n/2} chacun ou chacune.`:".");
+}
+
+document.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+  const g=b.dataset.group;
+  document.querySelectorAll(`.opt[data-group="${g}"]`).forEach(x=>x.classList.toggle("on",x===b));
+  settings[g]=b.dataset.val; refresh();
+}));
+document.querySelectorAll("#counts .chip").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#counts .chip").forEach(x=>x.classList.toggle("on",x===b));
+  settings.n=+b.dataset.n; refresh();
+}));
+$("#optLives").addEventListener("change",e=>{settings.lives=e.target.checked;});
+$("#optPeriods").addEventListener("change",e=>{settings.periods=e.target.checked;refresh();});
+
+/* =====================================================================
+   5. JEU
+   ===================================================================== */
+const S = {};
+const PCOL = ["#1565c0","#c2185b"];          // bleu / magenta : bien distincts, même pour les daltoniens
+const PSYM = ["●","◆"];                       // un symbole en plus de la couleur
+const tl=$("#timeline"), tlwrap=$("#tlwrap");
+const isVertical=()=>window.matchMedia("(max-width:620px)").matches;
+const isFrise=()=>settings.game==="frise";
+const pts = e => isHard(e) ? 2 : 1;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function show(id){
+  ["setup","game","end"].forEach(s=>$("#"+s).classList.toggle("hidden",s!==id));
+  document.body.classList.toggle("playing",id==="game");
+  window.scrollTo(0,0);
+}
+function levelColor(e){return LEVELS[CHAP[e.c].niv].color;}
+const fresh = e => { const c={...e}; delete c.status; delete c.who; return c; };
+
+/* Remise à zéro complète (évite qu’une carte d’une ancienne partie réapparaisse) */
+function stopGame(){
+  clearTimeout(S.timer);
+  if(drag) cancelDrag();
+  S.cur=null; S.busy=false; S.over=true;
+  $("#slot").innerHTML=""; $("#choices").innerHTML=""; $("#feedback").innerHTML=""; tl.innerHTML="";
+}
+
+function dealDuo(pool,n){
+  const even=x=>x-(x%2);
+  const hard=pool.filter(isHard), easy=pool.filter(e=>!isHard(e));
+  let h=Math.min(even(hard.length), even(Math.round(n*hard.length/Math.max(1,pool.length))));
+  let e=n-h;
+  if(e>even(easy.length)){ e=even(easy.length); h=Math.min(even(hard.length), n-e); }
+  const pairs=[];
+  for(let i=0;i<h;i+=2) pairs.push([hard[i],hard[i+1]]);
+  for(let i=0;i<e;i+=2) pairs.push([easy[i],easy[i+1]]);
+  shuffle(pairs).forEach(p=>{ if(Math.random()<.5) p.reverse(); });
+  return pairs.flat();                     // carte paire → élève A, carte impaire → élève B
+}
+
+/* Prénom tapé par un élève : les caractères < > & " sont neutralisés,
+   car le prénom est ensuite inséré dans la page. */
+function playerName(sel,def){
+  const v=$(sel).value.trim();
+  return v ? v.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) : def;
+}
+
+/* retryList : cartes ratées à rejouer (bouton « Rejouer mes erreurs ») */
+function startGame(retryList){
+  stopGame();
+  const fullPool=shuffle(poolFor().map(fresh));
+  const ai=fullPool.findIndex(e=>!e.period);            // la carte repère doit être un événement
+  if(ai>0) fullPool.unshift(fullPool.splice(ai,1)[0]);
+  let deck, n;
+  const placed=[];
+  if(retryList && retryList.length){
+    deck=shuffle(retryList.map(fresh)); n=deck.length;
+    if(isFrise()){
+      const ids=new Set(deck.map(e=>e.id));
+      const anchor=fullPool.find(e=>!ids.has(e.id) && !e.period) || deck.splice(Math.max(0,deck.findIndex(e=>!e.period)),1)[0];   // carte repère prise hors des erreurs
+      anchor.status="anchor"; placed.push(anchor); n=deck.length;
+    }
+  }else{
+    n=playedCount(fullPool.length);
+    if(duo()){
+      // Distribution équitable : les deux élèves reçoivent autant de cartes ⭐ (2 pts) que de cartes à 1 pt,
+      // tirées par paires de même valeur : à chaque tour, A et B jouent une carte qui vaut la même chose.
+      if(isFrise()){ const a=fullPool.shift(); a.status="anchor"; placed.push(a); }
+      deck=dealDuo(fullPool,n); n=deck.length;
+    }else{
+      deck=fullPool.slice(0, n+(isFrise()?1:0));
+      if(isFrise()){ const a=deck.shift(); a.status="anchor"; placed.push(a); }
+    }
+  }
+  const maxPts = duo() ? [0,1].map(k=>deck.filter((_,i)=>i%2===k).reduce((s,c)=>s+pts(c),0)) : null;
+  Object.assign(S,{deck,placed,bands:[],pool:fullPool,cur:null,total:n,maxPts,done:0,ok:0,ko:0,streak:0,best:0,errors:[],
+    busy:false,over:false,timer:0,turn:0,retry:!!retryList,lives:livesOn()?3:null,
+    players:duo()?[{name:playerName("#name1","Élève A"),score:0,good:0},{name:playerName("#name2","Élève B"),score:0,good:0}]:null});
+  $("#choices").classList.toggle("hidden",isFrise());
+  $("#hint").classList.toggle("hidden",hintDone);
+  $("#hint").innerHTML = isFrise()
+    ? "👉 <b>Glisse la carte</b> sur la frise (avant, après ou entre les cartes posées), ou touche un emplacement ▾."
+    : "👉 Choisis l’événement qui correspond à cette date parmi les 4 propositions.";
+  let intro = S.retry ? `🎯 On rejoue tes ${n} erreur${n>1?"s":""} ! ` : "";
+  if(isFrise()) intro += `La frise commence avec <b>« ${placed[0].txt} » (${placed[0].label})</b>.<br>La carte en main s’est-elle passée <b>avant</b> ou <b>après</b> ? Pose-la du bon côté. `;
+  if(duo()) intro += `<b style="color:${PCOL[0]}">${PSYM[0]} ${S.players[0].name}</b> commence. Les cartes ⭐ rapportent 2 points !`;
+  else if(!S.retry) intro += "À toi de jouer !";
+  $("#feedback").innerHTML=`<div class="msg">${intro}</div>`;
+  show("game"); renderTimeline(); nextCard();
+  if(!S.retry && !seenHowto[settings.game] && howtoAuto()){ seenHowto[settings.game]=true; openHowto(); }
+}
+
+function nextCard(){
+  if(S.cur || S.over) return;
+  S.turn = S.done % 2;
+  updateHud();
+  $("#slot").innerHTML=""; $("#choices").innerHTML="";
+  if(!S.deck.length){ S.timer=setTimeout(endGame,700); return; }
+  S.cur=S.deck.shift(); S.busy=false;
+  isFrise() ? showFriseCard() : showDateCard();
+}
+
+/* En-tête de la carte en main : à qui le tour + bonus */
+function cardTop(e){
+  if(!duo()) return "";
+  const p=S.players[S.turn];
+  return `<div class="turnbar" style="--pc:${PCOL[S.turn]}"><span>${PSYM[S.turn]} À toi, ${p.name} !</span>${isHard(e)?'<span class="bonus">⭐ 2 pts</span>':'<span class="bonus one">1 pt</span>'}</div>`;
+}
+const periodTag = e => e.period ? `<div class="tag-period">🕰 Période</div>` : "";
+
+function showFriseCard(){
+  const e=S.cur, el=document.createElement("div");
+  el.className="ccard arrive"+(e.period?" periodcard":"");
+  const hint = settings.mode==="facile" ? `${CHAP[e.c].niv} · ${CHAP[e.c].titre}` : CHAP[e.c].niv;
+  el.innerHTML=`${cardTop(e)}${periodTag(e)}<div class="q">${e.period?"Quand se situe cette période ?":"Quand ?"}</div><div class="t">${e.txt}</div>${e.period?'<div class="pinfo">Pose-la <b>sur une carte</b> de la frise qui se passe pendant cette période, ou <b>dans l’espace</b> où elle se situe.</div>':""}<div class="h">${hint}</div>`;
+  el.addEventListener("pointerdown",onDown);
+  $("#slot").appendChild(el);
+}
+
+/* ---------- Mode inverse : date → événement ---------- */
+function sameYears(a,b){ return !(Math.floor(a.t)<Math.floor(b.f) || Math.floor(a.f)>Math.floor(b.t)); }
+function distractors(cur){
+  const used=new Set([cur.id]); let c=[];
+  const add=list=>list.forEach(e=>{ if(!used.has(e.id)){used.add(e.id);c.push(e);} });
+  const base=e=>!sameYears(e,cur) && e.txt!==cur.txt;
+  const sameType=e=>base(e) && !!e.period===!!cur.period;
+  const niv=CHAP[cur.c].niv;
+  add(S.pool.filter(sameType));
+  if(c.length<3) add(EVENTS.filter(e=>sameType(e) && CHAP[e.c].niv===niv));
+  if(c.length<3) add(EVENTS.filter(sameType));
+  if(c.length<3) add(EVENTS.filter(base));
+  if(settings.mode==="challenge"){      // pièges : des dates proches
+    const mid=e=>(e.f+e.t)/2;
+    c.sort((a,b)=>Math.abs(mid(a)-mid(cur))-Math.abs(mid(b)-mid(cur)));
+    c=c.slice(0,8);
+  }
+  return shuffle(c).slice(0,3);
+}
+function showDateCard(){
+  const e=S.cur, el=document.createElement("div");
+  el.className="ccard datecard arrive"+(e.period?" periodcard":"");
+  // Pas de titre de chapitre ici : il donnerait la réponse. On garde seulement le niveau.
+  el.innerHTML=`${cardTop(e)}${periodTag(e)}<div class="q">${e.label}</div><div class="h">${CHAP[e.c].niv}</div>`;
+  $("#slot").appendChild(el);
+  const opts=shuffle([e,...distractors(e)]);
+  const box=$("#choices");
+  box.innerHTML=opts.map(o=>`<button class="choice" data-id="${o.id}">${o.txt}</button>`).join("");
+  box.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>answer(b)));
+}
+function answer(btn){
+  if(S.busy||!S.cur) return;
+  S.busy=true;
+  const card=S.cur; S.cur=null;
+  const good = +btn.dataset.id===card.id;
+  $("#choices").querySelectorAll(".choice").forEach(b=>{ b.disabled=true; if(+b.dataset.id===card.id) b.classList.add("right"); });
+  if(!good) btn.classList.add("wrong");
+  resolve(card,good,correctIndex(S.placed,card));
+}
+
+/* ---------- Mode frise : pose d’une carte ---------- */
+function place(i){
+  if(S.cur && S.cur.period) return placePeriod({gap:i});
+  if(S.busy||!S.cur||!isFrise()) return;
+  S.busy=true;
+  const card=S.cur; S.cur=null;
+  $("#slot").innerHTML="";
+  const good=validAt(S.placed,card,i);
+  resolve(card,good,good?i:correctIndex(S.placed,card));
+}
+function placePeriod(target){
+  if(S.busy||!S.cur||!isFrise()) return;
+  S.busy=true;
+  const card=S.cur; S.cur=null;
+  $("#slot").innerHTML="";
+  resolve(card,periodOK(card,target),-1);
+}
+
+/* ---------- Résultat commun aux deux modes ---------- */
+function resolve(card,good,i){
+  S.done++;
+  hintDone=true; $("#hint").classList.add("hidden");   // la consigne disparaît dès que l’élève a réussi à jouer une carte
+  card.who = duo()? S.turn : null;
+  const fb=$("#feedback");
+  const pName = duo()? `<b style="color:${PCOL[S.turn]}">${PSYM[S.turn]} ${S.players[S.turn].name}</b> : ` : "";
+  const expl = card.ex ? `<div class="expl">💡 ${card.ex}</div>` : "";
+  card.status = good ? "ok" : "ko";
+  if(!duo() && window.MV) MV.noter(card.k,good);   // Mémoire vive : à deux sur un écran, on ne sait pas à qui est la progression
+  if(card.period) S.bands.push(card); else S.placed.splice(i,0,card);
+  if(good){
+    S.ok++; S.streak++; S.best=Math.max(S.best,S.streak);
+    let gain="";
+    if(duo()){ const g=pts(card); S.players[S.turn].score+=g; S.players[S.turn].good++; gain = g>1?" · ⭐ +2 pts":" · +1 pt"; }
+    const bravo=["Bravo !","Exact !","Bien vu !","Parfait !","Super !"][Math.floor(Math.random()*5)];
+    const serie = (!duo() && S.streak>=3) ? " · 🔥 série de "+S.streak : "";
+    // L’explication reste affichée pendant que la carte suivante arrive : pas d’attente.
+    fb.innerHTML=`<div class="msg good"><div>✔ ${pName}${bravo} <b>${card.label}</b> – ${card.txt}${gain}${serie}</div>${expl}</div>`;
+    renderTimeline(i,card); scrollToIdx(i,card); updateHud();
+    S.timer=setTimeout(()=>nextCard(),650);
+  }else{
+    S.ko++; S.streak=0; S.errors.push(card);
+    if(S.lives!==null) S.lives--;
+    let detail;
+    if(isFrise()){
+      const prev=S.placed[i-1], next=S.placed[i+1];   // (i = -1 pour une période : non utilisé)
+      const where = prev&&next ? `entre « ${prev.txt} » et « ${next.txt} »` : prev ? `après « ${prev.txt} »` : `avant « ${next.txt} »`;
+      detail = card.period
+        ? `La période « ${card.txt} » se situe <b>${card.label}</b> : regarde la bande rouge sur la frise.`
+        : `${card.txt} → <b>${card.label}</b>. Elle se place ${where}.`;
+    }else{
+      detail=`<b>${card.label}</b> : ${card.txt}.`;
+    }
+    const out = S.lives===0;
+    // La partie continue toute seule ; l’explication reste affichée pendant la carte suivante.
+    fb.innerHTML=`<div class="msg bad"><div>✘ ${pName}Raté ! ${detail}${out?" 💔 Plus de vies !":""}</div>${expl}</div>`;
+    renderTimeline(i,card); scrollToIdx(i,card); updateHud();
+    tlwrap.classList.remove("shake"); void tlwrap.offsetWidth; tlwrap.classList.add("shake");
+    S.timer = setTimeout(out ? endGame : ()=>nextCard(), out ? 2600 : (isFrise()?1600:2200));
+  }
+}
+
+function updateHud(){
+  let h=`<span class="stat">Carte ${Math.min(S.done+1,S.total)} / ${S.total}</span>`;
+  if(duo()){
+    h+=S.players.map((p,k)=>`<span class="pl ${k===S.turn?"active":""}" style="--pc:${PCOL[k]}"><span style="color:${PCOL[k]}">${PSYM[k]}</span> <span class="pn">${p.name}</span> <b>${p.score}</b><span class="ptxt"> pt${p.score>1?"s":""}</span></span>`).join("");
+  }else{
+    h+=`<span class="stat ok">✔ ${S.ok}</span><span class="stat ko">✘ ${S.ko}</span><span class="stat">🔥 ${S.streak}</span>`;
+    if(S.lives!==null) h+=`<span class="stat" title="Vies restantes">${"❤️".repeat(Math.max(S.lives,0))}${"🤍".repeat(3-Math.max(S.lives,0))}</span>`;
+  }
+  $("#hudStats").innerHTML=h;
+  $("#hudStats").classList.toggle("duo",duo());
+  $("#bar").style.width=(S.total?S.done/S.total*100:0)+"%";
+}
+
+function illHTML(e){
+  return e.img ? `<img src="${e.img}" alt="" draggable="false" loading="lazy" onerror="this.replaceWith(document.createTextNode('${e.icon}'))">` : e.icon;
+}
+function tcardHTML(e,extra=""){
+  const cls = e.status==="anchor" ? "anchor" : "st-"+e.status;
+  const who = (e.who!=null && S.players) ? `<span class="who" style="background:${PCOL[e.who]}">${PSYM[e.who]} ${S.players[e.who].name}</span>` : "";
+  return `<div class="tcard ${cls} ${extra}" tabindex="0" title="Toucher pour voir l’explication">
+    <div class="ill" aria-hidden="true">${illHTML(e)}</div>
+    <div class="d">${e.label}</div><div class="x">${e.txt}</div>
+    <div class="ex">💡 ${e.ex}</div>
+    <div class="tags"><span class="lv" style="background:${levelColor(e)}">${CHAP[e.c].niv}</span>${who}<span class="more">💡</span></div></div>`;
+}
+
+/* ---------- Bandes de période : elles englobent les cartes qu’elles couvrent ---------- */
+function drawBands(container,list,periods,just){
+  container.querySelectorAll(".band").forEach(b=>b.remove());
+  const cards=[...container.querySelectorAll(".tcard")];
+  if(!cards.length) return;
+  const v=isVertical(), ROW=v?20:30;
+  const pos=c=> v ? [c.offsetTop, c.offsetTop+c.offsetHeight] : [c.offsetLeft, c.offsetLeft+c.offsetWidth];
+  const items=periods.map(p=>{
+    const cov=list.map((e,j)=>overlaps(e,p)?j:-1).filter(j=>j>=0);
+    let s0,s1;
+    if(cov.length){ s0=pos(cards[cov[0]])[0]; s1=pos(cards[cov[cov.length-1]])[1]; }
+    else{                                   // aucune carte pendant la période : petite bande dans l’espace où elle se situe
+      const g=list.filter(e=>e.t<p.f).length;
+      const mid = g===0 ? pos(cards[0])[0]-20 : g===list.length ? pos(cards[g-1])[1]+20 : (pos(cards[g-1])[1]+pos(cards[g])[0])/2;
+      s0=mid-(v?20:70); s1=mid+(v?20:70);
+    }
+    return {p,s0,s1,empty:!cov.length};
+  }).sort((a,b)=>a.s0-b.s0);
+  const rowsEnd=[];
+  items.forEach(it=>{ let r=0; while(rowsEnd[r]!==undefined && rowsEnd[r]>it.s0-4) r++; rowsEnd[r]=it.s1; it.r=r; });
+  const rows=rowsEnd.length;
+  if(v){ container.style.paddingLeft=(12+rows*ROW)+"px"; container.style.paddingTop=""; }
+  else { container.style.paddingTop=(16+rows*ROW)+"px"; container.style.paddingLeft=""; }
+  for(const it of items){
+    const d=document.createElement("div");
+    d.className="band"+(it.p.status==="ko"?" ko":"")+(it.empty?" empty":"")+(it.p===just?" justband":"");
+    d.title=`${it.p.txt} (${it.p.label}) – toucher pour l’explication`;
+    if(v){ d.style.left=(4+it.r*ROW)+"px"; d.style.top=it.s0+"px"; d.style.height=(it.s1-it.s0)+"px"; d.style.width=(ROW-5)+"px"; }
+    else { d.style.top=(8+it.r*ROW)+"px"; d.style.left=it.s0+"px"; d.style.width=(it.s1-it.s0)+"px"; d.style.height=(ROW-5)+"px"; }
+    d.innerHTML=`<span>🕰 ${it.p.txt} · ${it.p.label}</span><div class="bex">💡 ${it.p.ex}</div>`;
+    d.addEventListener("click",ev=>{ ev.stopPropagation(); d.classList.toggle("open"); });
+    container.appendChild(d);
+  }
+}
+
+function renderTimeline(justIdx=-1,justCard){
+  let h="";
+  if(isFrise()){
+    const n=S.placed.length, lab=n<=3;     // au début, on écrit « avant / entre / après » sur les emplacements
+    const gap=i=>{
+      const word = i===0 ? "avant" : i===n ? "après" : "entre";
+      return `<button class="gap${lab?" labeled":""}" data-i="${i}" aria-label="Placer la carte ${word}"><span>▾</span>${lab?`<em>${word}</em>`:""}</button>`;
+    };
+    S.placed.forEach((e,i)=>{ h+=gap(i); h+=tcardHTML(e,i===justIdx?"just":""); });
+    h+=gap(n);
+  }else{
+    h = S.placed.length
+      ? S.placed.map((e,i)=>tcardHTML(e,i===justIdx?"just":"")).join('<span class="sep"></span>')
+      : `<div class="empty">Tes réponses viendront se ranger ici, dans l’ordre chronologique.</div>`;
+  }
+  tl.innerHTML=h;
+  tl.querySelectorAll(".gap").forEach(g=>g.addEventListener("click",()=>place(+g.dataset.i)));
+  drawBands(tl,S.placed,S.bands,justCard);
+  requestAnimationFrame(syncNav);
+}
+
+/* Toucher une carte de la frise : afficher / masquer son explication */
+function bindExplain(container,redraw){
+  container.addEventListener("click",ev=>{
+    const c=ev.target.closest(".tcard"); if(!c) return;
+    if(container===tl && S.cur && S.cur.period && isFrise() && !S.busy){
+      return placePeriod({card:[...tl.querySelectorAll(".tcard")].indexOf(c)});
+    }
+    c.classList.toggle("open"); redraw();
+  });
+  container.addEventListener("keydown",ev=>{
+    if((ev.key==="Enter"||ev.key===" ") && ev.target.classList.contains("tcard")){ ev.preventDefault(); ev.target.click(); }
+  });
+}
+bindExplain(tl,()=>drawBands(tl,S.placed,S.bands));
+bindExplain($("#endTimeline"),()=>drawBands($("#endTimeline"),S.placed,S.bands));
+window.addEventListener("resize",()=>{
+  if(!$("#game").classList.contains("hidden")) drawBands(tl,S.placed||[],S.bands||[]);
+  if(!$("#end").classList.contains("hidden")) drawBands($("#endTimeline"),S.placed||[],S.bands||[]);
+});
+
+function scrollToIdx(i,card){
+  const el = card && card.period ? [...tl.querySelectorAll(".band")].find(b=>b.classList.contains("justband")) : tl.querySelectorAll(".tcard")[i];
+  if(!el) return;
+  if(isVertical()) tlwrap.scrollTo({top:el.offsetTop-tlwrap.clientHeight/2+el.offsetHeight/2,behavior:"smooth"});
+  else tlwrap.scrollTo({left:el.offsetLeft-tlwrap.clientWidth/2+el.offsetWidth/2,behavior:"smooth"});
+}
+
+/* ---------- Glisser-déposer (souris + tactile) ---------- */
+let drag=null, hintDone=false;
+function onDown(e){
+  if(drag) cancelDrag();                     // un ancien glisser resté « accroché » est annulé
+  if(S.busy||!S.cur) return;
+  if(e.pointerType==="mouse" && e.button!==0) return;
+  e.preventDefault();
+  const el=e.currentTarget, r=el.getBoundingClientRect();
+  // La copie ne doit garder aucune animation (« bounce » après un simple clic) : une animation
+  // remplace sa position et la projetait en haut à gauche de l’écran.
+  const ghost=el.cloneNode(true); ghost.classList.remove("arrive","bounce"); ghost.classList.add("dragghost");
+  ghost.style.visibility="hidden";          // affichée seulement quand la souris bouge vraiment
+  let dx=e.clientX-r.left, dy=e.clientY-r.top;
+  if(isVertical()){
+    // Sur portable : carte réduite, affichée AU-DESSUS du doigt pour voir où on la pose
+    ghost.style.width="230px"; document.body.appendChild(ghost);
+    dx=115; dy=ghost.offsetHeight+14;
+  }else{ ghost.style.width=r.width+"px"; document.body.appendChild(ghost); }
+  document.body.classList.add("dragging");
+  drag={el,ghost,dx,dy,x:e.clientX,y:e.clientY,idx:-1,card:-1,raf:0};
+  drag.pid=e.pointerId; drag.moved=false; drag.sx=e.clientX; drag.sy=e.clientY;
+  // Écoute sur toute la fenêtre (pas de « capture » du pointeur) : certains Chrome de collège
+  // (sessions à distance, pilotes de souris) perdent la capture et la carte restait bloquée.
+  window.addEventListener("pointermove",onMove);
+  window.addEventListener("pointercancel",onUp);
+  moveGhost(); drag.raf=requestAnimationFrame(tick);
+}
+function onMove(e){
+  if(!drag || (drag.pid!=null && e.pointerId!==drag.pid)) return;
+  // Bouton relâché hors de la page (ex. hors du cadre Google Sites) : on termine le geste.
+  // Seulement si ce navigateur signale bien le bouton enfoncé (sinon buttons vaut toujours 0).
+  if(e.pointerType==="mouse"){ if(e.buttons) drag.btn=true; else if(drag.btn){ onUp(); return; } }
+  drag.x=e.clientX; drag.y=e.clientY;
+  if(!drag.moved && Math.hypot(drag.x-drag.sx,drag.y-drag.sy)>6){ drag.moved=true; drag.ghost.style.visibility=""; drag.el.classList.add("lifted"); }
+  moveGhost(); computeIdx();
+}
+function moveGhost(){ drag.ghost.style.transform=`translate(${drag.x-drag.dx}px,${drag.y-drag.dy}px) rotate(4deg)`; }
+function computeIdx(){
+  const wr=tlwrap.getBoundingClientRect(), x=drag.x, y=drag.y, v=isVertical();
+  // Zone de dépôt généreuse : toute la largeur, et un peu au-dessus de la frise
+  const inside = y>wr.top-(v?60:150) && y<wr.bottom+80 && x>wr.left-80 && x<wr.right+80;
+  let idx=-1;
+  if(inside){
+    idx=[...tl.querySelectorAll(".tcard")].filter(c=>{
+      const r=c.getBoundingClientRect(); return v ? (r.top+r.height/2<y) : (r.left+r.width/2<x);
+    }).length;
+  }
+  let card=-1;
+  if(inside && S.cur && S.cur.period){          // période : la carte survolée est une cible
+    card=[...tl.querySelectorAll(".tcard")].findIndex(c=>{ const r=c.getBoundingClientRect(); return x>=r.left && x<=r.right && y>=r.top && y<=r.bottom; });
+    if(card>=0) idx=-1;
+  }
+  if(card!==drag.card){
+    drag.card=card;
+    tl.querySelectorAll(".tcard").forEach((c,j)=>c.classList.toggle("hotcard",j===card));
+  }
+  if(idx!==drag.idx){
+    drag.idx=idx;
+    tl.querySelectorAll(".gap").forEach(g=>g.classList.toggle("hot",+g.dataset.i===idx));
+  }
+}
+function tick(){
+  if(!drag) return;
+  const wr=tlwrap.getBoundingClientRect(), edge=70, sp=14;
+  if(isVertical()){
+    if(drag.y>wr.top-40 && drag.y<wr.top+edge) tlwrap.scrollTop-=sp;
+    else if(drag.y>wr.bottom-edge && drag.y<wr.bottom+60) tlwrap.scrollTop+=sp;
+  }else if(drag.y>wr.top-140 && drag.y<wr.bottom+60){
+    if(drag.x<wr.left+edge) tlwrap.scrollLeft-=sp;
+    else if(drag.x>wr.right-edge) tlwrap.scrollLeft+=sp;
+  }
+  computeIdx();
+  drag.raf=requestAnimationFrame(tick);
+}
+function cancelDrag(){
+  const {el,ghost}=drag;
+  cancelAnimationFrame(drag.raf);
+  window.removeEventListener("pointermove",onMove); window.removeEventListener("pointercancel",onUp);
+  ghost.remove(); el.classList.remove("lifted"); document.body.classList.remove("dragging");
+  tl.querySelectorAll(".gap.hot").forEach(g=>g.classList.remove("hot"));
+  tl.querySelectorAll(".hotcard").forEach(c=>c.classList.remove("hotcard"));
+  const idx=drag.idx; S.dropCard=drag.card; drag=null; return idx;
+}
+function onUp(){
+  if(!drag) return;
+  const moved=drag.moved, idx=cancelDrag();
+  if(S.dropCard>=0){ placePeriod({card:S.dropCard}); return; }
+  if(idx>=0){ place(idx); return; }
+  // Lâchée hors de la frise : la carte revient, avec une consigne
+  const c=$("#slot .ccard"); if(c){ c.classList.remove("bounce"); void c.offsetWidth; c.classList.add("bounce"); }
+  flashHint(moved ? "👇 Lâche la carte <b>sur la frise</b>, à l’endroit choisi." : "👇 Fais <b>glisser</b> la carte jusqu’à la frise, ou touche un emplacement ▾.");
+}
+function flashHint(html){
+  let h=$("#dropHint");
+  if(!h){ h=document.createElement("div"); h.id="dropHint"; h.className="drophint"; $("#feedback").after(h); }
+  h.innerHTML=html; h.classList.remove("show"); void h.offsetWidth; h.classList.add("show");
+}
+// Filets de sécurité : relâchement capté ailleurs, fenêtre qui perd le focus, touche Échap
+window.addEventListener("pointerup",e=>{ if(drag && (drag.pid==null || e.pointerId===drag.pid)) onUp(); },true);
+window.addEventListener("blur",()=>{ if(drag) cancelDrag(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && drag) cancelDrag(); });
+
+/* =====================================================================
+   6. FIN DE PARTIE
+   ===================================================================== */
+function endGame(){
+  if(S.over) return;
+  S.over=true; clearTimeout(S.timer);
+  const stopped = S.lives===0 && S.done<S.total;
+  if(duo()){
+    const [a,b]=S.players, tie=a.score===b.score, w=a.score>b.score?0:1;
+    $("#endStars").textContent = tie ? "🤝" : "🏆";
+    $("#endScore").innerHTML = `<div class="duo-end">${S.players.map((p,k)=>`
+      <div class="pcard ${!tie&&k===w?"win":""}" style="--pc:${PCOL[k]}">
+        <div class="crown">${!tie&&k===w?"👑 Victoire":tie?"Égalité":"&nbsp;"}</div>
+        <div class="pname">${PSYM[k]} ${p.name}</div>
+        <div class="pscore">${p.score}</div>
+        <div class="punit">point${p.score>1?"s":""} sur ${S.maxPts[k]} possibles</div>
+        <div class="pgood">${p.good} bonne${p.good>1?"s":""} réponse${p.good>1?"s":""} sur ${S.total/2}</div>
+      </div>`).join('<div class="vs">VS</div>')}</div>`;
+    $("#endMsg").innerHTML = (tie ? "Égalité parfaite ! Une revanche ?"
+      : `<b style="color:${PCOL[w]}">${S.players[w].name}</b> remporte la partie ! Bravo à vous deux.`)
+      + `<br><span class="info">Rappel : carte ⭐ (difficile ou période) = 2 points, autre carte = 1 point.</span>`;
+  }else{
+    const pct=S.total? S.ok/S.total : 0;
+    const stars = pct>=.9?3 : pct>=.65?2 : pct>=.4?1 : 0;
+    $("#endStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+    $("#endScore").textContent=`${S.ok} / ${S.total}`;
+    const msg = stopped ? `💔 Plus de vies ! Tu as tenu ${S.done} cartes sur ${S.total}.`
+      : pct===1?(S.retry?"Toutes tes erreurs sont corrigées 🎯":"Sans faute ! Tu maîtrises tes repères 🏆")
+      : pct>=.9?"Excellent travail !"
+      : pct>=.65?"Bien joué ! Encore un petit effort sur les cartes ci-dessous."
+      : pct>=.4?"C’est un début : relis les cartes à revoir et rejoue tes erreurs !"
+      : "Courage ! Relis les explications ci-dessous et rejoue tes erreurs.";
+    $("#endMsg").innerHTML=`${msg}<br><span class="info">Meilleure série : 🔥 ${S.best} · ${isFrise()?"Frise":"Date → événement"} · ${settings.mode==="facile"?"Facile":"Challenge"}${S.lives!==null?" · mode vies":""}${S.retry?" · révision des erreurs":""}</span>`;
+  }
+  const canRetry = !duo() && S.errors.length>0;
+  $("#retryBtn").classList.toggle("hidden",!canRetry);
+  if(canRetry) $("#retryBtn").textContent=`🎯 Rejouer mes erreurs (${S.errors.length})`;
+  $("#errPanel").classList.toggle("hidden",!S.errors.length);
+  $("#errList").innerHTML=[...S.errors].sort((a,b)=>a.f-b.f).map(e=>
+    `<li><div><span class="li-ill">${illHTML(e)}</span> <b>${e.label}</b> – ${e.txt}${e.period?" (période)":""} <span class="info">(${CHAP[e.c].niv} · ${CHAP[e.c].titre}${e.who!=null?" · raté par "+S.players[e.who].name:""})</span></div><div class="expl">💡 ${e.ex}</div></li>`).join("");
+  $("#endTimeline").innerHTML=S.placed.map(e=>tcardHTML(e)).join('<span class="sep"></span>');
+  show("end");
+  drawBands($("#endTimeline"),S.placed,S.bands);
+  // 🎉 Confettis : victoire à deux, égalité, ou très bon score en solo
+  if(duo()){
+    const [a,b]=S.players;
+    if(a.score!==b.score) confetti([PCOL[a.score>b.score?0:1],"#e8730c","#ffd23f","#ffffff"]);
+    else confetti([PCOL[0],PCOL[1],"#ffd23f"]);
+  }else if(S.total && S.ok/S.total>=.9 && S.lives!==0){
+    confetti(["#e8730c","#2e9e5b","#ffd23f","#1565c0","#c2185b"]);
+  }
+}
+
+/* ---------- Confettis (sans bibliothèque externe) ---------- */
+function confetti(colors){
+  try{ if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
+  const cv=document.createElement("canvas"); cv.className="confetti";
+  document.body.appendChild(cv);
+  const ctx=cv.getContext("2d"), dpr=window.devicePixelRatio||1;
+  const W=window.innerWidth, H=window.innerHeight;
+  cv.width=W*dpr; cv.height=H*dpr; ctx.scale(dpr,dpr);
+  const N=Math.min(220, Math.round(W/4));
+  const parts=Array.from({length:N},(_,i)=>{
+    const fromLeft=i%2===0;                         // deux « canons », à gauche et à droite
+    return {x: fromLeft? -10 : W+10, y: H*0.65,
+      vx: (fromLeft?1:-1)*(4+Math.random()*7), vy: -(9+Math.random()*9),
+      w: 6+Math.random()*6, h: 8+Math.random()*8, r: Math.random()*Math.PI, vr:(Math.random()-.5)*.3,
+      c: colors[i%colors.length], shape: Math.random()<.3?"circle":"rect"};
+  });
+  const t0=performance.now(), DUR=4200;
+  (function frame(t){
+    const el=t-t0; ctx.clearRect(0,0,W,H);
+    for(const p of parts){
+      p.vy+=0.28; p.vx*=0.99; p.vy*=0.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
+      ctx.globalAlpha=Math.max(0,1-Math.max(0,el-DUR+1200)/1200);
+      ctx.fillStyle=p.c;
+      if(p.shape==="circle"){ ctx.beginPath(); ctx.arc(0,0,p.w/2,0,Math.PI*2); ctx.fill(); }
+      else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2))+2);   // effet de rotation
+      ctx.restore();
+    }
+    if(el<DUR) requestAnimationFrame(frame); else cv.remove();
+  })(t0);
+}
+
+/* ---------- Défilement de la frise à la souris (ordinateur) ---------- */
+function syncNav(){
+  const nav=$("#tlnav"), max=tlwrap.scrollWidth-tlwrap.clientWidth;
+  nav.classList.toggle("hidden", isVertical() || max<=4);
+  $("#tlRange").value = max>0 ? Math.round(tlwrap.scrollLeft/max*1000) : 0;
+}
+$("#tlRange").addEventListener("input",e=>{ tlwrap.scrollLeft=(tlwrap.scrollWidth-tlwrap.clientWidth)*e.target.value/1000; });
+$("#tlLeft").addEventListener("click",()=>tlwrap.scrollBy({left:-tlwrap.clientWidth*0.6,behavior:"smooth"}));
+$("#tlRight").addEventListener("click",()=>tlwrap.scrollBy({left:tlwrap.clientWidth*0.6,behavior:"smooth"}));
+tlwrap.addEventListener("scroll",syncNav,{passive:true});
+window.addEventListener("resize",syncNav);
+// La molette fait défiler la frise de gauche à droite (sauf si elle est déjà au bout)
+document.querySelectorAll(".tlwrap").forEach(w=>w.addEventListener("wheel",e=>{
+  if(isVertical() || Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+  const max=w.scrollWidth-w.clientWidth; if(max<=0) return;
+  if((e.deltaY<0 && w.scrollLeft<=0) || (e.deltaY>0 && w.scrollLeft>=max-1)) return;
+  e.preventDefault(); w.scrollLeft+=e.deltaY;
+},{passive:false}));
+
+/* ---------- Tutoriel ---------- */
+const seenHowto={};                 // déjà montré pendant cette visite (par jeu)
+function howtoAuto(){ try{ return localStorage.getItem("chronoFriseNoTuto")!=="1"; }catch(e){ return true; } }
+function howtoHTML(){
+  const duoLine = duo() ? `<li>👥 <b>À tour de rôle</b> : la carte indique à qui c’est le tour. Une carte ⭐ (difficile ou période) rapporte 2 points, les autres 1 point.</li>` : "";
+  if(isFrise()) return `
+    <ol class="steps">
+      <li>Une carte arrive : <b>un événement sans sa date</b>.</li>
+      <li>Pose-la sur la frise <b>avant</b>, <b>après</b> ou <b>entre</b> les cartes déjà posées, pour respecter l’ordre chronologique : <b>le plus ancien à gauche, le plus récent à droite</b>.</li>
+      <li>La date apparaît alors. Si tu t’es trompé ou trompée, la carte se range toute seule au bon endroit, avec une <b>explication</b> 💡.</li>
+      ${duoLine}
+    </ol>
+    <div class="demo" aria-hidden="true">
+      <div class="demo-axis"><span>plus ancien</span><span>plus récent</span></div>
+      <div class="demo-line">
+        <div class="dslot l">avant ?</div>
+        <div class="dcard fixed"><b>1789</b>Prise de la Bastille</div>
+        <div class="dslot r">après ?</div>
+        <div class="dcard moving"><b class="dq">?</b><b class="dd">1815 ✔</b>Waterloo</div>
+      </div>
+      <p class="demo-cap">Exemple : Waterloo (1815) a eu lieu <b>après</b> la prise de la Bastille (1789) : on la pose <b>à droite</b>.</p>
+    </div>
+    ${settings.periods?`<div class="demo period-demo" aria-hidden="true">
+      <div class="pband">🕰 Les croisades · 1095 – 1291</div>
+      <div class="demo-line small">
+        <div class="dcard"><b>1095</b>Urbain II appelle à la croisade</div>
+        <div class="dcard"><b>1099</b>Prise de Jérusalem</div>
+        <div class="dcard"><b>1187</b>Saladin reprend Jérusalem</div>
+        <div class="dcard out"><b>1347</b>Peste noire</div>
+      </div>
+      <p class="demo-cap">🕰 <b>Carte « période »</b> : pose-la <b>sur une carte</b> qui se passe pendant cette période (ici « Prise de Jérusalem » ou « Saladin »), ou dans l’espace où elle se situe. Elle devient une <b>bande</b> qui englobe tout ce qu’elle couvre.</p>
+    </div>`:""}`;
+  return `
+    <ol class="steps">
+      <li>Une <b>date</b> (ou une période) s’affiche.</li>
+      <li>Choisis <b>l’événement qui correspond</b> parmi les 4 propositions.</li>
+      <li>Chaque réponse est corrigée avec une <b>explication</b> 💡 et vient se ranger sur la frise, dans l’ordre chronologique.</li>
+      ${duoLine}
+    </ol>
+    <div class="demo" aria-hidden="true">
+      <div class="dcard date"><b>1492</b></div>
+      <div class="dchoices"><span>Prise de la Bastille</span><span class="ok">Christophe Colomb atteint l’Amérique ✔</span><span>Hégire</span><span>Chute du mur de Berlin</span></div>
+    </div>`;
+}
+function openHowto(){ $("#howtoBody").innerHTML=howtoHTML(); $("#howtoSkip").checked=!howtoAuto(); $("#howto").classList.remove("hidden"); $("#howtoGo").focus({preventScroll:true}); }
+function closeHowto(){
+  $("#howto").classList.add("hidden");
+  try{ localStorage.setItem("chronoFriseNoTuto",$("#howtoSkip").checked?"1":"0"); }catch(e){}
+}
+$("#howtoGo").addEventListener("click",closeHowto);
+$("#helpBtn").addEventListener("click",openHowto);
+$("#howto").addEventListener("click",e=>{ if(e.target.id==="howto") closeHowto(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#howto").classList.contains("hidden")) closeHowto(); });
+
+/* ---------- Boutons ---------- */
+$("#startBtn").addEventListener("click",()=>startGame());
+$("#againBtn").addEventListener("click",()=>startGame());
+$("#retryBtn").addEventListener("click",()=>startGame(S.errors.slice()));
+$("#backBtn").addEventListener("click",()=>{ stopGame(); show("setup"); });
+/* Pas de window.confirm() : il est bloqué dans les iframes de Google Sites.
+   On demande un second clic à la place. */
+let quitArmed=null;
+$("#quitBtn").addEventListener("click",e=>{
+  const b=e.currentTarget;
+  const quit=()=>{ clearTimeout(quitArmed); quitArmed=null; b.textContent="✖ Quitter"; stopGame(); show("setup"); };
+  if(S.done===0 || quitArmed) return quit();
+  b.textContent="Sûr ? Reclique"; quitArmed=setTimeout(()=>{b.textContent="✖ Quitter";quitArmed=null;},2500);
+});
+
+buildLevels(); refresh();
+</script>
+</body>
+</html>
