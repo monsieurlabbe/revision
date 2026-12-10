@@ -118,7 +118,7 @@ footer a{color:var(--or-d)}
     <h2>Ta sauvegarde</h2>
     <div class="row">
       <button class="ghost" id="exp">⬇ Enregistrer ma progression</button>
-      <label class="ghost">⬆ Reprendre une sauvegarde <input type="file" id="imp" accept=".json,application/json" class="hidden"></label>
+      <button class="ghost" id="impBtn">⬆ Reprendre une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden">
       <span id="saveInfo" aria-live="polite"></span>
     </div>
     <p class="muted">Ta progression reste dans ce navigateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir.</p>
@@ -273,6 +273,8 @@ $("#exp").addEventListener("click", () => {
   a.download = "memoire-vive.json"; a.click(); URL.revokeObjectURL(a.href);
   $("#saveInfo").textContent = "Fichier « memoire-vive.json » enregistré.";
 });
+// un champ fichier masqué ne prend pas le focus : le bouton le remplace au clavier
+$("#impBtn").addEventListener("click", () => $("#imp").click());
 $("#imp").addEventListener("change", async ev => {
   const f = ev.target.files[0]; if (!f) return;
   try { const n = MV.importer(await f.text()); $("#saveInfo").textContent = `Sauvegarde reprise : ${n} repère${n > 1 ? "s" : ""}.`; render(); }
