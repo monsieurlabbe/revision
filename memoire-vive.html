@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mémoire vive – Tes repères d’histoire, toute l’année</title>
+<style>
+/* Même charte que Chrono-Frise (orange = histoire). */
+:root{
+  --or:#e8730c; --or-d:#b55600; --or-l:#fde8d4; --or-xl:#fff4ea;
+  --bg:#fdecd9; --ink:#2b2118; --muted:#7a6a5c; --n3:#c62828;
+  --ok:#2e9e5b; --ok-l:#e3f6ea; --ko:#d63a3a; --ko-l:#fde6e6;
+  --shadow:0 2px 10px rgba(80,40,0,.14);
+  --c0:#fff; --c1:#f9c79a; --c2:#e8730c; --c3:#8f3512;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+button{font:inherit;cursor:pointer;color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding:14px}
+h1{margin:0 0 10px;font-size:1.6rem;color:var(--or-d)}
+h1 span{display:block;font-size:1rem;font-weight:500;color:var(--ink)}
+h1 .niv{display:inline-block;background:var(--n3);color:#fff;border-radius:8px;padding:0 9px;font-size:.9rem;font-weight:700;vertical-align:middle}
+.panel{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
+.panel h2{margin:0 0 8px;font-size:1.05rem;color:var(--or-d)}
+.muted{color:var(--muted);font-size:.92rem;margin:6px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--or-l);background:#fff;border-radius:999px;padding:6px 14px;text-align:left}
+.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+.big{background:var(--or);color:#fff;border:none;border-radius:14px;padding:13px 22px;font-size:1.1rem;font-weight:700;box-shadow:var(--shadow)}
+.big:disabled{background:#d9cfc6;box-shadow:none;cursor:not-allowed}
+.ghost{background:#fff;border:2px solid var(--or-l);border-radius:12px;padding:8px 14px;text-decoration:none;color:inherit;display:inline-block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* jauge */
+.bar{display:flex;height:26px;border-radius:99px;overflow:hidden;border:2px solid var(--or-l);background:var(--c0)}
+.bar i{display:block;height:100%;transition:width .4s}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.92rem}
+.dot{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:900;color:#fff;vertical-align:-3px;border:2px solid var(--c3)}
+.k0{background:var(--c0);border:2px dashed #b9aa9c}.k1{background:var(--c1);border-color:var(--c1)}.k2{background:var(--c2);border-color:var(--c2)}.k3{background:var(--c3)}
+.total{font-size:1.05rem;margin:0 0 8px}
+.total b{color:var(--or-d);font-size:1.25rem}
+
+/* frise */
+.fwrap{overflow-x:auto;border-top:5px solid var(--or);border-radius:12px;background:var(--or-xl)}
+.frise{position:relative;min-width:860px;margin:10px 16px 26px}
+.frise .pb{position:absolute;height:18px;border-radius:9px;padding:0;border:2px solid var(--c3)}
+.frise .pt{position:absolute;width:18px;height:18px;border-radius:50%;padding:0;margin-left:-9px;font-size:.65rem;font-weight:900;color:#fff;line-height:1}
+.frise button.k0{border:2px dashed #b9aa9c}.frise button.k1{border:2px solid var(--c1)}.frise button.k2{border:2px solid var(--c2)}
+.frise button:focus-visible,.frise button.sel{outline:3px solid var(--ink);outline-offset:2px}
+.tick{position:absolute;bottom:-22px;transform:translateX(-50%);font-size:.75rem;color:var(--muted);font-weight:700}
+.tick::before{content:"";position:absolute;left:50%;bottom:16px;height:6px;border-left:2px solid var(--muted)}
+.fiche{margin-top:10px;background:var(--or-xl);border-radius:12px;padding:10px 12px}
+.fiche summary{cursor:pointer;color:var(--or-d);font-weight:700}
+
+/* séance */
+.qcard{border:3px solid var(--or);border-radius:16px;padding:16px;text-align:center}
+.qcard .tag{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--or-d)}
+.qcard .t{font-size:1.4rem;font-weight:700;margin:6px 0 12px}
+.qcard label{font-weight:600}
+.qcard input{font:inherit;font-size:1.4rem;font-weight:700;width:5.2em;text-align:center;border:3px solid var(--or);border-radius:12px;padding:8px;margin:0 4px}
+.qcard .date{font-size:1.6rem;font-weight:800;color:var(--or-d)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:12px;text-align:left}
+.fb.good{background:var(--ok-l)}.fb.bad{background:var(--ko-l)}
+.fb .v{font-weight:800}.fb.good .v{color:var(--ok)}.fb.bad .v{color:var(--ko)}
+.prog{height:8px;background:var(--or-l);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;background:var(--or);width:0;transition:width .3s}
+footer{font-size:.8rem;color:var(--muted);text-align:center;padding:10px}
+footer a{color:var(--or-d)}
+@media (max-width:620px){ h1{font-size:1.3rem} .qcard .t{font-size:1.15rem} .big{width:100%} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Mémoire vive <span class="niv">3e</span><span>Tes repères d’histoire, toute l’année</span></h1>
+
+<!-- ============ ACCUEIL ============ -->
+<section id="home">
+  <div class="panel">
+    <h2>1. Les chapitres déjà vus en classe</h2>
+    <div class="chips" id="chaps"></div>
+    <p class="muted">Coche un chapitre quand il est terminé en classe : ses repères entrent dans ta mémoire vive.</p>
+  </div>
+
+  <div class="panel">
+    <h2>2. Ta mémoire aujourd’hui</h2>
+    <p class="total" id="total"></p>
+    <div class="bar" id="bar" role="img"></div>
+    <div class="legend" id="legend"></div>
+    <p class="muted">Un repère monte d’un cran quand tu le retrouves <b>plusieurs jours différents</b>. Si tu ne le réactives pas, il <b>pâlit</b> : la jauge peut redescendre.</p>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <button class="big" id="go">💉 Piqûre de rappel</button>
+      <span id="goInfo"></span>
+    </div>
+    <p class="muted">Quelques minutes : tu <b>tapes</b> les dates des repères à réactiver aujourd’hui, tous chapitres mélangés.</p>
+  </div>
+
+  <div class="panel">
+    <h2>3. La frise de tes repères</h2>
+    <div class="fwrap"><div class="frise" id="frise"></div></div>
+    <div class="fiche" id="fiche" aria-live="polite">Touche un repère de la frise pour le revoir.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Pour t’entraîner autrement</h2>
+    <div class="row">
+      <a class="ghost" href="chrono-frise.html">⏳ Chrono-Frise</a>
+      <a class="ghost" href="index.html?niveau=3e">🃏 Cartes-éclair et QCM</a>
+    </div>
+    <p class="muted">Tes réussites dans Chrono-Frise comptent ici, jusqu’à « En bonne voie ». Pour qu’un repère devienne « Solide », il faut taper sa date.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Ta sauvegarde</h2>
+    <div class="row">
+      <button class="ghost" id="exp">⬇ Enregistrer ma progression</button>
+      <button class="ghost" id="impBtn">⬆ Reprendre une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden">
+      <span id="saveInfo" aria-live="polite"></span>
+    </div>
+    <p class="muted">Ta progression reste dans ce navigateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir.</p>
+  </div>
+</section>
+
+<!-- ============ SÉANCE ============ -->
+<section id="seance" class="hidden">
+  <div class="panel">
+    <div class="prog"><i id="prog"></i></div>
+    <div id="q"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="big" id="next"></button>
+      <button class="ghost" id="quit">Arrêter</button>
+    </div>
+  </div>
+</section>
+
+<footer>Jeu créé par M. Labbé · <a href="https://www.hglabbe.fr" target="_blank" rel="noopener">hglabbe.fr</a></footer>
+</div>
+
+<script src="reperes-histoire.js"></script>
+<script src="suivi.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const NIV = "3e", DEBUT = 1914;
+const CHAPS = CHAPTERS.filter(c => c.niv === NIV);
+const ordre = Object.fromEntries(CHAPS.map((c, i) => [c.id, i]));
+/* La jauge porte sur les cartes « faciles » de Chrono-Frise : les essentiels. */
+const REP = EVENTS.filter(e => e.easy && e.c in ordre).sort((a, b) => ordre[a.c] - ordre[b.c] || a.f - b.f);
+
+/* chapitres cochés : simple confort, gardé dans le navigateur */
+const CLE_CHAP = "memoire-vive-chap";
+let vus = new Set();
+try { vus = new Set(JSON.parse(localStorage.getItem(CLE_CHAP)).filter(id => id in ordre)); } catch(e) {}
+const actifs = () => REP.filter(e => vus.has(e.c));
+
+/* ---------- accueil ---------- */
+function render(){
+  MV.recharger();
+  $("#chaps").innerHTML = CHAPS.map(c => `<button class="chip" data-c="${c.id}" aria-pressed="${vus.has(c.id)}">${c.titre}</button>`).join("");
+  const A = actifs(), n = [0, 0, 0, 0];
+  A.forEach(e => n[MV.cran(e.k)]++);
+  $("#total").innerHTML = A.length
+    ? `<b>${A.length - n[0]}</b> repère${A.length - n[0] > 1 ? "s" : ""} sur ${A.length} déjà rencontré${A.length - n[0] > 1 ? "s" : ""} · <b>${n[3]}</b> solide${n[3] > 1 ? "s" : ""} aujourd’hui`
+    : "Coche au moins un chapitre pour commencer.";
+  $("#bar").innerHTML = A.length ? [3, 2, 1].map(k => `<i class="k${k}" style="width:${n[k] / A.length * 100}%"></i>`).join("") : "";
+  $("#bar").setAttribute("aria-label", MV.NOMS.map((nom, k) => `${nom} : ${n[k]}`).join(", "));
+  $("#legend").innerHTML = MV.NOMS.map((nom, k) => `<span><span class="dot k${k}">${k === 3 ? "✓" : ""}</span> ${nom} : <b>${n[k]}</b></span>`).join("");
+  const s = seance();
+  $("#go").disabled = !s.length;
+  $("#goInfo").textContent = !A.length ? "" : s.length ? `${s.length} repère${s.length > 1 ? "s" : ""} aujourd’hui` : "Rien à réactiver aujourd’hui : reviens demain, ou entraîne-toi autrement.";
+  renderFrise(A);
+}
+$("#chaps").addEventListener("click", ev => {
+  const b = ev.target.closest(".chip"); if (!b) return;
+  vus.has(b.dataset.c) ? vus.delete(b.dataset.c) : vus.add(b.dataset.c);
+  try { localStorage.setItem(CLE_CHAP, JSON.stringify([...vus])); } catch(e) {}
+  render();
+});
+
+/* ---------- frise : chaque repère à sa place dans le temps, coloré selon son cran ---------- */
+function couloirs(items, gap){
+  const fins = [];
+  items.sort((a, b) => a.x0 - b.x0).forEach(it => { let r = 0; while (fins[r] !== undefined && fins[r] > it.x0 - gap) r++; fins[r] = it.x1; it.r = r; });
+  return fins.length;
+}
+function renderFrise(A){
+  const pos = y => (Math.min(y, NOW) - DEBUT) / (NOW - DEBUT) * 100;
+  const P = A.filter(e => e.period).map(e => ({e, x0: pos(e.f), x1: pos(e.t)}));
+  const T = A.filter(e => !e.period).map(e => ({e, x0: pos((e.f + e.t) / 2), x1: pos((e.f + e.t) / 2) + 2.4}));
+  const np = couloirs(P, .6), nt = couloirs(T, 0), H = 24;
+  const btn = (it, cls, style) => { const k = MV.cran(it.e.k);
+    return `<button class="${cls} k${k}" data-k="${it.e.id}" style="${style}" aria-label="${it.e.txt} : ${MV.NOMS[k]}" title="${it.e.txt}">${k === 3 && cls === "pt" ? "✓" : ""}</button>`; };
+  let h = P.map(it => btn(it, "pb", `left:${it.x0}%;width:${Math.max(2, it.x1 - it.x0)}%;top:${it.r * H}px`)).join("")
+        + T.map(it => btn(it, "pt", `left:${it.x0}%;top:${(np + it.r) * H + 6}px`)).join("");
+  for (let y = 1920; y <= NOW; y += 20) h += `<span class="tick" style="left:${pos(y)}%">${y}</span>`;
+  const f = $("#frise"); f.style.height = ((np + nt) * H + 14) + "px"; f.innerHTML = h;
+}
+$("#frise").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#frise .sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+  const e = EVENTS[+b.dataset.k], k = MV.cran(e.k);
+  $("#fiche").innerHTML = `<span class="dot k${k}">${k === 3 ? "✓" : ""}</span> <b>${e.txt}</b>${e.period ? " (période)" : ""} · ${MV.NOMS[k]}
+    <details><summary>Voir la date et l’explication</summary><p><b>${e.label}</b> – ${e.ex}</p></details>`;
+});
+
+/* ---------- Piqûre de rappel ---------- */
+const MAXI = 8, NOUVEAUX = 4;
+/* D'abord les repères à réactiver (les ratés en tête), puis quelques nouveaux, dans l'ordre du programme. */
+function seance(){
+  const A = actifs();
+  const dus = A.filter(e => MV.du(e.k)).sort((a, b) => MV.rate(b.k) - MV.rate(a.k)).slice(0, MAXI);
+  const neufs = A.filter(e => MV.cran(e.k) === 0).slice(0, Math.min(NOUVEAUX, MAXI - dus.length));
+  return [...dus.map(e => ({e})), ...neufs.map(e => ({e, neuf: true}))];
+}
+/* Les années à taper sont celles de l'étiquette de la carte (« 11 novembre 1918 » → 1918). */
+const annees = e => e.label.match(/\d{4}/g).map(Number);
+function juste(e, rep){
+  const a = annees(e), flou = /années/.test(e.label) ? 9 : 0;      // « années 1970 » : 1970 à 1979
+  if (e.period) return rep[0] === a[0] && rep[1] >= a[1] && rep[1] <= a[1] + flou;
+  return rep[0] >= a[0] && rep[0] <= a[a.length - 1];
+}
+let G = null;
+function start(){
+  const s = seance(); if (!s.length) return;
+  // les nouveaux repères sont d'abord montrés (date et explication), puis demandés en fin de séance
+  G = {etapes: [...s.filter(x => x.neuf).map(x => ({e: x.e, lire: true})), ...s.map(x => ({e: x.e}))], i: 0, ok: 0, n: s.length, repondu: false};
+  $("#home").classList.add("hidden"); $("#seance").classList.remove("hidden"); etape();
+}
+function etape(){
+  const st = G.etapes[G.i], e = st.e; G.repondu = false;
+  $("#prog").style.width = (G.i / G.etapes.length * 100) + "%";
+  if (st.lire) {
+    $("#q").innerHTML = `<div class="qcard"><div class="tag">Nouveau repère : lis et retiens</div><div class="t">${e.txt}</div>
+      <div class="date">${e.label}</div><p>${e.ex}</p></div>`;
+    $("#next").textContent = "J’ai retenu →"; $("#next").focus();
+    return;
+  }
+  const champ = (id, txt) => `<label>${txt} <input id="${id}" inputmode="numeric" maxlength="4" autocomplete="off"></label>`;
+  $("#q").innerHTML = `<div class="qcard"><div class="tag">${e.period ? "Période" : "Événement"} · ${CHAP[e.c].titre}</div><div class="t">${e.txt}</div>
+    <div>${e.period ? champ("r0", "De") + champ("r1", "à") : champ("r0", "En quelle année ?")}</div><div id="fb" aria-live="polite"></div></div>`;
+  $("#next").textContent = "Valider"; $("#r0").focus();
+}
+function valider(){
+  const st = G.etapes[G.i], e = st.e, ins = [...document.querySelectorAll("#q input")], rep = ins.map(i => parseInt(i.value, 10));
+  if (rep.some(isNaN)) { ins.find(i => isNaN(parseInt(i.value, 10))).focus(); return; }
+  const ok = juste(e, rep), r = MV.noter(e.k, ok, true);
+  G.repondu = true; if (ok) G.ok++;
+  ins.forEach(i => i.disabled = true);
+  const cran = r.apres > r.avant ? `Ce repère monte : <b>${MV.NOMS[r.apres]}</b>.`
+    : r.apres < r.avant ? `Ce repère redescend : <b>${MV.NOMS[r.apres]}</b>. Il reviendra à la prochaine piqûre de rappel.`
+    : ok ? `Il reste <b>${MV.NOMS[r.apres]}</b> : retrouve-le un autre jour pour le faire monter.` : `Il reste <b>${MV.NOMS[r.apres]}</b> et reviendra à la prochaine piqûre de rappel.`;
+  $("#fb").innerHTML = `<div class="fb ${ok ? "good" : "bad"}"><div class="v">${ok ? "✔ Exact" : "✘ Raté"} : ${e.label}</div><div>${e.ex}</div><div>${cran}</div></div>`;
+  $("#next").textContent = G.i + 1 < G.etapes.length ? "Suivant →" : "Terminer"; $("#next").focus();
+}
+function fin(msg){ G = null; $("#seance").classList.add("hidden"); $("#home").classList.remove("hidden"); render(); if (msg) $("#goInfo").textContent = msg; window.scrollTo(0, 0); }
+$("#go").addEventListener("click", start);
+$("#quit").addEventListener("click", () => fin());
+$("#next").addEventListener("click", () => {
+  const st = G.etapes[G.i];
+  if (!st.lire && !G.repondu) return valider();
+  if (++G.i < G.etapes.length) return etape();
+  fin(`Piqûre faite : ${G.ok} bonne${G.ok > 1 ? "s" : ""} réponse${G.ok > 1 ? "s" : ""} sur ${G.n}. Reviens un autre jour pour faire monter tes repères.`);
+});
+$("#q").addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.tagName === "INPUT") { ev.preventDefault(); $("#next").click(); } });
+
+/* ---------- sauvegarde dans un fichier (ordinateurs partagés) ---------- */
+$("#exp").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([MV.exporter()], {type: "application/json"}));
+  a.download = "memoire-vive.json"; a.click(); URL.revokeObjectURL(a.href);
+  $("#saveInfo").textContent = "Fichier « memoire-vive.json » enregistré.";
+});
+// un champ fichier masqué ne prend pas le focus : le bouton le remplace au clavier
+$("#impBtn").addEventListener("click", () => $("#imp").click());
+$("#imp").addEventListener("change", async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try { const n = MV.importer(await f.text()); $("#saveInfo").textContent = `Sauvegarde reprise : ${n} repère${n > 1 ? "s" : ""}.`; render(); }
+  catch(e) { $("#saveInfo").textContent = "Ce fichier n’est pas une sauvegarde de Mémoire vive : rien n’a été changé."; }
+  ev.target.value = "";
+});
+
+/* Chrono-Frise ouvert dans un autre onglet : la jauge se met à jour au retour. */
+window.addEventListener("focus", () => { if (!G) render(); });
+render();
+</script>
+</body>
+</html>

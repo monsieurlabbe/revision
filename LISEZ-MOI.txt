@@ -82,3 +82,15 @@ DONNÉES DES ÉLÈVES
 COULEURS
   Niveaux : 6e bleu ciel · 5e violet · 4e prune · 3e rouge (ligne NIVEAUX dans index.html)
   Matières : Histoire orange · Géographie vert · EMC bleu (ligne MATIERES dans index.html)
+
+MÉMOIRE VIVE (histoire 3e, première version)
+  memoire-vive.html     la jauge et la « Piqûre de rappel » : https://monsieurlabbe.github.io/revision/memoire-vive.html
+  chrono-frise.html     Chrono-Frise, rangé ici pour partager la même sauvegarde
+  reperes-histoire.js   LA liste des repères d'histoire (cartes de Chrono-Frise) : c'est ici qu'on ajoute ou corrige une carte
+  suivi.js              la règle des quatre crans (À découvrir, Fragile, En bonne voie, Solide), commune aux exercices
+  La jauge porte sur les cartes « faciles » de 3e (2e champ à 1 dans reperes-histoire.js).
+  Délais (en jours) : lignes ATTENTE et TENUE en haut de suivi.js.
+  Attention : corriger le TEXTE d'une carte remet à zéro la progression des élèves sur cette carte.
+  Vérifier après une modification :  node suivi.test.js
+  Pas encore fait : cartes-éclair et QCM (index.html) gardent leur règle « 2 bonnes réponses de suite » ;
+  géographie ; dates d'ouverture des chapitres fixées par le professeur.
