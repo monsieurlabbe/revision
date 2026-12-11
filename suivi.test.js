@@ -35,4 +35,24 @@ assert.strictEqual(cles.size, E.length, "deux cartes ont la même clé de suivi"
 const faciles3 = E.filter(e => e.easy && e.c.startsWith("3-"));
 assert.strictEqual(faciles3.length, 42);
 faciles3.forEach(e => { const n = (e.label.match(/\d{4}/g) || []).length; assert.ok(e.period ? n === 2 : n >= 1, "pas d'année lisible : " + e.txt); });
+
+// réponses tapées : accents, pluriels, petites fautes ; mots entiers seulement
+assert.ok(MV.reconnait("Les tranchées", ["tranchee"]));
+assert.ok(MV.reconnait("le vél d'hiv", ["vel d hiv"]));
+assert.ok(MV.reconnait("aushwitz", ["auschwitz"]), "une faute de frappe");
+assert.ok(MV.reconnait("le général De Gaulle", ["de gaulle"]));
+assert.ok(MV.reconnait("les camps", ["camp"]));
+assert.ok(!MV.reconnait("l'Union européenne", ["euro"]), "« européenne » ne vaut pas « euro »");
+assert.ok(!MV.reconnait("en 1930", ["1929"]), "pas de tolérance sur les nombres");
+assert.ok(!MV.reconnait("", ["verdun"])); assert.ok(!MV.reconnait("je ne sais pas", ["gaz", "char"]));
+
+// les notions : chapitres connus, au moins 3 idées, clés uniques, chaque exemple reconnu par son propre nom
+vm.runInContext(fs.readFileSync(__dirname + "/notions-histoire.js", "utf8") + ";globalThis.NOTIONS=NOTIONS;globalThis.CHAP=CHAP;", ctx);
+const N = ctx.NOTIONS, idees = N.flatMap(n => n.idees);
+assert.strictEqual(new Set([...idees.map(i => i.k), ...E.map(e => e.k)]).size, idees.length + E.length, "deux idées ont la même clé de suivi");
+assert.deepStrictEqual(Object.keys(ctx.CHAP).filter(c => c.startsWith("3-") && !N.some(n => n.c === c)), [], "chapitre de 3e sans notion");
+N.forEach(n => { assert.ok(n.c in ctx.CHAP, "chapitre inconnu : " + n.nom); assert.ok(n.idees.length >= 3, "moins de 3 idées : " + n.nom);
+  n.idees.forEach(i => { assert.ok(i.ex.length >= 1, "idée sans exemple : " + i.titre);
+    i.ex.forEach(x => assert.ok(x.cles.length && MV.reconnait(x.nom, x.cles), "exemple non reconnu par son propre nom : " + x.nom)); }); });
+console.log("OK : " + N.length + " notions, " + idees.length + " idées");
 console.log("OK : suivi et " + E.length + " repères vérifiés");

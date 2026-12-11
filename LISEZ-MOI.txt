@@ -88,6 +88,9 @@ MÉMOIRE VIVE (histoire 3e, première version)
   chrono-frise.html     Chrono-Frise, rangé ici pour partager la même sauvegarde
   reperes-histoire.js   LA liste des repères d'histoire (cartes de Chrono-Frise) : c'est ici qu'on ajoute ou corrige une carte
   suivi.js              la règle des quatre crans (À découvrir, Fragile, En bonne voie, Solide), commune aux exercices
+  notions-histoire.js   les notions d'histoire de 3e : une notion = des idées, chaque idée = ses exemples (mode d'emploi en haut du fichier)
+                        idée encore fragile  -> « Qu'est-ce que ça prouve ? » (on choisit l'idée que prouve un exemple)
+                        idée en bonne voie   -> « Preuve à l'appui » (on tape un exemple) : c'est la seule façon de la rendre solide
   La jauge porte sur les cartes « faciles » de 3e (2e champ à 1 dans reperes-histoire.js).
   Délais (en jours) : lignes ATTENTE et TENUE en haut de suivi.js.
   Attention : corriger le TEXTE d'une carte remet à zéro la progression des élèves sur cette carte.

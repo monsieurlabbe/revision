@@ -24,6 +24,18 @@
   function sauver(){ try { if (stock) stock.setItem(CLE, JSON.stringify(D)); } catch(e) {} }
   const pali = (s, j) => s[0] > 0 && j - s[3] > TENUE[s[0]];
 
+  /* Comparaison d'une réponse tapée : sans majuscule, accent ni pluriel ; une faute de frappe tolérée par mot de 5 lettres et plus (deux à partir de 10). */
+  const mots = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim()
+    .split(" ").filter(Boolean).map(m => m.length > 3 ? m.replace(/[sx]$/, "") : m);
+  function ecart(a, b){                               // distance d'édition (Levenshtein)
+    let p = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) { const c = [i];
+      for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1]));
+      p = c; }
+    return p[b.length];
+  }
+  const proche = (a, b) => a === b || (!/\d/.test(b) && ecart(a, b) <= (b.length >= 10 ? 2 : b.length >= 5 ? 1 : 0));
+
   const MV = {
     NOMS: ["À découvrir", "Fragile", "En bonne voie", "Solide"],
     jour: () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5),
@@ -43,6 +55,12 @@
     cran(id){ const s = D[id]; return !s ? 0 : pali(s, MV.jour()) ? Math.max(1, s[0] - 1) : s[0]; },
     /* À réactiver aujourd'hui : raté la dernière fois, pâli, ou prêt à monter d'un cran. */
     du(id){ const s = D[id], j = MV.jour(); return !!s && (!!s[2] || pali(s, j) || (s[0] < 3 && j - s[1] >= ATTENTE[s[0]])); },
+    /* La réponse tapée contient-elle l'un des mots acceptés ? (mots entiers : « europe » ne vaut pas « euro ») */
+    reconnait(texte, cles){
+      const t = mots(texte);
+      return cles.some(cle => { const k = mots(cle);
+        return k.length > 0 && t.some((_, i) => i + k.length <= t.length && k.every((m, j) => proche(t[i + j], m))); });
+    },
     rate(id){ return !!(D[id] && D[id][2]); },
     exporter(){ recharger(); return JSON.stringify(D); },
     /* Remplace la progression par celle d'un fichier de sauvegarde ; renvoie le nombre de repères lus (erreur si illisible). */

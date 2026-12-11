@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mémoire vive – Tes repères d’histoire, toute l’année</title>
+<title>Mémoire vive – Tes repères et tes notions d’histoire, toute l’année</title>
 <style>
 /* Même charte que Chrono-Frise (orange = histoire). */
 :root{
@@ -64,6 +64,19 @@ h1 .niv{display:inline-block;background:var(--n3);color:#fff;border-radius:8px;p
 .fb{margin-top:12px;padding:10px 12px;border-radius:12px;text-align:left}
 .fb.good{background:var(--ok-l)}.fb.bad{background:var(--ko-l)}
 .fb .v{font-weight:800}.fb.good .v{color:var(--ok)}.fb.bad .v{color:var(--ko)}
+.qcard input.long{width:min(100%,22em);font-size:1.15rem;text-align:left}
+.qcard ul{text-align:left;display:inline-block;margin:6px 0 0}
+.choix{display:grid;gap:8px;max-width:560px;margin:0 auto}
+.choix button{background:#fff;border:2px solid var(--or-l);border-radius:12px;padding:11px 14px;font-weight:600;text-align:left}
+.choix button:hover:not(:disabled){border-color:var(--or);background:var(--or-xl)}
+.choix button.right{border-color:var(--ok);background:var(--ok-l)}.choix button.wrong{border-color:var(--ko);background:var(--ko-l)}
+.notion{display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:100%;background:#fff;border:2px solid var(--or-l);border-radius:12px;padding:8px 12px;margin-bottom:8px;text-align:left}
+.notion.sel{border-color:var(--or)}
+.notion b{flex:1 1 220px}
+.cases{display:flex;gap:4px}
+.cases i{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;font-style:normal;color:#fff;border:2px solid var(--c3)}
+.cases i.k0{border:2px dashed #b9aa9c}.cases i.k1{border-color:var(--c1)}.cases i.k2{border-color:var(--c2)}
+.fiche ol{margin:6px 0 0;padding-left:20px}.fiche li{margin-bottom:4px}
 .prog{height:8px;background:var(--or-l);border-radius:99px;overflow:hidden;margin-bottom:10px}
 .prog i{display:block;height:100%;background:var(--or);width:0;transition:width .3s}
 footer{font-size:.8rem;color:var(--muted);text-align:center;padding:10px}
@@ -73,7 +86,7 @@ footer a{color:var(--or-d)}
 </head>
 <body>
 <div class="wrap">
-<h1>Mémoire vive <span class="niv">3e</span><span>Tes repères d’histoire, toute l’année</span></h1>
+<h1>Mémoire vive <span class="niv">3e</span><span>Tes repères et tes notions d’histoire, toute l’année</span></h1>
 
 <!-- ============ ACCUEIL ============ -->
 <section id="home">
@@ -96,7 +109,7 @@ footer a{color:var(--or-d)}
       <button class="big" id="go">💉 Piqûre de rappel</button>
       <span id="goInfo"></span>
     </div>
-    <p class="muted">Quelques minutes : tu <b>tapes</b> les dates des repères à réactiver aujourd’hui, tous chapitres mélangés.</p>
+    <p class="muted">Quelques minutes sur les dates et les idées à réactiver aujourd’hui, tous chapitres mélangés. Pour qu’elles deviennent « Solide », il faut les <b>taper</b>.</p>
   </div>
 
   <div class="panel">
@@ -106,12 +119,18 @@ footer a{color:var(--or-d)}
   </div>
 
   <div class="panel">
+    <h2>4. Tes notions</h2>
+    <div id="notions"></div>
+    <div class="fiche" id="ficheN" aria-live="polite">Une case par idée. Touche une notion pour revoir ses idées et leurs exemples.</div>
+  </div>
+
+  <div class="panel">
     <h2>Pour t’entraîner autrement</h2>
     <div class="row">
       <a class="ghost" href="chrono-frise.html">⏳ Chrono-Frise</a>
       <a class="ghost" href="index.html?niveau=3e">🃏 Cartes-éclair et QCM</a>
     </div>
-    <p class="muted">Tes réussites dans Chrono-Frise comptent ici, jusqu’à « En bonne voie ». Pour qu’un repère devienne « Solide », il faut taper sa date.</p>
+    <p class="muted">Tes réussites dans Chrono-Frise comptent ici, jusqu’à « En bonne voie ».</p>
   </div>
 
   <div class="panel">
@@ -141,6 +160,7 @@ footer a{color:var(--or-d)}
 </div>
 
 <script src="reperes-histoire.js"></script>
+<script src="notions-histoire.js"></script>
 <script src="suivi.js"></script>
 <script>
 const $ = s => document.querySelector(s);
@@ -149,12 +169,19 @@ const CHAPS = CHAPTERS.filter(c => c.niv === NIV);
 const ordre = Object.fromEntries(CHAPS.map((c, i) => [c.id, i]));
 /* La jauge porte sur les cartes « faciles » de Chrono-Frise : les essentiels. */
 const REP = EVENTS.filter(e => e.easy && e.c in ordre).sort((a, b) => ordre[a.c] - ordre[b.c] || a.f - b.f);
+/* Les notions : une case de la jauge par IDÉE. */
+const NOT = NOTIONS.filter(n => n.c in ordre);
+/* Tout ce qui se révise, dans l'ordre du programme (dans un chapitre : les dates, puis les idées). */
+const TOUT = [...REP.map(e => ({k: e.k, c: e.c, e})), ...NOT.flatMap(n => n.idees.map(idee => ({k: idee.k, c: n.c, n, idee})))]
+  .sort((a, b) => ordre[a.c] - ordre[b.c]);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const melange = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* chapitres cochés : simple confort, gardé dans le navigateur */
 const CLE_CHAP = "memoire-vive-chap";
 let vus = new Set();
 try { vus = new Set(JSON.parse(localStorage.getItem(CLE_CHAP)).filter(id => id in ordre)); } catch(e) {}
-const actifs = () => REP.filter(e => vus.has(e.c));
+const actifs = () => TOUT.filter(x => vus.has(x.c));
 
 /* ---------- accueil ---------- */
 function render(){
@@ -163,16 +190,26 @@ function render(){
   const A = actifs(), n = [0, 0, 0, 0];
   A.forEach(e => n[MV.cran(e.k)]++);
   $("#total").innerHTML = A.length
-    ? `<b>${A.length - n[0]}</b> repère${A.length - n[0] > 1 ? "s" : ""} sur ${A.length} déjà rencontré${A.length - n[0] > 1 ? "s" : ""} · <b>${n[3]}</b> solide${n[3] > 1 ? "s" : ""} aujourd’hui`
+    ? `<b>${A.length - n[0]}</b> sur ${A.length} dates et idées déjà rencontrées · <b>${n[3]}</b> solide${n[3] > 1 ? "s" : ""} aujourd’hui`
     : "Coche au moins un chapitre pour commencer.";
   $("#bar").innerHTML = A.length ? [3, 2, 1].map(k => `<i class="k${k}" style="width:${n[k] / A.length * 100}%"></i>`).join("") : "";
   $("#bar").setAttribute("aria-label", MV.NOMS.map((nom, k) => `${nom} : ${n[k]}`).join(", "));
   $("#legend").innerHTML = MV.NOMS.map((nom, k) => `<span><span class="dot k${k}">${k === 3 ? "✓" : ""}</span> ${nom} : <b>${n[k]}</b></span>`).join("");
   const s = seance();
   $("#go").disabled = !s.length;
-  $("#goInfo").textContent = !A.length ? "" : s.length ? `${s.length} repère${s.length > 1 ? "s" : ""} aujourd’hui` : "Rien à réactiver aujourd’hui : reviens demain, ou entraîne-toi autrement.";
-  renderFrise(A);
+  $("#goInfo").textContent = !A.length ? "" : s.length ? `${s.length} question${s.length > 1 ? "s" : ""} aujourd’hui` : "Rien à réactiver aujourd’hui : reviens demain, ou entraîne-toi autrement.";
+  renderFrise(A.filter(x => x.e).map(x => x.e));
+  $("#notions").innerHTML = NOT.filter(n => vus.has(n.c)).map(n => `<button class="notion" data-n="${NOT.indexOf(n)}"><b>${n.nom}</b>
+    <span class="cases">${n.idees.map(i => { const k = MV.cran(i.k); return `<i class="k${k}" title="${MV.NOMS[k]}">${k === 3 ? "✓" : ""}</i>`; }).join("")}</span></button>`).join("")
+    || `<p class="muted">Coche un chapitre pour voir ses notions.</p>`;
 }
+$("#notions").addEventListener("click", ev => {
+  const b = ev.target.closest(".notion"); if (!b) return;
+  document.querySelectorAll("#notions .sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+  const n = NOT[+b.dataset.n];
+  $("#ficheN").innerHTML = `<b>${n.nom}</b> – ${n.def}<details><summary>Voir les idées et leurs exemples</summary><ol>${n.idees.map(i => { const k = MV.cran(i.k);
+    return `<li><span class="dot k${k}">${k === 3 ? "✓" : ""}</span> <b>${i.titre}</b> (${MV.NOMS[k]}) : ${i.ex.map(x => x.nom).join(" ; ")}</li>`; }).join("")}</ol></details>`;
+});
 $("#chaps").addEventListener("click", ev => {
   const b = ev.target.closest(".chip"); if (!b) return;
   vus.has(b.dataset.c) ? vus.delete(b.dataset.c) : vus.add(b.dataset.c);
@@ -211,9 +248,9 @@ const MAXI = 8, NOUVEAUX = 4;
 /* D'abord les repères à réactiver (les ratés en tête), puis quelques nouveaux, dans l'ordre du programme. */
 function seance(){
   const A = actifs();
-  const dus = A.filter(e => MV.du(e.k)).sort((a, b) => MV.rate(b.k) - MV.rate(a.k)).slice(0, MAXI);
-  const neufs = A.filter(e => MV.cran(e.k) === 0).slice(0, Math.min(NOUVEAUX, MAXI - dus.length));
-  return [...dus.map(e => ({e})), ...neufs.map(e => ({e, neuf: true}))];
+  const dus = A.filter(x => MV.du(x.k)).sort((a, b) => MV.rate(b.k) - MV.rate(a.k)).slice(0, MAXI);
+  const neufs = A.filter(x => MV.cran(x.k) === 0).slice(0, Math.min(NOUVEAUX, MAXI - dus.length));
+  return [...dus.map(x => ({x})), ...neufs.map(x => ({x, neuf: true}))];
 }
 /* Les années à taper sont celles de l'étiquette de la carte (« 11 novembre 1918 » → 1918). */
 const annees = e => e.label.match(/\d{4}/g).map(Number);
@@ -225,36 +262,71 @@ function juste(e, rep){
 let G = null;
 function start(){
   const s = seance(); if (!s.length) return;
-  // les nouveaux repères sont d'abord montrés (date et explication), puis demandés en fin de séance
-  G = {etapes: [...s.filter(x => x.neuf).map(x => ({e: x.e, lire: true})), ...s.map(x => ({e: x.e}))], i: 0, ok: 0, n: s.length, repondu: false};
+  // ce qui est nouveau est d'abord montré (« lis et retiens »), puis demandé en fin de séance
+  G = {etapes: [...s.filter(y => y.neuf).map(y => ({x: y.x, lire: true})), ...s.map(y => ({x: y.x}))], i: 0, ok: 0, n: s.length, repondu: false};
   $("#home").classList.add("hidden"); $("#seance").classList.remove("hidden"); etape();
 }
+const champ = (id, txt, long) => `<label>${txt} <input id="${id}" ${long ? 'class="long" maxlength="60"' : 'inputmode="numeric" maxlength="4"'} autocomplete="off" autocapitalize="off" spellcheck="false"></label>`;
 function etape(){
-  const st = G.etapes[G.i], e = st.e; G.repondu = false;
+  const st = G.etapes[G.i], x = st.x, e = x.e; G.repondu = false; G.mode = "";
   $("#prog").style.width = (G.i / G.etapes.length * 100) + "%";
+  $("#next").classList.remove("hidden");
   if (st.lire) {
-    $("#q").innerHTML = `<div class="qcard"><div class="tag">Nouveau repère : lis et retiens</div><div class="t">${e.txt}</div>
-      <div class="date">${e.label}</div><p>${e.ex}</p></div>`;
+    $("#q").innerHTML = e
+      ? `<div class="qcard"><div class="tag">Nouveau repère : lis et retiens</div><div class="t">${e.txt}</div><div class="date">${e.label}</div><p>${e.ex}</p></div>`
+      : `<div class="qcard"><div class="tag">Nouvelle idée : lis et retiens · ${x.n.nom}</div><p>${x.n.def}</p><div class="t">${x.idee.titre}</div>
+         <div>Des exemples qui le prouvent :</div><ul>${x.idee.ex.map(y => `<li>${y.nom}</li>`).join("")}</ul></div>`;
     $("#next").textContent = "J’ai retenu →"; $("#next").focus();
     return;
   }
-  const champ = (id, txt) => `<label>${txt} <input id="${id}" inputmode="numeric" maxlength="4" autocomplete="off"></label>`;
-  $("#q").innerHTML = `<div class="qcard"><div class="tag">${e.period ? "Période" : "Événement"} · ${CHAP[e.c].titre}</div><div class="t">${e.txt}</div>
-    <div>${e.period ? champ("r0", "De") + champ("r1", "à") : champ("r0", "En quelle année ?")}</div><div id="fb" aria-live="polite"></div></div>`;
-  $("#next").textContent = "Valider"; $("#r0").focus();
+  if (e) {                                         // une date : on la tape
+    $("#q").innerHTML = `<div class="qcard"><div class="tag">${e.period ? "Période" : "Événement"} · ${CHAP[e.c].titre}</div><div class="t">${e.txt}</div>
+      <div>${e.period ? champ("r0", "De") + champ("r1", "à") : champ("r0", "En quelle année ?")}</div><div id="fb" aria-live="polite"></div></div>`;
+    $("#next").textContent = "Valider"; $("#r0").focus();
+  } else if (MV.cran(x.k) <= 1) {                  // une idée encore fragile : on reconnaît ce qu'un exemple prouve
+    G.mode = "choix"; G.exemple = pick(x.idee.ex);
+    $("#q").innerHTML = `<div class="qcard"><div class="tag">Qu’est-ce que ça prouve ? · ${x.n.nom}</div><div class="t">${G.exemple.nom}</div>
+      <div class="choix">${melange(x.n.idees).map(i => `<button data-k="${x.n.idees.indexOf(i)}">${i.titre}</button>`).join("")}</div><div id="fb" aria-live="polite"></div></div>`;
+    $("#next").classList.add("hidden"); $("#q .choix button").focus();
+  } else {                                         // une idée en bonne voie : on tape un exemple
+    G.mode = "clavier";
+    $("#q").innerHTML = `<div class="qcard"><div class="tag">Preuve à l’appui · ${x.n.nom}</div><div class="t">${x.idee.titre}</div>
+      <div>${champ("r0", "Donne un exemple :", true)}</div><div id="fb" aria-live="polite"></div></div>`;
+    $("#next").textContent = "Valider"; $("#r0").focus();
+  }
 }
-function valider(){
-  const st = G.etapes[G.i], e = st.e, ins = [...document.querySelectorAll("#q input")], rep = ins.map(i => parseInt(i.value, 10));
-  if (rep.some(isNaN)) { ins.find(i => isNaN(parseInt(i.value, 10))).focus(); return; }
-  const ok = juste(e, rep), r = MV.noter(e.k, ok, true);
+/* Enregistre la réponse et affiche la correction. detail : la bonne réponse et son explication. */
+function corrige(ok, clavier, detail){
+  const r = MV.noter(G.etapes[G.i].x.k, ok, clavier);
   G.repondu = true; if (ok) G.ok++;
-  ins.forEach(i => i.disabled = true);
-  const cran = r.apres > r.avant ? `Ce repère monte : <b>${MV.NOMS[r.apres]}</b>.`
-    : r.apres < r.avant ? `Ce repère redescend : <b>${MV.NOMS[r.apres]}</b>. Il reviendra à la prochaine piqûre de rappel.`
-    : ok ? `Il reste <b>${MV.NOMS[r.apres]}</b> : retrouve-le un autre jour pour le faire monter.` : `Il reste <b>${MV.NOMS[r.apres]}</b> et reviendra à la prochaine piqûre de rappel.`;
-  $("#fb").innerHTML = `<div class="fb ${ok ? "good" : "bad"}"><div class="v">${ok ? "✔ Exact" : "✘ Raté"} : ${e.label}</div><div>${e.ex}</div><div>${cran}</div></div>`;
+  const cran = r.apres > r.avant ? `Ça monte : <b>${MV.NOMS[r.apres]}</b>.`
+    : r.apres < r.avant ? `Ça redescend : <b>${MV.NOMS[r.apres]}</b>. Tu le reverras à la prochaine piqûre de rappel.`
+    : ok ? `Ça reste <b>${MV.NOMS[r.apres]}</b> : retrouve-le un autre jour pour le faire monter.` : `Ça reste <b>${MV.NOMS[r.apres]}</b> : tu le reverras à la prochaine piqûre de rappel.`;
+  $("#fb").innerHTML = `<div class="fb ${ok ? "good" : "bad"}"><div class="v">${ok ? "✔ Exact" : "✘ Raté"}</div>${detail}<div>${cran}</div></div>`;
+  $("#next").classList.remove("hidden");
   $("#next").textContent = G.i + 1 < G.etapes.length ? "Suivant →" : "Terminer"; $("#next").focus();
 }
+function valider(){
+  const x = G.etapes[G.i].x, ins = [...document.querySelectorAll("#q input")];
+  if (G.mode === "clavier") {
+    if (!ins[0].value.trim()) { ins[0].focus(); return; }
+    const trouve = x.idee.ex.find(y => MV.reconnait(ins[0].value, y.cles));
+    ins[0].disabled = true;
+    return corrige(!!trouve, true, `<div>${trouve ? `<b>${trouve.nom}</b> prouve bien : ${x.idee.titre}.` : `Ce n’est pas un exemple attendu pour : <b>${x.idee.titre}</b>.`}</div>
+      <div>Les exemples possibles : ${x.idee.ex.map(y => y.nom).join(" ; ")}.</div>`);
+  }
+  const rep = ins.map(i => parseInt(i.value, 10));
+  if (rep.some(isNaN)) { ins.find(i => isNaN(parseInt(i.value, 10))).focus(); return; }
+  ins.forEach(i => i.disabled = true);
+  corrige(juste(x.e, rep), true, `<div><b>${x.e.label}</b></div><div>${x.e.ex}</div>`);
+}
+$("#q").addEventListener("click", ev => {            // « Qu'est-ce que ça prouve ? » : la réponse se donne en cliquant
+  const b = ev.target.closest(".choix button"); if (!b || !G || G.repondu) return;
+  const x = G.etapes[G.i].x, bon = x.n.idees.indexOf(x.idee), ok = +b.dataset.k === bon;
+  document.querySelectorAll("#q .choix button").forEach(c => { c.disabled = true; if (+c.dataset.k === bon) { c.classList.add("right"); c.textContent = "✔ " + c.textContent; } });
+  if (!ok) { b.classList.add("wrong"); b.textContent = "✘ " + b.textContent; }
+  corrige(ok, false, `<div><b>${G.exemple.nom}</b> prouve : ${x.idee.titre}.</div>`);
+});
 function fin(msg){ G = null; $("#seance").classList.add("hidden"); $("#home").classList.remove("hidden"); render(); if (msg) $("#goInfo").textContent = msg; window.scrollTo(0, 0); }
 $("#go").addEventListener("click", start);
 $("#quit").addEventListener("click", () => fin());
