@@ -27,6 +27,12 @@ assert.strictEqual(MV.importer(copie), 2);
 assert.throws(() => MV.importer("pas du json")); assert.throws(() => MV.importer("[1,2]"));
 assert.strictEqual(MV.importer('{"x":[9,1,0,1],"y":"z","a":[2,1,0,1]}'), 1, "les lignes invalides sont ignorées");
 
+// la programmation du professeur : dates lues, lignes sans date ignorées, dates impossibles signalées
+const pr = MV.programmation("3-1 | Titre | 03/10/2026\n3-2 | Titre |\n3-3 | Titre | 31/02/2027\n3-4 | Titre | bientôt\n\n3-5|5/1/2027");
+assert.deepStrictEqual(pr.ouv, {"3-1": Date.UTC(2026, 9, 3) / 864e5, "3-5": Date.UTC(2027, 0, 5) / 864e5});
+assert.strictEqual(pr.rejets.length, 2);
+assert.deepStrictEqual(MV.programmation(undefined), {ouv: {}, rejets: []});
+
 // les repères : clés uniques, et chaque carte facile de 3e a une année à taper
 const ctx = {console}; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(__dirname + "/reperes-histoire.js", "utf8") + ";globalThis.EVENTS=EVENTS;", ctx);
@@ -54,5 +60,10 @@ assert.deepStrictEqual(Object.keys(ctx.CHAP).filter(c => c.startsWith("3-") && !
 N.forEach(n => { assert.ok(n.c in ctx.CHAP, "chapitre inconnu : " + n.nom); assert.ok(n.idees.length >= 3, "moins de 3 idées : " + n.nom);
   n.idees.forEach(i => { assert.ok(i.ex.length >= 1, "idée sans exemple : " + i.titre);
     i.ex.forEach(x => assert.ok(x.cles.length && MV.reconnait(x.nom, x.cles), "exemple non reconnu par son propre nom : " + x.nom)); }); });
+// le vrai fichier de programmation : aucune date illisible, que des chapitres connus
+const w = {}; vm.runInNewContext(fs.readFileSync(__dirname + "/programmation.js", "utf8"), {window: w});
+const prog = MV.programmation(w.PROGRAMMATION_TXT);
+assert.deepStrictEqual(prog.rejets, [], "date illisible dans programmation.js");
+Object.keys(prog.ouv).forEach(id => assert.ok(id in ctx.CHAP, "chapitre inconnu dans programmation.js : " + id));
 console.log("OK : " + N.length + " notions, " + idees.length + " idées");
 console.log("OK : suivi et " + E.length + " repères vérifiés");

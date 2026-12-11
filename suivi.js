@@ -62,6 +62,17 @@
         return k.length > 0 && t.some((_, i) => i + k.length <= t.length && k.every((m, j) => proche(t[i + j], m))); });
     },
     rate(id){ return !!(D[id] && D[id][2]); },
+    /* Programmation du professeur (« numéro | titre | JJ/MM/AAAA ») -> ouv : jour d'ouverture de chaque chapitre daté ; rejets : dates illisibles. */
+    programmation(txt){
+      const ouv = {}, rejets = [];
+      String(txt || "").split("\n").map(l => l.trim()).filter(Boolean).forEach(l => {
+        const c = l.split("|").map(x => x.trim()), d = c.length > 1 ? c[c.length - 1] : "";
+        if (!d) return;
+        const m = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/), t = m ? new Date(Date.UTC(+m[3], m[2] - 1, +m[1])) : null;
+        if (t && t.getUTCDate() === +m[1] && t.getUTCMonth() === m[2] - 1) ouv[c[0]] = t / 864e5; else rejets.push(l);
+      });
+      return {ouv, rejets};
+    },
     exporter(){ recharger(); return JSON.stringify(D); },
     /* Remplace la progression par celle d'un fichier de sauvegarde ; renvoie le nombre de repères lus (erreur si illisible). */
     importer(txt){ const d = lire(txt); D = d; sauver(); return Object.keys(d).length; }

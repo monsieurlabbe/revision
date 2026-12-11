@@ -27,7 +27,8 @@ h1 .niv{display:inline-block;background:var(--n3);color:#fff;border-radius:8px;p
 .muted{color:var(--muted);font-size:.92rem;margin:6px 0 0}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:2px solid var(--or-l);background:#fff;border-radius:999px;padding:6px 14px;text-align:left}
-.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+.chip[aria-pressed=true],.chip.on{background:var(--or);border-color:var(--or);color:#fff}
+.chip.off{border-style:dashed;color:var(--muted)}
 .big{background:var(--or);color:#fff;border:none;border-radius:14px;padding:13px 22px;font-size:1.1rem;font-weight:700;box-shadow:var(--shadow)}
 .big:disabled{background:#d9cfc6;box-shadow:none;cursor:not-allowed}
 .ghost{background:#fff;border:2px solid var(--or-l);border-radius:12px;padding:8px 14px;text-decoration:none;color:inherit;display:inline-block}
@@ -93,7 +94,7 @@ footer a{color:var(--or-d)}
   <div class="panel">
     <h2>1. Les chapitres déjà vus en classe</h2>
     <div class="chips" id="chaps"></div>
-    <p class="muted">Coche un chapitre quand il est terminé en classe : ses repères entrent dans ta mémoire vive.</p>
+    <p class="muted" id="chapInfo"></p>
   </div>
 
   <div class="panel">
@@ -162,15 +163,22 @@ footer a{color:var(--or-d)}
 <script src="reperes-histoire.js"></script>
 <script src="notions-histoire.js"></script>
 <script src="suivi.js"></script>
+<script src="programmation.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const NIV = "3e", DEBUT = 1914;
 const CHAPS = CHAPTERS.filter(c => c.niv === NIV);
+/* La programmation du professeur (programmation.js) : dès qu'un chapitre du niveau y a une date, c'est elle qui ouvre les chapitres,
+   et ils sont présentés dans l'ordre où ils sont faits en classe. Sans aucune date, l'élève coche lui-même. */
+const PROG = MV.programmation(window.PROGRAMMATION_TXT), OUV = PROG.ouv;
+const IMPOSE = CHAPS.some(c => c.id in OUV);
+const RATES = [...PROG.rejets, ...Object.keys(OUV).filter(id => !CHAPTERS.some(c => c.id === id))];
+CHAPS.sort((a, b) => (OUV[a.id] ?? Infinity) - (OUV[b.id] ?? Infinity));
 const ordre = Object.fromEntries(CHAPS.map((c, i) => [c.id, i]));
 /* La jauge porte sur les cartes « faciles » de Chrono-Frise : les essentiels. */
 const REP = EVENTS.filter(e => e.easy && e.c in ordre).sort((a, b) => ordre[a.c] - ordre[b.c] || a.f - b.f);
 /* Les notions : une case de la jauge par IDÉE. */
-const NOT = NOTIONS.filter(n => n.c in ordre);
+const NOT = NOTIONS.filter(n => n.c in ordre).sort((a, b) => ordre[a.c] - ordre[b.c]);
 /* Tout ce qui se révise, dans l'ordre du programme (dans un chapitre : les dates, puis les idées). */
 const TOUT = [...REP.map(e => ({k: e.k, c: e.c, e})), ...NOT.flatMap(n => n.idees.map(idee => ({k: idee.k, c: n.c, n, idee})))]
   .sort((a, b) => ordre[a.c] - ordre[b.c]);
@@ -180,18 +188,24 @@ const melange = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 /* chapitres cochés : simple confort, gardé dans le navigateur */
 const CLE_CHAP = "memoire-vive-chap";
 let vus = new Set();
-try { vus = new Set(JSON.parse(localStorage.getItem(CLE_CHAP)).filter(id => id in ordre)); } catch(e) {}
+if (IMPOSE) vus = new Set(CHAPS.filter(c => OUV[c.id] <= MV.jour()).map(c => c.id));
+else try { vus = new Set(JSON.parse(localStorage.getItem(CLE_CHAP)).filter(id => id in ordre)); } catch(e) {}
 const actifs = () => TOUT.filter(x => vus.has(x.c));
 
 /* ---------- accueil ---------- */
 function render(){
   MV.recharger();
-  $("#chaps").innerHTML = CHAPS.map(c => `<button class="chip" data-c="${c.id}" aria-pressed="${vus.has(c.id)}">${c.titre}</button>`).join("");
+  $("#chaps").innerHTML = CHAPS.map(c => IMPOSE
+    ? `<span class="chip ${vus.has(c.id) ? "on" : "off"}">${c.titre}${vus.has(c.id) ? "" : " – à venir"}</span>`
+    : `<button class="chip" data-c="${c.id}" aria-pressed="${vus.has(c.id)}">${c.titre}</button>`).join("");
+  $("#chapInfo").textContent = RATES.length ? "Programmation : ligne illisible « " + RATES.join(" » « ") + " » (date attendue : JJ/MM/AAAA)."
+    : IMPOSE ? "C’est ton professeur qui ouvre les chapitres au fil de l’année : leurs repères entrent alors dans ta mémoire vive."
+    : "Coche un chapitre quand il est terminé en classe : ses repères entrent dans ta mémoire vive.";
   const A = actifs(), n = [0, 0, 0, 0];
   A.forEach(e => n[MV.cran(e.k)]++);
   $("#total").innerHTML = A.length
     ? `<b>${A.length - n[0]}</b> sur ${A.length} dates et idées déjà rencontrées · <b>${n[3]}</b> solide${n[3] > 1 ? "s" : ""} aujourd’hui`
-    : "Coche au moins un chapitre pour commencer.";
+    : IMPOSE ? "Aucun chapitre n’est encore ouvert." : "Coche au moins un chapitre pour commencer.";
   $("#bar").innerHTML = A.length ? [3, 2, 1].map(k => `<i class="k${k}" style="width:${n[k] / A.length * 100}%"></i>`).join("") : "";
   $("#bar").setAttribute("aria-label", MV.NOMS.map((nom, k) => `${nom} : ${n[k]}`).join(", "));
   $("#legend").innerHTML = MV.NOMS.map((nom, k) => `<span><span class="dot k${k}">${k === 3 ? "✓" : ""}</span> ${nom} : <b>${n[k]}</b></span>`).join("");
@@ -201,7 +215,7 @@ function render(){
   renderFrise(A.filter(x => x.e).map(x => x.e));
   $("#notions").innerHTML = NOT.filter(n => vus.has(n.c)).map(n => `<button class="notion" data-n="${NOT.indexOf(n)}"><b>${n.nom}</b>
     <span class="cases">${n.idees.map(i => { const k = MV.cran(i.k); return `<i class="k${k}" title="${MV.NOMS[k]}">${k === 3 ? "✓" : ""}</i>`; }).join("")}</span></button>`).join("")
-    || `<p class="muted">Coche un chapitre pour voir ses notions.</p>`;
+    || `<p class="muted">${IMPOSE ? "Les notions arrivent avec les chapitres." : "Coche un chapitre pour voir ses notions."}</p>`;
 }
 $("#notions").addEventListener("click", ev => {
   const b = ev.target.closest(".notion"); if (!b) return;
@@ -211,7 +225,7 @@ $("#notions").addEventListener("click", ev => {
     return `<li><span class="dot k${k}">${k === 3 ? "✓" : ""}</span> <b>${i.titre}</b> (${MV.NOMS[k]}) : ${i.ex.map(x => x.nom).join(" ; ")}</li>`; }).join("")}</ol></details>`;
 });
 $("#chaps").addEventListener("click", ev => {
-  const b = ev.target.closest(".chip"); if (!b) return;
+  const b = ev.target.closest("button.chip"); if (!b) return;
   vus.has(b.dataset.c) ? vus.delete(b.dataset.c) : vus.add(b.dataset.c);
   try { localStorage.setItem(CLE_CHAP, JSON.stringify([...vus])); } catch(e) {}
   render();

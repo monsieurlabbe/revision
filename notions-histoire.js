@@ -16,8 +16,8 @@ function NOTION(c, nom, def, ...idees){
   }))});
 }
 
-NOTION("3-1", "La guerre totale", "Une guerre qui mobilise toutes les forces des pays en guerre : les soldats, l’économie et les esprits.",
-  ["Des millions de soldats dans une violence de masse", "La guerre des tranchées=tranchee", "La bataille de Verdun (1916)=verdun", "La bataille de la Somme (1916)=somme"],
+NOTION("3-1", "La guerre totale", "Un conflit armé qui mobilise tout un pays afin d’en détruire un autre : les soldats, l’économie et les esprits.",
+  ["Des millions de soldats dans une violence de masse", "La guerre des tranchées=tranchee", "La bataille de Verdun (1916)=verdun", "Les conditions de vie au front : froid, boue, rats=boue/froid/rat/condition"],
   ["Une guerre moderne et industrielle", "L’artillerie et ses millions d’obus=artillerie/obus/canon", "Les gaz de combat=gaz", "Les chars et les avions=char/avion/tank"],
   ["L’économie au service de la guerre", "Les usines d’armement=usine/armement", "Les munitionnettes : les femmes dans les usines d’armement=munitionnette/femme", "Les emprunts de guerre=emprunt"],
   ["Les esprits mobilisés", "La propagande=propagande", "La censure=censure", "Le « bourrage de crâne »=bourrage de crane/bourrage"],
@@ -36,60 +36,61 @@ NOTION("3-2", "Une démocratie fragilisée : la France des années 1930", "La R�
   ["L’union de la gauche : le Front populaire", "La SFIO, le Parti radical et le PCF s’allient=sfio/radical/pcf", "Léon Blum, chef du gouvernement (1936)=blum"],
   ["Des lois sociales", "Les congés payés=conge", "La semaine de 40 heures=40/quarante", "Les accords de Matignon : hausse des salaires=matignon/salaire"]);
 
-NOTION("3-3", "Une guerre d’anéantissement", "Une guerre qui cherche à détruire totalement l’adversaire, ses soldats comme ses civils.",
-  ["Une guerre sur plusieurs continents", "L’Allemagne attaque l’URSS (1941)=urss/barbarossa", "Pearl Harbor : la guerre dans le Pacifique (1941)=pearl harbor/pacifique/japon", "Les combats en Afrique du Nord=afrique"],
-  ["Des batailles gigantesques", "La bataille de Stalingrad (1942-1943)=stalingrad", "La bataille de Midway (1942)=midway", "Le débarquement de Normandie (1944)=debarquement/normandie"],
-  ["Les civils pris pour cibles", "Les bombardements des villes (Londres, Dresde)=bombardement/londres/dresde", "Les bombes atomiques sur Hiroshima et Nagasaki (1945)=hiroshima/nagasaki/bombe atomique/atomique", "Les massacres de civils, comme à Oradour-sur-Glane=oradour/massacre"],
-  ["L’économie et la science au service de la guerre", "Les usines d’armement américaines=usine/armement", "Le travail forcé au service de l’Allemagne (STO)=travail force/sto", "De nouvelles armes : fusées V2, radar=v2/fusee/radar"]);
+NOTION("3-3", "Une guerre d’anéantissement", "Une guerre qui a pour but de détruire l’ennemi, les militaires comme les civils.",
+  ["Une guerre planétaire et totale", "L’Axe (Allemagne, Italie, Japon) contre les Alliés (Royaume-Uni, URSS, États-Unis)=axe/allie", "Pearl Harbor : la guerre dans le Pacifique (1941)=pearl harbor/pacifique", "La mobilisation des civils et des colonies=colonie/civil/mobilisation"],
+  ["Une violence extrême entre militaires", "La bataille de Stalingrad (1942-1943) : 450 000 soldats tués de chaque côté=stalingrad", "L’ordre de Staline : « plus un pas en arrière »=pas en arriere/ordre/staline", "Les prisonniers de guerre laissés sans nourriture=prisonnier"],
+  ["Les civils pris pour cibles", "Les bombardements des villes (Londres, Dresde)=bombardement/londres/dresde", "Les bombes atomiques sur Hiroshima et Nagasaki (6 et 9 août 1945)=hiroshima/nagasaki/bombe atomique/atomique", "Les villages incendiés et la « terre brûlée » en URSS=terre brulee/village/incendie"],
+  ["Des idéologies opposées qui renforcent la violence", "Les nazis veulent détruire le « judéo-bolchevisme »=judeo bolchevisme/bolchevisme/communiste", "La propagande diabolise l’adversaire=propagande"],
+  ["Des armes industrielles encore plus meurtrières", "Les tanks=tank/char", "Les missiles V2=v2/missile"]);
 
-NOTION("3-3", "Le génocide des Juifs et des Tsiganes", "Un génocide est l’extermination programmée d’un peuple. Les nazis assassinent environ 6 millions de Juifs.",
-  ["Exclure et enfermer", "Les ghettos, comme celui de Varsovie=ghetto/varsovie", "L’étoile jaune=etoile jaune/etoile"],
-  ["Tuer par fusillades", "Les Einsatzgruppen : la « Shoah par balles »=einsatzgruppen/shoah par balles/fusillade", "Le massacre de Babi Yar (1941)=babi yar"],
-  ["Tuer dans des centres de mise à mort", "Auschwitz-Birkenau=auschwitz/birkenau", "Les chambres à gaz=chambre a gaz/gaz", "Treblinka=treblinka"],
-  ["Un crime organisé par l’État nazi", "La conférence de Wannsee (1942) : la « solution finale »=wannsee/solution finale", "Les déportations en train depuis toute l’Europe=deportation/train/convoi"]);
+NOTION("3-3", "Le génocide des Juifs et des Tsiganes", "Un génocide est l’extermination programmée de tout un peuple. La Shoah (« catastrophe » en hébreu) désigne le génocide des Juifs par les nazis : environ 6 millions de morts.",
+  ["Enfermer dans des ghettos (1940-1942)", "Les ghettos de Pologne, comme celui de Varsovie=ghetto/varsovie/pologne", "La faim et les maladies tuent dans les ghettos=faim/maladie"],
+  ["Fusiller : la « Shoah par balles » (1941-1942)", "Les Einsatzgruppen, des groupes de SS qui suivent l’armée en URSS=einsatzgruppen/ss", "Le massacre de Babi Yar, en Ukraine=babi yar"],
+  ["Exterminer dans des centres de mise à mort (1942-1945)", "Les chambres à gaz=chambre a gaz/gaz", "Le Zyklon B=zyklon", "Les fours crématoires=four/crematoire", "Auschwitz-Birkenau=auschwitz/birkenau"],
+  ["Une extermination organisée dans toute l’Europe : la « solution finale »", "La déportation en train=deportation/train/convoi", "La sélection par les médecins SS à l’arrivée=selection/medecin"]);
 
-NOTION("3-4", "Le régime de Vichy", "Le régime autoritaire du maréchal Pétain, qui remplace la République en 1940 et collabore avec l’Allemagne nazie.",
-  ["La fin de la République", "Les pleins pouvoirs à Pétain (10 juillet 1940)=pleins pouvoirs/petain", "L’« État français » remplace la République=etat francais"],
-  ["Un régime autoritaire : la Révolution nationale", "La devise « Travail, Famille, Patrie »=travail famille patrie/devise", "Le culte du Maréchal=culte/marechal", "La censure, les partis et les syndicats interdits=censure/syndicat/parti"],
-  ["Un régime antisémite", "Le statut des Juifs (octobre 1940)=statut des juifs/statut", "La rafle du Vél d’Hiv (juillet 1942)=vel d hiv/rafle/veldhiv"],
-  ["La collaboration avec l’Allemagne nazie", "La rencontre de Montoire entre Pétain et Hitler (1940)=montoire", "Le STO : des travailleurs envoyés en Allemagne (1943)=sto/service du travail obligatoire", "La Milice, qui traque les résistants=milice"]);
+NOTION("3-4", "Le régime de Vichy", "L’« État français » du maréchal Pétain, qui renverse la République en 1940 et s’engage dans la collaboration : le fait de coopérer avec l’occupant ennemi.",
+  ["Un régime antidémocratique", "Les pleins pouvoirs à Pétain (10 juillet 1940)=pleins pouvoirs/petain", "La devise « Travail, Famille, Patrie » et la Révolution nationale=travail famille patrie/devise/revolution nationale", "La fin des élections, les partis interdits=election/parti"],
+  ["Un régime autoritaire", "La suppression des libertés (expression, presse, grève)=liberte/presse/greve/censure", "Le culte de la personnalité : la chanson « Maréchal, nous voilà »=culte/marechal", "L’arrestation des opposants : les communistes, Léon Blum=opposant/arrestation/blum/communiste"],
+  ["Un régime antisémite", "Le statut des Juifs (3 octobre 1940) : des métiers interdits=statut des juifs/statut/metier", "Les Juifs internés par la police française puis livrés aux Allemands=interne/police/livre", "La rafle du Vél d’Hiv (16 juillet 1942) : 13 000 Juifs arrêtés=vel d hiv/rafle/veldhiv"],
+  ["La collaboration avec l’Allemagne nazie", "La rencontre de Montoire entre Pétain et Hitler (24 octobre 1940)=montoire", "La Milice (1943), qui arrête les Juifs et les résistants=milice", "Le STO : des travailleurs envoyés en Allemagne=sto/service du travail obligatoire", "Les usines françaises produisent pour le Reich (Renault)=usine/renault/production"]);
 
-NOTION("3-4", "La Résistance", "Celles et ceux qui refusent la défaite et l’occupation, et combattent l’Allemagne nazie et le régime de Vichy.",
-  ["Continuer le combat depuis Londres : la France libre", "L’appel du 18 juin 1940 du général de Gaulle=appel/18 juin/de gaulle", "Les Forces françaises libres (FFL)=ffl/forces francaises libres"],
-  ["Résister en France : la Résistance intérieure", "Les journaux clandestins et les tracts=journal/journaux/tract", "Les maquis=maquis", "Les sabotages et les réseaux de renseignement=sabotage/reseau/renseignement"],
-  ["S’unir", "Jean Moulin=moulin", "Le Conseil national de la Résistance (CNR, 1943)=cnr/conseil national de la resistance"],
-  ["Participer à la Libération", "Les FFI (Forces françaises de l’intérieur)=ffi", "La libération de Paris (août 1944)=paris", "Le débarquement de Provence (août 1944)=provence"]);
+NOTION("3-4", "La Résistance", "Celles et ceux qui refusent la défaite et combattent les Allemands et le régime de Vichy.",
+  ["La Résistance extérieure : la France libre", "L’appel du 18 juin 1940 du général de Gaulle à la BBC=appel/18 juin/de gaulle/bbc", "Les Forces françaises libres (FFL), aux côtés des Alliés=ffl/forces francaises libres"],
+  ["La Résistance intérieure", "Les tracts et les journaux clandestins=tract/journal/journaux", "Les sabotages et le renseignement=sabotage/renseignement", "Les réseaux, les mouvements et les maquis=maquis/reseau/mouvement", "Les FFI (Forces françaises de l’intérieur)=ffi/forces francaises de l interieur", "Lucie Aubrac=aubrac"],
+  ["L’unification de la Résistance", "Jean Moulin=moulin", "Le Conseil national de la Résistance (CNR, mai 1943)=cnr/conseil national de la resistance"],
+  ["La Libération", "Le débarquement en Normandie (6 juin 1944)=debarquement/normandie/6 juin", "La libération de Paris (19-25 août 1944)=paris", "De Gaulle à la tête du Gouvernement provisoire (GPRF)=gprf/gouvernement provisoire"]);
 
-NOTION("3-5", "La décolonisation", "Les colonies d’Asie et d’Afrique deviennent des États indépendants après 1945.",
-  ["Des peuples colonisés réclament l’indépendance", "Gandhi en Inde=gandhi", "Le FLN en Algérie=fln", "Hô Chi Minh en Indochine=ho chi minh"],
-  ["Des indépendances négociées", "L’Inde (1947)=inde", "Le Maroc et la Tunisie (1956)=maroc/tunisie", "Les colonies françaises d’Afrique subsaharienne (1960)=afrique/1960"],
-  ["Des indépendances arrachées par la guerre", "La guerre d’Indochine : Diên Biên Phu (1954)=indochine/dien bien phu", "La guerre d’Algérie (1954-1962)=algerie"],
-  ["De nouveaux États qui veulent compter dans le monde", "La conférence de Bandung (1955)=bandung", "Le tiers-monde=tiers monde", "Le mouvement des non-alignés=non aligne"]);
+NOTION("3-5", "La décolonisation", "Après 1945, les colonies d’Asie puis d’Afrique deviennent des États indépendants.",
+  ["Un contexte international favorable", "La France et le Royaume-Uni, des puissances coloniales affaiblies par la guerre=affaibli/france/royaume uni", "L’ONU (1945) : le droit des peuples à disposer d’eux-mêmes=onu/droit des peuples", "Les États-Unis et l’URSS favorables à la décolonisation=etats unis/urss"],
+  ["Une indépendance négociée : l’Inde (1947)", "Gandhi=gandhi", "Les négociations entre le Royaume-Uni, le parti du Congrès et la Ligue musulmane=negociation/congres/ligue musulmane", "Deux États en 1947 : l’Union indienne et le Pakistan=pakistan/union indienne/inde"],
+  ["Une indépendance arrachée par la guerre : l’Algérie (1954-1962)", "Le massacre de Sétif (8 mai 1945)=setif", "La Toussaint rouge (1er novembre 1954) : les premiers attentats du FLN=toussaint/fln/attentat", "La guérilla de l’ALN contre l’armée française ; la torture=guerilla/aln/torture/bataille d alger", "Les accords d’Évian (18 mars 1962)=evian"],
+  ["L’émergence du tiers-monde", "La conférence de Bandung (1955)=bandung", "Le mouvement des non-alignés (Belgrade, 1961)=non aligne/belgrade", "Les nouveaux États, pauvres, réclament à l’ONU une aide au développement=aide au developpement/pauvre/developpement"]);
 
-NOTION("3-6", "Un monde bipolaire : la guerre froide", "De 1947 à 1991, les États-Unis et l’URSS s’opposent sans jamais se faire directement la guerre.",
-  ["Deux superpuissances, deux modèles opposés", "Les États-Unis : démocratie et capitalisme=etats unis/usa/capitalisme", "L’URSS : parti unique et communisme=urss/communisme"],
-  ["Deux blocs d’alliés", "L’OTAN, autour des États-Unis (1949)=otan", "Le pacte de Varsovie, autour de l’URSS (1955)=varsovie", "Le plan Marshall (1947)=marshall", "Le rideau de fer=rideau de fer/rideau"],
-  ["Des crises, mais pas de guerre directe", "Le blocus de Berlin (1948-1949)=blocus", "La construction du mur de Berlin (1961)=mur", "La crise des missiles de Cuba (1962)=cuba/missile", "La guerre de Corée (1950-1953)=coree"],
-  ["Une course aux armements et à l’espace", "L’arme nucléaire : l’« équilibre de la terreur »=nucleaire/atomique/equilibre de la terreur", "Spoutnik, le premier satellite (URSS, 1957)=spoutnik/satellite", "Les Américains sur la Lune (1969)=lune/apollo"],
-  ["La fin : l’effondrement du bloc soviétique", "La chute du mur de Berlin (1989)=chute du mur/chute/1989", "La disparition de l’URSS (1991)=1991/fin de l urss/disparition"]);
+NOTION("3-6", "Un monde bipolaire : la guerre froide", "De 1947 à 1991, les États-Unis et l’URSS s’affrontent sans guerre directe : le monde est divisé en deux blocs.",
+  ["Deux blocs aux visions du monde opposées", "Les États-Unis : libéralisme et capitalisme=etats unis/usa/capitalisme/liberalisme", "L’URSS : communisme=urss/communisme", "La doctrine Truman : endiguement du communisme et plan Marshall=truman/endiguement/marshall", "La doctrine Jdanov=jdanov", "L’OTAN, alliance militaire autour des États-Unis (1949)=otan", "Le pacte de Varsovie, alliance militaire autour de l’URSS (1955)=varsovie"],
+  ["Des crises, mais pas de guerre directe", "Le blocus de Berlin (1948-1949) et le pont aérien=blocus/pont aerien", "La construction du mur de Berlin (1961)=mur", "La crise des missiles de Cuba (1962)=cuba/missile", "La guerre de Corée (1950-1953)=coree", "L’arme nucléaire : l’« équilibre de la terreur »=nucleaire/atomique/equilibre de la terreur"],
+  ["Un affrontement idéologique et culturel", "La course à l’espace : Spoutnik (1957), Gagarine (1961), Armstrong sur la Lune (1969)=espace/spoutnik/gagarine/armstrong/lune", "Le sport : les Jeux olympiques=sport/jeux olympiques/jo", "La radio : Voice of America contre Radio Moscou=radio/voice of america", "Le cinéma et la bande dessinée=cinema/bande dessinee/bd/film"],
+  ["La fin : l’effondrement du bloc soviétique", "Gorbatchev : la glasnost et la perestroïka=gorbatchev/glasnost/perestroika", "La chute du mur de Berlin (9 novembre 1989)=chute du mur/chute/1989", "L’éclatement de l’URSS (1991)=1991/fin de l urss/eclatement"]);
 
-NOTION("3-7", "La construction européenne", "Depuis 1950, des États d’Europe s’unissent peu à peu pour garantir la paix et la prospérité.",
-  ["Un projet de paix après 1945", "La déclaration Schuman (9 mai 1950)=schuman", "La CECA : le charbon et l’acier mis en commun (1951)=ceca/charbon/acier", "La réconciliation franco-allemande=reconciliation/franco allemande"],
-  ["Un marché commun", "Le traité de Rome crée la CEE (1957)=traite de rome/rome/cee", "La libre circulation des marchandises=libre circulation/marchandise", "La politique agricole commune (PAC)=pac/politique agricole"],
-  ["Une union de plus en plus étroite", "Le traité de Maastricht crée l’Union européenne (1992)=maastricht", "L’euro, la monnaie unique (2002)=euro/monnaie", "La citoyenneté européenne=citoyennete", "L’espace Schengen=schengen"],
-  ["De plus en plus de membres", "6 pays fondateurs en 1957=6/six", "Le grand élargissement à l’Est (2004)=elargissement/2004", "27 États membres aujourd’hui=27", "Le Brexit : le Royaume-Uni quitte l’Union (2020)=brexit/royaume uni"]);
+NOTION("3-7", "La construction européenne", "Depuis les années 1950, des États d’Europe s’unissent peu à peu pour maintenir la paix et assurer la prospérité.",
+  ["Les débuts : un projet de paix porté par six pays", "Robert Schuman (France) et Konrad Adenauer (Allemagne), des Européens convaincus=schuman/adenauer", "La CECA (1951)=ceca", "Le traité de Rome crée la CEE, un marché commun (1957)=traite de rome/rome/cee/marche commun"],
+  ["Les élargissements : de plus en plus de membres", "6 pays fondateurs en 1957=6/six/fondateur", "De 6 à 12 pays membres (1973-1986)=12/douze", "De 12 à 28 pays membres (1989-2013)=28"],
+  ["L’approfondissement : une union de plus en plus étroite", "Le traité de Maastricht crée l’Union européenne (1992)=maastricht", "L’euro mis en circulation (2002)=euro/monnaie", "La citoyenneté européenne=citoyennete"],
+  ["De nouveaux défis", "La montée de l’euroscepticisme=euroscepticisme/eurosceptique", "Le Brexit : le Royaume-Uni quitte l’Union (2020)=brexit/royaume uni", "Les difficultés de la zone euro=zone euro/difficulte/dette", "La crise migratoire=migratoire/migrant/migration"]);
 
-NOTION("3-8", "Le monde après 1989", "Après la guerre froide, les États-Unis dominent un temps, puis d’autres puissances et de nouveaux conflits apparaissent.",
-  ["Les États-Unis, seule superpuissance après 1991", "La guerre du Golfe (1991)=golfe/koweit", "L’invasion de l’Irak (2003)=irak"],
-  ["De nouveaux conflits, souvent à l’intérieur des États", "Les guerres en ex-Yougoslavie (1991-1995)=yougoslavie/bosnie/srebrenica", "Le génocide des Tutsi au Rwanda (1994)=rwanda/tutsi", "La guerre en Syrie (depuis 2011)=syrie"],
-  ["La menace terroriste", "Les attentats du 11 septembre 2001 (Al-Qaïda)=11 septembre/al qaida/2001", "Les attentats de Paris (2015)=paris/2015/bataclan/daech"],
-  ["Un monde multipolaire", "La Chine, nouvelle grande puissance=chine", "Les pays émergents (Inde, Brésil…)=emergent/inde/bresil/brics", "La Russie envahit l’Ukraine (2022)=ukraine/russie"]);
+NOTION("3-8", "Le monde après 1989", "Après la guerre froide, les États-Unis dominent le monde, qui devient ensuite multipolaire ; les conflits se multiplient.",
+  ["Les États-Unis, une hyperpuissance (1991-2003)", "La fin et le morcellement de l’URSS (1991)=urss/1991", "La guerre du Golfe (1991) : les États-Unis « gendarmes du monde »=golfe/gendarme", "Des bases militaires et des flottes de guerre dans le monde entier=base/flotte"],
+  ["Un monde multipolaire depuis 2003", "Les BRICS+ (Brésil, Russie, Inde, Chine, Afrique du Sud…)=brics/chine/russie/inde/bresil", "L’Union européenne=union europeenne/ue/europe"],
+  ["La multiplication des conflits", "La guerre d’Afghanistan (2001-2014)=afghanistan", "La guerre au Mali : l’opération Serval (2013)=mali/serval/barkhane", "La guerre en Syrie (2011-2020)=syrie", "L’arc des crises, de l’Afrique au Moyen-Orient=arc des crises/moyen orient"],
+  ["L’essor du terrorisme islamiste", "Les attentats du 11 septembre 2001 à New York (Al-Qaïda)=11 septembre/al qaida/new york/2001", "Les attentats de 2015 à Paris : Charlie Hebdo, 13 novembre (Daech)=charlie/13 novembre/bataclan/daech/2015/paris"],
+  ["Le défi climatique", "La COP21 et l’accord de Paris (2015)=cop21/cop 21/accord de paris/cop", "Greta Thunberg à l’ONU=greta/thunberg", "Les marches pour le climat=marche"]);
 
-NOTION("3-9", "La République refondée (1944-1947)", "À la Libération, la République est rétablie et donne de nouveaux droits aux Françaises et aux Français.",
-  ["Rétablir la République", "Le Gouvernement provisoire (GPRF) dirigé par de Gaulle=gprf/gouvernement provisoire/de gaulle", "La Constitution de la IVe République (1946)=constitution/ive republique/1946"],
-  ["Une démocratie élargie", "Le droit de vote des femmes (1944)=vote des femmes/droit de vote/femme"],
-  ["De nouveaux droits sociaux : le programme du CNR", "La Sécurité sociale (1945)=securite sociale/secu", "Les comités d’entreprise=comite d entreprise/comite"],
-  ["L’État prend en main une partie de l’économie", "La nationalisation de Renault (1945)=renault", "La nationalisation des banques, du charbon et de l’électricité (EDF)=nationalisation/edf/banque/charbon"]);
+NOTION("3-9", "La République refondée (1944-1947)", "À la Libération, le GPRF du général de Gaulle rétablit la démocratie et met en place un État-providence : l’État protège la population face à la maladie, au chômage et à la vieillesse.",
+  ["Le retour à la démocratie", "Le Gouvernement provisoire (GPRF) dirigé par de Gaulle=gprf/gouvernement provisoire/de gaulle", "Le retour des libertés, des partis politiques et des syndicats=liberte/parti/syndicat", "La IVe République et sa Constitution (1946)=constitution/ive republique/1946"],
+  ["Une démocratie élargie aux femmes", "Le droit de vote des femmes (1944)=vote des femmes/droit de vote/femme"],
+  ["Une protection sociale : le programme du CNR", "La Sécurité sociale (1945)=securite sociale/secu", "Le remboursement des dépenses de santé et les retraites=sante/retraite/remboursement"],
+  ["Des nationalisations : des entreprises passent au secteur public", "Renault, nationalisée pour punir l’entreprise=renault", "EDF et GDF (l’énergie)=edf/gdf/energie/electricite", "Air France (les transports)=air france"]);
 
 NOTION("3-10", "La Ve République", "Le régime politique de la France depuis 1958, voulu par le général de Gaulle, avec un président aux pouvoirs forts.",
   ["Un président aux pouvoirs forts", "La Constitution de 1958=constitution/1958", "Le président élu au suffrage universel direct (1962)=suffrage universel/1962/election", "Le président peut dissoudre l’Assemblée nationale=dissoudre/dissolution", "Le référendum=referendum"],

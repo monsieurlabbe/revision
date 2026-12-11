@@ -91,9 +91,11 @@ MÉMOIRE VIVE (histoire 3e, première version)
   notions-histoire.js   les notions d'histoire de 3e : une notion = des idées, chaque idée = ses exemples (mode d'emploi en haut du fichier)
                         idée encore fragile  -> « Qu'est-ce que ça prouve ? » (on choisit l'idée que prouve un exemple)
                         idée en bonne voie   -> « Preuve à l'appui » (on tape un exemple) : c'est la seule façon de la rendre solide
+  programmation.js      MA PROGRAMMATION : une date d'ouverture par chapitre (JJ/MM/AAAA). Dès qu'une date est écrite,
+                        les élèves ne cochent plus : les chapitres s'ouvrent seuls à la date dite (mode d'emploi dans le fichier)
   La jauge porte sur les cartes « faciles » de 3e (2e champ à 1 dans reperes-histoire.js).
   Délais (en jours) : lignes ATTENTE et TENUE en haut de suivi.js.
   Attention : corriger le TEXTE d'une carte remet à zéro la progression des élèves sur cette carte.
   Vérifier après une modification :  node suivi.test.js
   Pas encore fait : cartes-éclair et QCM (index.html) gardent leur règle « 2 bonnes réponses de suite » ;
-  géographie ; dates d'ouverture des chapitres fixées par le professeur.
+  géographie ; une programmation différente par classe.
