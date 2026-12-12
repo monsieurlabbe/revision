@@ -93,6 +93,8 @@ MÉMOIRE VIVE (histoire 3e, première version)
                         idée en bonne voie   -> « Preuve à l'appui » (on tape un exemple) : c'est la seule façon de la rendre solide
   programmation.js      MA PROGRAMMATION : une date d'ouverture par chapitre (JJ/MM/AAAA). Dès qu'une date est écrite,
                         les élèves ne cochent plus : les chapitres s'ouvrent seuls à la date dite (mode d'emploi dans le fichier)
+  polices/              Poppins (titres) et Open Sans (texte) du style Pêche, réduites aux caractères du français (licence SIL OFL)
+  Style : celui du système « Pêche » de hglabbe.fr (couleurs écrites en dur en haut de memoire-vive.html)
   La jauge porte sur les cartes « faciles » de 3e (2e champ à 1 dans reperes-histoire.js).
   Délais (en jours) : lignes ATTENTE et TENUE en haut de suivi.js.
   Attention : corriger le TEXTE d'une carte remet à zéro la progression des élèves sur cette carte.
