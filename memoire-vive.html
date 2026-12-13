@@ -36,6 +36,9 @@ h1 .niv{display:inline-block;background:var(--n3);color:#fff;border-radius:8px;p
 /* jauge */
 .bar{display:flex;height:26px;border-radius:99px;overflow:hidden;border:2px solid var(--or-l);background:var(--c0)}
 .bar i{display:block;height:100%;transition:width .4s}
+.vtt-sujet{border-top:1px solid var(--or-l);padding:10px 0}.vtt-sujet:first-child{border-top:0;padding-top:0}
+.vtt-sujet .row{justify-content:space-between}
+.vtt-idees{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.92rem}
 .dot{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:900;color:#fff;vertical-align:-3px;border:2px solid var(--c3)}
 .k0{background:var(--c0);border:2px dashed #b9aa9c}.k1{background:var(--c1);border-color:var(--c1)}.k2{background:var(--c2);border-color:var(--c2)}.k3{background:var(--c3)}
@@ -106,6 +109,10 @@ footer a{color:var(--or-d)}
   </div>
 
   <div class="panel">
+    <h2>4. Tes idées de Vide ta tête</h2>
+    <div id="vtt"></div>
+  </div>
+  <div class="panel">
     <h2>Pour t’entraîner autrement</h2>
     <div class="row">
       <a class="ghost" href="chrono-frise.html">⏳ Chrono-Frise</a>
@@ -172,6 +179,29 @@ function render(){
   $("#go").disabled = !s.length;
   $("#goInfo").textContent = !A.length ? "" : s.length ? `${s.length} repère${s.length > 1 ? "s" : ""} aujourd’hui` : "Rien à réactiver aujourd’hui : reviens demain, ou entraîne-toi autrement.";
   renderFrise(A);
+  renderVTT();
+}
+
+/* ---------- Vide ta tête : les paires idée + exemple trouvées, rangées par sujet ---------- */
+const VTT = "https://monsieurlabbe.github.io/cartes-mentales/";
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderVTT(){
+  const sujets = new Map();
+  for (const k of MV.cles("vtt|")) {
+    const [, page, titre, idee] = k.split("|");
+    if (!idee) continue;
+    if (!sujets.has(page)) sujets.set(page, {titre, idees: []});
+    sujets.get(page).idees.push({k, idee});
+  }
+  $("#vtt").innerHTML = !sujets.size
+    ? `<p class="muted">Dans <a href="${VTT}" target="_blank" rel="noopener">Vide ta tête</a>, chaque idée trouvée avec son exemple apparaîtra ici, et pâlira si tu ne la retrouves pas de temps en temps.</p>`
+    : [...sujets].map(([page, s]) => {
+        const aRevoir = s.idees.some(i => MV.du(i.k));
+        return `<div class="vtt-sujet"><div class="row"><b>${esc(s.titre)}</b>
+          <a class="ghost" href="${VTT}${encodeURIComponent(page)}.html" target="_blank" rel="noopener">${aRevoir ? "🔁 À revoir" : "Rouvrir"}</a></div>
+          <ul class="vtt-idees">${s.idees.map(i => { const c = MV.cran(i.k);
+            return `<li><span class="dot k${c}">${c === 3 ? "✓" : ""}</span> ${esc(i.idee)} <small class="muted">· ${MV.NOMS[c]}</small></li>`; }).join("")}</ul></div>`;
+      }).join("");
 }
 $("#chaps").addEventListener("click", ev => {
   const b = ev.target.closest(".chip"); if (!b) return;

@@ -45,6 +45,8 @@
     /* À réactiver aujourd'hui : raté la dernière fois, pâli, ou prêt à monter d'un cran. */
     du(id){ const s = D[id], j = MV.jour(); return !!s && (!!s[2] || pali(s, j) || (s[0] < 3 && j - s[1] >= ATTENTE[s[0]])); },
     rate(id){ return !!(D[id] && D[id][2]); },
+    /* Les clés notées qui commencent par « debut » (ex. « vtt| » pour Vide ta tête). */
+    cles(debut){ recharger(); return Object.keys(D).filter(k => k.startsWith(debut)); },
     /* Un seul fichier pour tout le site : Mémoire vive (et Chrono-Frise) + le jeu Repères. */
     exporter(){
       recharger(); let rep = null;
