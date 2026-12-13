@@ -496,8 +496,8 @@ EVENTS.forEach(e=>{
 
 /* =====================================================================
    REPÈRES DU BREVET (3e) : cartes marquées « repère DNB ».
-   Aucune liste officielle depuis les programmes de 2016 : liste choisie d'après les listes
-   académiques (ex. académie de Martinique). Pour en ajouter une, copier son texte exact ici.
+   Aucune liste officielle depuis les programmes de 2016 : liste tirée de ce que le programme de 3e
+   (cycle 4) nomme explicitement, complétée par les listes académiques. Pour en ajouter une, copier son texte exact ici.
    ===================================================================== */
 const REPERES_DNB = [
   "La Première Guerre mondiale", "Révolution bolchevique en Russie", "Le IIIe Reich",
@@ -506,7 +506,12 @@ const REPERES_DNB = [
   "Chute du mur de Berlin", "Libération de Paris", "Droit de vote des femmes en France",
   "Création de la Sécurité sociale", "Constitution de la Ve République",
   "Référendum : élection du président au suffrage universel direct",
-  "Loi Veil : l’IVG autorisée sous conditions", "Alternance : François Mitterrand élu président"
+  "Loi Veil : l’IVG autorisée sous conditions", "Alternance : François Mitterrand élu président",
+  // Nommés explicitement par le programme de 3e
+  "Génocide des Arméniens", "Traité de Versailles", "Krach boursier de Wall Street",
+  "Génocides des Juifs (Shoah) et des Tsiganes", "Signature de l’armistice", "Appel du général de Gaulle",
+  "Le régime de Vichy", "Programme du Conseil national de la Résistance", "Conférence de Bandung",
+  "Première cohabitation"
 ];
 EVENTS.forEach(e => { e.dnb = REPERES_DNB.includes(e.txt); });
 console.assert(EVENTS.filter(e => e.dnb).length === REPERES_DNB.length, "REPERES_DNB : un texte ne correspond à aucune carte");
