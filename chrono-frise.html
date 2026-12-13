@@ -368,6 +368,7 @@ footer .copy{font-weight:700;color:var(--or-d);font-size:.85rem}
     <div class="opts-row">
       <label class="tog disabled" id="togLives"><input type="checkbox" id="optLives" disabled> ❤️ <b>Mode vies</b> : 3 erreurs et la partie s’arrête <small class="info">(Challenge, 1 joueur ou joueuse)</small></label>
       <label class="tog"><input type="checkbox" id="optPeriods" checked> 🕰 Ajouter des cartes <b>« période »</b> (Renaissance, Trente Glorieuses…)</label>
+      <label class="tog"><input type="checkbox" id="optDnb"> 🎓 Seulement les <b>repères du brevet</b> <small class="info">(3e)</small></label>
     </div>
   </div>
 
@@ -516,11 +517,12 @@ const isHard = e => !e.easy || !!e.period;
    4. ÉCRAN DE RÉGLAGES
    ===================================================================== */
 const $ = s=>document.querySelector(s);
-const settings = {game:"frise", mode:"facile", players:"1", n:15, lives:false, periods:true, chapters:new Set()};
+const settings = {game:"frise", mode:"facile", players:"1", n:15, lives:false, periods:true, dnb:false, chapters:new Set()};
 const duo = ()=>settings.players==="2";
 const livesOn = ()=>settings.lives && settings.mode==="challenge" && !duo();
 
-function keep(e){ return (settings.mode==="challenge" || e.easy) && (settings.periods || !e.period); }
+// Repères du brevet : toutes les cartes marquées, en Facile comme en Challenge.
+function keep(e){ return (settings.dnb ? e.dnb : (settings.mode==="challenge" || e.easy)) && (settings.periods || !e.period); }
 function poolFor(){ return EVENTS.filter(e=>settings.chapters.has(e.c) && keep(e)); }
 function playedCount(poolSize){
   let n = Math.min(settings.n, settings.game==="frise" ? poolSize-1 : poolSize);
@@ -588,6 +590,12 @@ document.querySelectorAll("#counts .chip").forEach(b=>b.addEventListener("click"
 }));
 $("#optLives").addEventListener("change",e=>{settings.lives=e.target.checked;});
 $("#optPeriods").addEventListener("change",e=>{settings.periods=e.target.checked;refresh();});
+$("#optDnb").addEventListener("change",e=>{
+  settings.dnb=e.target.checked;
+  // On coche toute la 3e pour que l'élève n'ait rien d'autre à faire.
+  if(settings.dnb) document.querySelectorAll('.lvl[data-niv="3e"] .chap input').forEach(i=>{i.checked=true; toggle(i.value,true);});
+  refresh();
+});
 
 /* =====================================================================
    5. JEU
