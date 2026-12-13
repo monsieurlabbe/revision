@@ -97,6 +97,10 @@ button,input{font:inherit;color:inherit}
 .fb .line{display:block;font-weight:600;color:var(--ink);margin-top:4px}
 .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .hints{margin-top:12px;display:grid;gap:6px}
+.motform{display:flex;gap:8px;margin-top:14px}
+.motform input{flex:1;min-width:0;font:inherit;font-size:1.15rem;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.motform input:focus{outline:none;border-color:var(--accent)}
+.motform input.good{border-color:var(--ok)}.motform input.bad{border-color:var(--ko)}
 .hint{background:var(--accent-2);border-radius:12px;padding:9px 12px;font-size:.97rem;text-align:left}
 .flip{perspective:1200px;max-width:480px;height:300px;margin:0 auto;cursor:pointer}
 .flip .inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
@@ -432,18 +436,47 @@ const QTXT = {date:["Que s'est-il passé à cette date ?", "À quelle date ?"],
   notion:["Que signifie cette notion ?", "Quelle notion correspond à cette définition ?"],
   personnage:["Qui est-ce ?", "De quel personnage s'agit-il ?"],
   lieu:["Qu'est-ce que ce lieu ?", "De quel lieu s'agit-il ?"]};
-function makeQCM(f, pool, force){
+function makeQCM(f, pool){
   if (f.type === "question") { // les mauvaises réponses de la fiche d'abord, puis les réponses d'autres questions
     const seen = new Set([norm(f.verso)]), wrong = [];
     const add = x => { const n = norm(x); if (wrong.length < 3 && x && !seen.has(n)) { seen.add(n); wrong.push(x); } };
     shuffle(f.faux).forEach(add); others(f, pool).forEach(o => add(o.verso));
     return {f, type:"qcm", kind:"qcm", label:f.partie, word:f.recto, long:true, choices:shuffle([f.verso, ...wrong]).map(label => ({label, ok:label === f.verso}))};
   }
-  const sens = force || (S.opts.sens === "mix" ? (Math.random() < .5 ? "recto" : "verso") : S.opts.sens); // sens = ce qu'on montre
+  const sens = S.opts.sens === "mix" ? (Math.random() < .5 ? "recto" : "verso") : S.opts.sens; // sens = ce qu'on montre
   const champ = sens === "recto" ? "verso" : "recto", good = f[champ], seen = new Set([norm(good)]), wrong = [];
   others(f, pool).forEach(o => { const n = norm(o[champ]); if (wrong.length < 3 && !seen.has(n)) { seen.add(n); wrong.push(o[champ]); } });
   return {f, type:"qcm", kind:"qcm", label: QTXT[f.type][sens === "recto" ? 0 : 1], word: sens === "recto" ? f.recto : f.verso,
     long: champ === "verso", choices: shuffle([good, ...wrong]).map(label => ({label, ok: label === good}))};
+}
+/* ---------- trouve le mot (réponse tapée) ---------- */
+// Tolère accents, majuscules, article, ponctuation ; une faute de frappe dès 6 lettres, deux dès 10 (« case » ≠ « caste »).
+const simp = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae")
+  .replace(/[^a-z0-9]+/g, " ").trim().replace(/^(le|la|les|l|un|une|des) /, "");
+function lev(a, b){
+  let d = Array.from({length:b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(d[j] + 1, n[j - 1] + 1, d[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); d = n; }
+  return d[b.length];
+}
+function motsOK(recto){ // « SDN (Société des Nations) » accepte aussi « SDN » et « Société des Nations »
+  const m = recto.match(/^(.*?)\s*\((.+)\)\s*$/);
+  return [recto, ...(m ? [m[1], m[2]] : [])].map(simp).filter(Boolean);
+}
+function motJuste(tape, recto){
+  const t = simp(tape); if (!t) return false;
+  return motsOK(recto).some(v => { const d = lev(t, v); return d === 0 || (v.length >= 6 && d <= (v.length >= 10 ? 2 : 1)); });
+}
+function makeMot(f){
+  const v = f.recto.replace(/\s*\(.+\)\s*$/, "") || f.recto, n = simp(v).replace(/ /g, "").length;
+  return {f, type:"mot", label:"Quelle notion correspond à cette définition ?", word:f.verso,
+    hl:[{t:`La réponse commence par « <b>${esc(v[0])}</b> » et compte ${n} lettre${n > 1 ? "s" : ""}${/\s/.test(v.trim()) ? ` (en ${v.trim().split(/\s+/).length} mots)` : ""}.`},
+        {t: f.partie && f.partie !== REP ? `Partie : <b>${esc(f.partie)}</b>.` : `Chapitre : <b>${esc(f.chap)}</b>.`}]};
+}
+function motValider(){
+  const q = G && G.q, inp = document.getElementById("motin"); if (!q || q.type !== "mot" || G.answered || !inp) return;
+  if (!inp.value.trim()) { inp.focus(); return toast("Tape ta réponse, ou demande un coup de pouce."); }
+  q.typed = inp.value.trim(); q.exact = simp(q.typed) === simp(q.f.recto) || motsOK(q.f.recto).includes(simp(q.typed));
+  G.answered = true; afterAnswer(motJuste(q.typed, q.f.recto));
 }
 function makeAvant(f, pool){
   const ref = partner(f, pool), ok = f.debut < ref.debut ? 0 : 1;
@@ -479,7 +512,7 @@ const MODES = [
   {k:"list",    g:0, em:"📋", t:"Liste et fiche",         d:"Je consulte, je cherche, j'imprime une fiche à trous.", min:1},
   {k:"qcm",     g:1, em:"✅", t:"QCM",                    d:"Je choisis la bonne réponse parmi quatre.", min:2},
   {k:"defn",    g:1, em:"🔗", t:"Définition ↔ notion",    d:"Je relie chaque notion à sa définition.", min:3, keep:f => f.type === "notion", why:"il faut au moins 3 notions"},
-  {k:"mot",     g:1, em:"🔎", t:"Trouve le mot",          d:"Je lis la définition et je choisis le bon mot.", min:2, keep:f => f.type === "notion", why:"il faut au moins 2 notions"},
+  {k:"mot",     g:1, em:"⌨️", t:"Trouve le mot",          d:"Je lis la définition et je tape la notion.", min:2, keep:f => f.type === "notion", why:"il faut au moins 2 notions"},
   {k:"qui",     g:1, em:"🕵️", t:"Qui suis-je ?",          d:"Je devine avec le moins d'indices possible.", min:2, keep:f => f.clues.length > 0, why:"il faut des personnages ou des lieux avec indices"},
   {k:"avant",   g:1, em:"↔️", t:"Avant ou après ?",       d:"Je situe un événement par rapport à un repère.", min:2, keep:isDate, why:"il faut au moins deux dates séparées dans le temps"},
   {k:"siecle",  g:1, em:"🏛️", t:"Quel siècle ?",          d:"Je retrouve le siècle (ou la décennie).", min:2, why:"il faut au moins deux dates"},
@@ -498,7 +531,7 @@ function poolFor(k, pool){
 }
 const avail = (k, pool) => poolFor(k, pool).length >= modeOf(k).min;
 const AUTO = new Set(["chrono", "survie", "duel"]);
-const MAKE = {qcm:f => makeQCM(f, G.pool), mot:f => makeQCM(f, G.pool, "verso"), avant:f => makeAvant(f, G.pool), siecle:makeSiecle, periode:makePeriode, qui:f => makeQui(f, G.pool),
+const MAKE = {qcm:f => makeQCM(f, G.pool), mot:makeMot, avant:f => makeAvant(f, G.pool), siecle:makeSiecle, periode:makePeriode, qui:f => makeQui(f, G.pool),
   chrono:makeMix, survie:makeMix, duel:makeMix, proj:f => Object.assign(makeMix(f), {noMark:true})};
 
 /* ---------- déroulement ---------- */
@@ -737,7 +770,7 @@ function optionsHTML(pool){
     case "flash": return warn + optRow("Recto de la carte", "front", [["recto","Le repère"], ["verso","L'explication"], ["mix","🎲 Au hasard"]]) + optRow("Nombre de cartes", "n", NOPT);
     case "qcm": return warn + optRow("On me montre", "sens", [["recto","Le repère → je trouve l'explication"], ["verso","L'explication → je trouve le repère"], ["mix","🎲 Mélange"]]) + optRow("Nombre de questions", "n", NOPT);
     case "defn": return warn + optRow("Nombre de notions", "n", NOPT) + `<p class="muted">Par manches de 4 : clique sur une notion, puis sur sa définition.</p>`;
-    case "mot": return warn + optRow("Nombre de définitions", "n", NOPT) + `<p class="muted">Une définition s'affiche : je choisis la notion qui correspond parmi quatre.</p>`;
+    case "mot": return warn + optRow("Nombre de définitions", "n", NOPT) + `<p class="muted">Une définition s'affiche : je tape la notion. Les accents, les majuscules et une petite faute de frappe sont tolérés.</p>`;
     case "qui": return warn + optRow("Nombre de devinettes", "n", NOPT) + `<p class="muted">Trouvé au 1er indice : 3 points, au 2e : 2 points, au 3e : 1 point. Une mauvaise réponse dévoile l'indice suivant.</p>`;
     case "avant": return warn + optRow("Nombre de questions", "n", NOPT) + `<p class="muted">Un repère daté est donné : l'événement proposé s'est-il passé avant ou après ?</p>`;
     case "siecle": return warn + optRow("Nombre de questions", "n", NOPT) + (R.dec && R.dates.length ? `<p class="muted">Toutes les dates choisies sont du même siècle : le jeu demande donc la <b>décennie</b>.</p>` : "");
@@ -834,7 +867,7 @@ function cardHTML(q){
       ${G.answered ? `<div class="frise"><span>${esc(a.recto)}</span>→<span>${esc(b.recto)}</span></div>` : ""}</div>`;
   }
   const long = q.word.length > 45;
-  return `${open}${q.label ? `<div class="qlabel">${esc(q.label)}</div>` : ""}<div class="${long ? "qtext" : "qword"}">${long && q.type !== "qcm" ? "« " + esc(q.word) + " »" : esc(q.word)}</div></div>`;
+  return `${open}${q.label ? `<div class="qlabel">${esc(q.label)}</div>` : ""}<div class="${long ? "qtext" : "qword"}">${long && q.type !== "qcm" && q.type !== "mot" ? "« " + esc(q.word) + " »" : esc(q.word)}</div></div>`;
 }
 function getHints(q){
   if (q.hl) return q.hl;
@@ -873,6 +906,18 @@ function render(){
     app.innerHTML = `<div class="stage proj">${topHTML()}${cardHTML(q)}${zone}${G.answered ? feedback(q) : ""}${equipes}
       <div class="actions"><button class="btn primary" id="nextBtn" data-act="reveal">${G.answered ? (G.i + 1 < G.items.length ? "Question suivante →" : "Terminer") : "👁️ Révéler la réponse"}</button></div></div>`;
     try { document.getElementById("nextBtn").focus({preventScroll:true}); } catch(e) {}
+    return;
+  }
+  if (q.type === "mot") {
+    const inp = document.getElementById("motin"); if (inp && !G.answered) q.draft = inp.value;
+    const cls = G.answered ? (q.ok ? "good" : "bad") : "";
+    const zone = `<form class="motform" data-act="motform" onsubmit="return false"><input id="motin" class="${cls}" autocomplete="off" autocapitalize="off" spellcheck="false"
+      aria-label="Ta réponse" placeholder="Tape la notion…" value="${esc(G.answered ? q.typed : q.draft || "")}" ${G.answered ? "disabled" : ""}>
+      ${G.answered ? "" : `<button class="btn primary" type="button" data-act="motok">Valider</button>`}</form>
+      ${G.answered && q.ok && !q.exact ? `<p class="muted" style="text-align:center;margin:6px 0 0">Accepté. Orthographe exacte : <b>${esc(q.f.recto)}</b></p>` : ""}`;
+    const act = `<div class="actions">${G.answered ? `<button class="btn primary" id="nextBtn" data-act="next">Suivant →</button>` : hintBtn(q)}</div>`;
+    app.innerHTML = `<div class="stage">${topHTML()}${cardHTML(q)}${zone}${hintsHTML(q)}${G.answered ? feedback(q) : ""}${act}</div>`;
+    try { document.getElementById(G.answered ? "nextBtn" : "motin").focus({preventScroll:true}); } catch(e) {}
     return;
   }
   const zone = `<div class="choices">${q.choices.map((c, i) => {
@@ -1012,6 +1057,7 @@ const ACT = {
   mcard: b => memClick(+b.dataset.v),
   defn: b => defnClick(b.dataset.s, +b.dataset.v),
   next: () => next(),
+  motok: () => motValider(),
   reveal: () => reveal(),
   team: b => teamToggle(+b.dataset.v),
   full: () => { try { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen()).catch(() => toast("Plein écran refusé ici : utilise la touche F11.")); } catch(e) { toast("Plein écran refusé ici : utilise la touche F11."); } },
@@ -1084,13 +1130,13 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (!G.q) return;
-  if (e.key === "Enter") { e.preventDefault(); if (G.answered) next(); return; }
+  if (e.key === "Enter") { e.preventDefault(); if (G.answered) next(); else if (G.q.type === "mot") motValider(); return; }
   if (tg === "INPUT" || G.answered) return;
   if (G.q.type === "avant" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return choose(e.key === "ArrowLeft" ? 0 : 1);
   if (/^[1-9]$/.test(e.key)) choose(+e.key - 1);
 });
 
-if (location.hash === "#test") window.__t = {F, PERIODES, WARN, lireQuand, defTerm, poolFor, get S(){ return S; }, hash, verifyLine, reglageSiecle, perOf, avail, getPool, get G(){ return G; }}; // pour test.html
+if (location.hash === "#test") window.__t = {F, PERIODES, WARN, lireQuand, defTerm, poolFor, get S(){ return S; }, hash, verifyLine, reglageSiecle, perOf, avail, getPool, motJuste, get G(){ return G; }}; // pour test.html
 demarrer();
 }
 </script>
