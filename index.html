@@ -261,7 +261,7 @@ function defTerm(q){
   for (const re of DEFS) { const m = q.match(re); if (m) return cap(m[1]); }
   return null;
 }
-const WARN = [], F = [], PERIODES = [], CHAPS = [], IDS = new Set();
+const WARN = [], F = [], PERIODES = [], CHAPS = [], IDS = new Set(), LIENS = {};
 function addFiche(f){
   f.id = f.ck + "|" + f.type + "|" + f.recto;
   if (IDS.has(f.id)) { WARN.push(`fiche en double dans ${f.ck} : « ${f.recto} »`); return; }
@@ -308,6 +308,13 @@ async function demarrer(){
     document.head.appendChild(s);
   })));
   chapitres.forEach(C => { if (C) ajouterChapitre(C); }); // dans l'ordre de liste.js
+  // Mémoire vive : suivi commun du site, et liens entre nos dates et ses repères (facultatifs : le jeu marche sans)
+  try { await charger("suivi.js"); await charger("chapitres/liens-memoire-vive.js"); } catch(e) {}
+  String(window.LIENS_MV || "").split("\n").forEach(l => {
+    const m = l.match(/^\s*([^|#]+?)\s*\|\s*(.+?)\s*=>\s*(.+?)\s*$/); if (!m) return;
+    const id = m[1] + "|date|" + m[2];
+    if (IDS.has(id)) LIENS[id] = m[3]; else WARN.push(`liens-memoire-vive.js : date introuvable « ${m[1]} | ${m[2]} »`);
+  });
   S = load();
   const P = new URLSearchParams(location.search), ch = CHAPS.find(c => c.ck === P.get("chap"));
   if (ch) { S.niv = ch.niv; S.src[ch.niv] = ""; S.sel[ch.niv] = [ch.ck]; }
@@ -409,6 +416,7 @@ function markResult(f, ok){
   if (ok) { if (E[k]) { E[k]--; if (!E[k]) delete E[k]; } T[k] = Math.min(3, (T[k] || 0) + 1); }
   else { E[k] = (E[k] || 0) + 1; T[k] = 0; }
   save();
+  if (LIENS[k] && window.MV) MV.noter(LIENS[k], ok, false); // compte aussi dans Mémoire vive (sans clavier : jusqu'à « En bonne voie »)
 }
 const acquis = f => (S.streak[f.id] || 0) >= 2;
 const medal = (a, n) => { const r = n ? a / n : 0; return r >= 1 ? "🥇" : r >= .75 ? "🥈" : r >= .5 ? "🥉" : ""; };
@@ -944,6 +952,13 @@ function compte(fs){ const k = {a:0, c:0, e:0, n:0}; fs.forEach(f => k[etat(f)]+
 function barre(k, n){ return `<div class="bil" role="img" aria-label="${k.a} acquises, ${k.c} commencées, ${k.e} à revoir, ${k.n} jamais vues">${["a", "c", "e"].map(x => k[x] ? `<i class="${x}" style="width:${k[x] / n * 100}%"></i>` : "").join("")}</div>`; }
 const chiffres = (k, n) => `${k.a} / ${n} acquise${k.a > 1 ? "s" : ""}${k.e ? ` · <b style="color:var(--ko)">${k.e} à revoir</b>` : ""}${k.c ? ` · ${k.c} commencée${k.c > 1 ? "s" : ""}` : ""}${k.n ? ` · ${k.n} jamais vue${k.n > 1 ? "s" : ""}` : ""}`;
 const nomFiche = f => f.type === "question" ? f.recto : `${TYPES[f.type].ico} ${f.recto}`;
+function mvHTML(tout){ // les dates de ce niveau reliées à Mémoire vive, avec leur cran
+  const liees = tout.filter(f => LIENS[f.id]); if (!window.MV || !liees.length) return "";
+  MV.recharger(); const n = [0, 0, 0, 0]; liees.forEach(f => n[MV.cran(LIENS[f.id])]++);
+  return `<section class="panel"><h2>🧠 Mémoire vive</h2><p style="margin:.2em 0">${MV.NOMS.map((nom, k) => `${nom} : <b>${n[k]}</b>`).join(" · ")} <span class="muted">(${liees.length} dates de ce niveau)</span></p>
+    <p class="muted">Tes réponses aux dates comptent aussi dans Mémoire vive, jusqu'à « En bonne voie ». Pour qu'une date devienne « Solide », il faut la taper au clavier dans Mémoire vive, quelques jours plus tard.</p>
+    ${S.niv === "3e" ? `<p style="margin:0"><a class="btn" href="memoire-vive.html">🧠 Ouvrir Mémoire vive</a></p>` : ""}</section>`;
+}
 function renderBilan(){
   stopTimer(); G = null;
   const niv = S.niv, tout = F.filter(f => f.niv === niv), K = compte(tout);
@@ -970,12 +985,12 @@ function renderBilan(){
   <section class="panel"><h2>📊 Mon bilan (${esc(niv)})</h2>${barre(K, tout.length)}<p style="margin:.3em 0">${chiffres(K, tout.length)}</p>
     <div class="leg"><span><b style="background:var(--ok)"></b>acquise : 2 bonnes réponses de suite</span><span><b style="background:#f59e0b"></b>commencée</span><span><b style="background:var(--ko)"></b>à revoir : ratée</span><span><b style="background:var(--line)"></b>jamais vue</span></div>
     <p class="muted">Compte : QCM, Trouve le mot, Qui suis-je, Avant ou après, Quel siècle, période, Définition ↔ notion, Défi chrono, Survie. Les cartes-éclair ne comptent pas (tu t'évalues toi-même).</p></section>
-  ${prioHTML}
+  ${prioHTML}${mvHTML(tout)}
   <section class="panel"><h2>Chapitre par chapitre</h2>${chHTML}</section>
   <section class="panel"><h2>💾 Ma sauvegarde</h2>
     <div class="actions" style="justify-content:flex-start"><button class="btn" data-act="exp">⬇ Enregistrer ma progression</button><button class="btn" data-act="imp">⬆ Reprendre une sauvegarde</button>
     <input type="file" id="imp" accept=".json,application/json" hidden></div>
-    <p class="muted">Ta progression reste dans ce navigateur, sur cet ordinateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir, puis reprends-la la fois suivante. Rien n'est envoyé sur Internet.</p></section>`;
+    <p class="muted">Un seul fichier pour Repères, Mémoire vive et Chrono-Frise. Ta progression reste dans ce navigateur, sur cet ordinateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir, puis reprends-la la fois suivante. Rien n'est envoyé sur Internet.</p></section>`;
   try { window.scrollTo(0, 0); } catch(e) {}
 }
 app.addEventListener("change", async e => {
@@ -983,8 +998,10 @@ app.addEventListener("change", async e => {
   const file = e.target.files[0]; if (!file) return;
   try {
     const txt = await file.text(), d = JSON.parse(txt);
-    if (!d || typeof d.errs !== "object" || typeof d.streak !== "object") throw new Error("format");
-    S = load(txt); save(); renderBilan(); toast("Sauvegarde reprise.");
+    if (d && typeof d.errs === "object" && typeof d.streak === "object") S = load(txt); // ancien fichier : Repères seul
+    else if (window.MV && d && "mv" in d) { MV.importer(txt); S = load(); }
+    else throw new Error("format");
+    save(); renderBilan(); toast("Sauvegarde reprise.");
   } catch(err) { toast("Ce fichier n'est pas une sauvegarde du jeu Repères : rien n'a été changé."); }
 });
 
@@ -1101,9 +1118,10 @@ const ACT = {
   erreurs: b => { const fs = F.filter(f => f.ck === b.dataset.v && S.errs[f.id] > 0); start(fs.length > 1 ? "qcm" : "flash", fs, true, S.niv + " · erreurs · " + fs[0].chap); },
   exp: () => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:"application/json"}));
-    a.download = "reperes-progression.json"; a.click(); URL.revokeObjectURL(a.href);
-    toast("Fichier « reperes-progression.json » enregistré : garde-le sur ta clé ou ton espace personnel.");
+    save();
+    a.href = URL.createObjectURL(new Blob([window.MV ? MV.exporter() : JSON.stringify({mv:{}, reperes:S})], {type:"application/json"}));
+    a.download = "progression-hglabbe.json"; a.click(); URL.revokeObjectURL(a.href);
+    toast("Fichier « progression-hglabbe.json » enregistré (Repères + Mémoire vive) : garde-le sur ta clé ou ton espace personnel.");
   },
   imp: () => document.getElementById("imp").click(), // un champ fichier masqué ne prend pas le focus : le bouton le remplace
   replay: () => LAST && start(LAST.mode, LAST.misses, true, "Repères à retravailler"),
@@ -1205,7 +1223,7 @@ document.addEventListener("keydown", e => {
   if (/^[1-9]$/.test(e.key)) choose(+e.key - 1);
 });
 
-if (location.hash === "#test") window.__t = {F, PERIODES, WARN, lireQuand, defTerm, poolFor, get S(){ return S; }, hash, verifyLine, reglageSiecle, perOf, avail, getPool, motJuste, get G(){ return G; }}; // pour test.html
+if (location.hash === "#test") window.__t = {F, PERIODES, WARN, lireQuand, defTerm, poolFor, get S(){ return S; }, hash, verifyLine, reglageSiecle, perOf, avail, getPool, motJuste, LIENS, get G(){ return G; }}; // pour test.html
 demarrer();
 }
 </script>

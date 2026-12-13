@@ -27,6 +27,12 @@ assert.strictEqual(MV.importer(copie), 2);
 assert.throws(() => MV.importer("pas du json")); assert.throws(() => MV.importer("[1,2]"));
 assert.strictEqual(MV.importer('{"x":[9,1,0,1],"y":"z","a":[2,1,0,1]}'), 1, "les lignes invalides sont ignorées");
 
+// sauvegarde commune : Mémoire vive + jeu Repères dans un seul fichier
+const tout = JSON.parse(MV.exporter()); assert.ok("mv" in tout && "reperes" in tout, "format commun {mv, reperes}");
+assert.strictEqual(MV.importer(JSON.stringify({mv:{c:[1,1,0,1]}, reperes:null})), 1);
+assert.throws(() => MV.importer('{"errs":{},"streak":{}}'), "un fichier sans rien de reconnaissable est refusé");
+assert.strictEqual(MV.cran("c"), 1, "le refus n'a rien effacé");
+
 // les repères : clés uniques, et chaque carte facile de 3e a une année à taper
 const ctx = {console}; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(__dirname + "/reperes-histoire.js", "utf8") + ";globalThis.EVENTS=EVENTS;", ctx);
@@ -35,4 +41,8 @@ assert.strictEqual(cles.size, E.length, "deux cartes ont la même clé de suivi"
 const faciles3 = E.filter(e => e.easy && e.c.startsWith("3-"));
 assert.strictEqual(faciles3.length, 42);
 faciles3.forEach(e => { const n = (e.label.match(/\d{4}/g) || []).length; assert.ok(e.period ? n === 2 : n >= 1, "pas d'année lisible : " + e.txt); });
+// chapitres/liens-memoire-vive.js : chaque lien pointe vers un repère qui existe
+const lw = {}; vm.runInNewContext(fs.readFileSync(__dirname + "/chapitres/liens-memoire-vive.js", "utf8"), {window: lw});
+const liens = lw.LIENS_MV.split("\n").filter(l => l.includes("=>"));
+liens.forEach(l => assert.ok(cles.has(l.split("=>")[1].trim()), "lien vers un repère inconnu : " + l));
 console.log("OK : suivi et " + E.length + " repères vérifiés");

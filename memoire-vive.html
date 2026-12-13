@@ -111,7 +111,7 @@ footer a{color:var(--or-d)}
       <a class="ghost" href="chrono-frise.html">⏳ Chrono-Frise</a>
       <a class="ghost" href="index.html?niveau=3e">🃏 Cartes-éclair et QCM</a>
     </div>
-    <p class="muted">Tes réussites dans Chrono-Frise comptent ici, jusqu’à « En bonne voie ». Pour qu’un repère devienne « Solide », il faut taper sa date.</p>
+    <p class="muted">Tes réussites dans Chrono-Frise et dans le jeu Repères (cartes-éclair exceptées) comptent ici, jusqu’à « En bonne voie ». Pour qu’un repère devienne « Solide », il faut taper sa date.</p>
   </div>
 
   <div class="panel">
@@ -121,7 +121,7 @@ footer a{color:var(--or-d)}
       <button class="ghost" id="impBtn">⬆ Reprendre une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden">
       <span id="saveInfo" aria-live="polite"></span>
     </div>
-    <p class="muted">Ta progression reste dans ce navigateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir.</p>
+    <p class="muted">Un seul fichier pour Mémoire vive, Chrono-Frise et le jeu Repères. Ta progression reste dans ce navigateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir.</p>
   </div>
 </section>
 
@@ -270,15 +270,15 @@ $("#q").addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.
 $("#exp").addEventListener("click", () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([MV.exporter()], {type: "application/json"}));
-  a.download = "memoire-vive.json"; a.click(); URL.revokeObjectURL(a.href);
-  $("#saveInfo").textContent = "Fichier « memoire-vive.json » enregistré.";
+  a.download = "progression-hglabbe.json"; a.click(); URL.revokeObjectURL(a.href);
+  $("#saveInfo").textContent = "Fichier « progression-hglabbe.json » enregistré (Mémoire vive + jeu Repères).";
 });
 // un champ fichier masqué ne prend pas le focus : le bouton le remplace au clavier
 $("#impBtn").addEventListener("click", () => $("#imp").click());
 $("#imp").addEventListener("change", async ev => {
   const f = ev.target.files[0]; if (!f) return;
   try { const n = MV.importer(await f.text()); $("#saveInfo").textContent = `Sauvegarde reprise : ${n} repère${n > 1 ? "s" : ""}.`; render(); }
-  catch(e) { $("#saveInfo").textContent = "Ce fichier n’est pas une sauvegarde de Mémoire vive : rien n’a été changé."; }
+  catch(e) { $("#saveInfo").textContent = "Ce fichier n’est pas une sauvegarde du site : rien n’a été changé."; }
   ev.target.value = "";
 });
 

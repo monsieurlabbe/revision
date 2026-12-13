@@ -13,14 +13,15 @@
   let stock = null;
   try { stock = localStorage; } catch(e) {}   // stockage bloqué (navigation privée, cadre) : la progression dure le temps de la visite
   const valide = s => Array.isArray(s) && s.length === 4 && s.every(Number.isInteger) && s[0] >= 0 && s[0] <= 3;
-  function lire(txt){
-    const d = JSON.parse(txt);
-    if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("format");
+  const CLE_REP = "reperes-hglabbe-v1";  // progression du jeu Repères (index.html), dans la même sauvegarde
+  const objet = d => d && typeof d === "object" && !Array.isArray(d);
+  function lire(d){
+    if (!objet(d)) throw new Error("format");
     const r = {};
     for (const k of Object.keys(d)) if (valide(d[k])) r[k] = d[k];
     return r;
   }
-  function recharger(){ try { if (stock) D = lire(stock.getItem(CLE) || "{}"); } catch(e) {} }
+  function recharger(){ try { if (stock) D = lire(JSON.parse(stock.getItem(CLE) || "{}")); } catch(e) {} }
   function sauver(){ try { if (stock) stock.setItem(CLE, JSON.stringify(D)); } catch(e) {} }
   const pali = (s, j) => s[0] > 0 && j - s[3] > TENUE[s[0]];
 
@@ -44,9 +45,23 @@
     /* À réactiver aujourd'hui : raté la dernière fois, pâli, ou prêt à monter d'un cran. */
     du(id){ const s = D[id], j = MV.jour(); return !!s && (!!s[2] || pali(s, j) || (s[0] < 3 && j - s[1] >= ATTENTE[s[0]])); },
     rate(id){ return !!(D[id] && D[id][2]); },
-    exporter(){ recharger(); return JSON.stringify(D); },
-    /* Remplace la progression par celle d'un fichier de sauvegarde ; renvoie le nombre de repères lus (erreur si illisible). */
-    importer(txt){ const d = lire(txt); D = d; sauver(); return Object.keys(d).length; }
+    /* Un seul fichier pour tout le site : Mémoire vive (et Chrono-Frise) + le jeu Repères. */
+    exporter(){
+      recharger(); let rep = null;
+      try { rep = JSON.parse(stock && stock.getItem(CLE_REP)); } catch(e) {}
+      return JSON.stringify({mv:D, reperes:objet(rep) ? rep : null});
+    },
+    /* Remplace la progression par celle d'un fichier de sauvegarde ; renvoie le nombre de repères lus (erreur si illisible).
+       Lit aussi les anciens fichiers de Mémoire vive (sans « mv »). Un fichier sans rien de reconnaissable est refusé sans rien effacer. */
+    importer(txt){
+      const o = JSON.parse(txt);
+      if (!objet(o)) throw new Error("format");
+      const tout = "mv" in o, d = lire(tout ? o.mv || {} : o), rep = tout && objet(o.reperes) ? o.reperes : null;
+      if (!tout && !Object.keys(d).length && Object.keys(o).length) throw new Error("format");
+      D = d; sauver();
+      if (rep) { try { if (stock) stock.setItem(CLE_REP, JSON.stringify(rep)); } catch(e) {} }
+      return Object.keys(d).length;
+    },
   };
   recharger();
   globalThis.MV = MV;
