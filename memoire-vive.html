@@ -401,10 +401,11 @@ function valider(){
 }
 $("#q").addEventListener("click", ev => {            // « Qu'est-ce que ça prouve ? » : la réponse se donne en cliquant
   const b = ev.target.closest(".choix button"); if (!b || !G || G.repondu) return;
-  const x = G.etapes[G.i].x, bon = x.n.idees.indexOf(x.idee), ok = +b.dataset.k === bon;
-  document.querySelectorAll("#q .choix button").forEach(c => { c.disabled = true; if (+c.dataset.k === bon) { c.classList.add("right"); c.textContent = "✓ " + c.textContent; } });
+  // un exemple peut prouver plusieurs idées de la notion : toutes sont justes
+  const x = G.etapes[G.i].x, bons = x.n.idees.filter(i => i.ex.some(y => y.nom === G.exemple.nom)), ok = bons.includes(x.n.idees[+b.dataset.k]);
+  document.querySelectorAll("#q .choix button").forEach(c => { c.disabled = true; if (bons.includes(x.n.idees[+c.dataset.k])) { c.classList.add("right"); c.textContent = "✓ " + c.textContent; } });
   if (!ok) { b.classList.add("wrong"); b.textContent = "✗ " + b.textContent; }
-  corrige(ok, false, `<div><b>${G.exemple.nom}</b> prouve : ${x.idee.titre}.</div>`);
+  corrige(ok, false, `<div><b>${G.exemple.nom}</b> prouve : ${bons.map(i => i.titre).join(" ; ")}.</div>`);
 });
 function fin(msg){ G = null; $("#seance").classList.add("hidden"); $("#home").classList.remove("hidden"); render(); if (msg) $("#goInfo").textContent = msg; window.scrollTo(0, 0); }
 $("#go").addEventListener("click", start);

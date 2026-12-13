@@ -55,6 +55,12 @@ assert.ok(!MV.reconnait("", ["verdun"])); assert.ok(!MV.reconnait("je ne sais pa
 // les notions : chapitres connus, au moins 3 idées, clés uniques, chaque exemple reconnu par son propre nom
 vm.runInContext(fs.readFileSync(__dirname + "/notions-histoire.js", "utf8") + ";globalThis.NOTIONS=NOTIONS;globalThis.CHAP=CHAP;", ctx);
 const N = ctx.NOTIONS, idees = N.flatMap(n => n.idees);
+// un exemple écrit dans plusieurs idées d'une notion doit l'être à l'identique (mêmes mots acceptés)
+N.forEach(n => { const vu = {}; n.idees.forEach(i => i.ex.forEach(y => {
+  if (y.nom in vu) assert.deepStrictEqual(y.cles, vu[y.nom], "même exemple, mots différents : " + y.nom); else vu[y.nom] = y.cles; })); });
+// Verdun et les usines d'armement prouvent aussi la guerre industrielle (erreur signalée en décembre 2026)
+const gt = N.find(n => n.nom === "La guerre totale"), indus = gt.idees.find(i => /industrielle/.test(i.titre));
+["La bataille de Verdun", "Les usines d’armement"].forEach(e => assert.ok(indus.ex.some(y => y.nom.startsWith(e)), e));
 assert.strictEqual(new Set([...idees.map(i => i.k), ...E.map(e => e.k)]).size, idees.length + E.length, "deux idées ont la même clé de suivi");
 assert.deepStrictEqual(Object.keys(ctx.CHAP).filter(c => c.startsWith("3-") && !N.some(n => n.c === c)), [], "chapitre de 3e sans notion");
 N.forEach(n => { assert.ok(n.c in ctx.CHAP, "chapitre inconnu : " + n.nom); assert.ok(n.idees.length >= 3, "moins de 3 idées : " + n.nom);
