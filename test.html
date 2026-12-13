@@ -31,6 +31,10 @@ function tester(t){
   ok(q("1940-06-18").debut > 1940.4 && q("1940-06-18").debut < 1940.5, "Dates : 1940-06-18 tombe en juin");
   ok(q("-3300").debut === -3300 && q("-3000000 à -10001").fin < -10000, "Dates avant J.-C. : -3300 et -3000000 à -10001");
   ok(q("vers 1500") === null, "Une date illisible est signalée");
+  const mj = t.motJuste;
+  ok(mj("societe des nations", "SDN (Société des Nations)") && mj("sdn", "SDN (Société des Nations)") && mj("La Mosaique", "Mosaïque")
+     && mj("perirbanisation", "Périurbanisation") && !mj("case", "Caste") && !mj("évêché", "Évêque") && !mj("", "Case"),
+     "Trouve le mot : accents, article, parenthèses et une faute tolérés, mauvais mots refusés");
   // questions de définition → notions
   const d = t.defTerm;
   ok(d("Qu'est-ce qu'une tranchée ?") === "Tranchée", "« Qu'est-ce qu'une tranchée ? » → Tranchée");

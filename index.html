@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repères</title>
+<title>Réviser mes leçons – histoire-géo · EMC</title>
 <style>
 /* Même charte que « Verbes irréguliers » : indigo d'interface, Nunito, menu en 3 étapes.
    Couleurs des matières : orange = histoire, vert = géographie, bleu = EMC. Couleurs des niveaux : 6e bleu, 5e violet, 4e prune, 3e rouge. */
@@ -97,6 +97,16 @@ button,input{font:inherit;color:inherit}
 .fb .line{display:block;font-weight:600;color:var(--ink);margin-top:4px}
 .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .hints{margin-top:12px;display:grid;gap:6px}
+.motform{display:flex;gap:8px;margin-top:14px}
+.motform input{flex:1;min-width:0;font:inherit;font-size:1.15rem;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.motform input:focus{outline:none;border-color:var(--accent)}
+.motform input.good{border-color:var(--ok)}.motform input.bad{border-color:var(--ko)}
+.bil{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);margin:6px 0}
+.bil i{display:block;height:100%}.bil .a{background:var(--ok)}.bil .c{background:#f59e0b}.bil .e{background:var(--ko)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.9rem;color:var(--muted)}.leg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+details.chb{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}details.chb summary{cursor:pointer;font-weight:900}
+.part{border-top:1px dashed var(--line);padding:10px 0 4px}.part:first-of-type{border-top:0}
+.ko-list{margin:4px 0 6px;padding-left:1.2em;color:var(--ko)}.ko-list li{margin:2px 0}
 .hint{background:var(--accent-2);border-radius:12px;padding:9px 12px;font-size:.97rem;text-align:left}
 .flip{perspective:1200px;max-width:480px;height:300px;margin:0 auto;cursor:pointer}
 .flip .inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
@@ -251,7 +261,7 @@ function defTerm(q){
   for (const re of DEFS) { const m = q.match(re); if (m) return cap(m[1]); }
   return null;
 }
-const WARN = [], F = [], PERIODES = [], CHAPS = [], IDS = new Set();
+const WARN = [], F = [], PERIODES = [], CHAPS = [], IDS = new Set(), LIENS = {};
 function addFiche(f){
   f.id = f.ck + "|" + f.type + "|" + f.recto;
   if (IDS.has(f.id)) { WARN.push(`fiche en double dans ${f.ck} : « ${f.recto} »`); return; }
@@ -298,6 +308,13 @@ async function demarrer(){
     document.head.appendChild(s);
   })));
   chapitres.forEach(C => { if (C) ajouterChapitre(C); }); // dans l'ordre de liste.js
+  // Mémoire vive : suivi commun du site, et liens entre nos dates et ses repères (facultatifs : le jeu marche sans)
+  try { await charger("suivi.js"); await charger("chapitres/liens-memoire-vive.js"); } catch(e) {}
+  String(window.LIENS_MV || "").split("\n").forEach(l => {
+    const m = l.match(/^\s*([^|#]+?)\s*\|\s*(.+?)\s*=>\s*(.+?)\s*$/); if (!m) return;
+    const id = m[1] + "|date|" + m[2];
+    if (IDS.has(id)) LIENS[id] = m[3]; else WARN.push(`liens-memoire-vive.js : date introuvable « ${m[1]} | ${m[2]} »`);
+  });
   S = load();
   const P = new URLSearchParams(location.search), ch = CHAPS.find(c => c.ck === P.get("chap"));
   if (ch) { S.niv = ch.niv; S.src[ch.niv] = ""; S.sel[ch.niv] = [ch.ck]; }
@@ -308,11 +325,11 @@ async function demarrer(){
 /* ---------- état (mémorisé dans le navigateur de l'élève) ---------- */
 const LS_KEY = "reperes-hglabbe-v1";
 const chapsOf = niv => CHAPS.filter(c => c.niv === niv && F.some(f => f.ck === c.ck));
-function load(){
+function load(raw){
   const d = {niv:"", sel:{}, src:{}, off:{}, brevet:false, types:Object.keys(TYPES), errs:{}, streak:{}, best:{}, sons:true, mode:"flash",
     opts:{n:"10", front:"recto", sens:"mix", duree:"60", but:"5", fiche:"hasard", equipes:"0", tq:"0", noms:[]}};
   let s = null;
-  try { s = JSON.parse(localStorage.getItem(LS_KEY)); } catch(e) {}
+  try { s = JSON.parse(raw != null ? raw : localStorage.getItem(LS_KEY)); } catch(e) {}
   if (s && typeof s === "object") {
     ["niv","sons","mode","brevet"].forEach(k => { if (k in s) d[k] = s[k]; });
     if (Array.isArray(s.types)) d.types = s.types.filter(t => TYPES[t]);
@@ -399,6 +416,7 @@ function markResult(f, ok){
   if (ok) { if (E[k]) { E[k]--; if (!E[k]) delete E[k]; } T[k] = Math.min(3, (T[k] || 0) + 1); }
   else { E[k] = (E[k] || 0) + 1; T[k] = 0; }
   save();
+  if (LIENS[k] && window.MV) MV.noter(LIENS[k], ok, false); // compte aussi dans Mémoire vive (sans clavier : jusqu'à « En bonne voie »)
 }
 const acquis = f => (S.streak[f.id] || 0) >= 2;
 const medal = (a, n) => { const r = n ? a / n : 0; return r >= 1 ? "🥇" : r >= .75 ? "🥈" : r >= .5 ? "🥉" : ""; };
@@ -445,6 +463,35 @@ function makeQCM(f, pool){
   return {f, type:"qcm", kind:"qcm", label: QTXT[f.type][sens === "recto" ? 0 : 1], word: sens === "recto" ? f.recto : f.verso,
     long: champ === "verso", choices: shuffle([good, ...wrong]).map(label => ({label, ok: label === good}))};
 }
+/* ---------- trouve le mot (réponse tapée) ---------- */
+// Tolère accents, majuscules, article, ponctuation ; une faute de frappe dès 6 lettres, deux dès 10 (« case » ≠ « caste »).
+const simp = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae")
+  .replace(/[^a-z0-9]+/g, " ").trim().replace(/^(le|la|les|l|un|une|des) /, "");
+function lev(a, b){
+  let d = Array.from({length:b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(d[j] + 1, n[j - 1] + 1, d[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); d = n; }
+  return d[b.length];
+}
+function motsOK(recto){ // « SDN (Société des Nations) » accepte aussi « SDN » et « Société des Nations »
+  const m = recto.match(/^(.*?)\s*\((.+)\)\s*$/);
+  return [recto, ...(m ? [m[1], m[2]] : [])].map(simp).filter(Boolean);
+}
+function motJuste(tape, recto){
+  const t = simp(tape); if (!t) return false;
+  return motsOK(recto).some(v => { const d = lev(t, v); return d === 0 || (v.length >= 6 && d <= (v.length >= 10 ? 2 : 1)); });
+}
+function makeMot(f){
+  const v = f.recto.replace(/\s*\(.+\)\s*$/, "") || f.recto, n = simp(v).replace(/ /g, "").length;
+  return {f, type:"mot", label:"Quelle notion correspond à cette définition ?", word:f.verso,
+    hl:[{t:`La réponse commence par « <b>${esc(v[0])}</b> » et compte ${n} lettre${n > 1 ? "s" : ""}${/\s/.test(v.trim()) ? ` (en ${v.trim().split(/\s+/).length} mots)` : ""}.`},
+        {t: f.partie && f.partie !== REP ? `Partie : <b>${esc(f.partie)}</b>.` : `Chapitre : <b>${esc(f.chap)}</b>.`}]};
+}
+function motValider(){
+  const q = G && G.q, inp = document.getElementById("motin"); if (!q || q.type !== "mot" || G.answered || !inp) return;
+  if (!inp.value.trim()) { inp.focus(); return toast("Tape ta réponse, ou demande un coup de pouce."); }
+  q.typed = inp.value.trim(); q.exact = simp(q.typed) === simp(q.f.recto) || motsOK(q.f.recto).includes(simp(q.typed));
+  G.answered = true; afterAnswer(motJuste(q.typed, q.f.recto));
+}
 function makeAvant(f, pool){
   const ref = partner(f, pool), ok = f.debut < ref.debut ? 0 : 1;
   return {f, ref, type:"avant", kind:"qcm", word:f.verso,
@@ -479,6 +526,7 @@ const MODES = [
   {k:"list",    g:0, em:"📋", t:"Liste et fiche",         d:"Je consulte, je cherche, j'imprime une fiche à trous.", min:1},
   {k:"qcm",     g:1, em:"✅", t:"QCM",                    d:"Je choisis la bonne réponse parmi quatre.", min:2},
   {k:"defn",    g:1, em:"🔗", t:"Définition ↔ notion",    d:"Je relie chaque notion à sa définition.", min:3, keep:f => f.type === "notion", why:"il faut au moins 3 notions"},
+  {k:"mot",     g:1, em:"⌨️", t:"Trouve le mot",          d:"Je lis la définition et je tape la notion.", min:2, keep:f => f.type === "notion", why:"il faut au moins 2 notions"},
   {k:"qui",     g:1, em:"🕵️", t:"Qui suis-je ?",          d:"Je devine avec le moins d'indices possible.", min:2, keep:f => f.clues.length > 0, why:"il faut des personnages ou des lieux avec indices"},
   {k:"avant",   g:1, em:"↔️", t:"Avant ou après ?",       d:"Je situe un événement par rapport à un repère.", min:2, keep:isDate, why:"il faut au moins deux dates séparées dans le temps"},
   {k:"siecle",  g:1, em:"🏛️", t:"Quel siècle ?",          d:"Je retrouve le siècle (ou la décennie).", min:2, why:"il faut au moins deux dates"},
@@ -497,7 +545,7 @@ function poolFor(k, pool){
 }
 const avail = (k, pool) => poolFor(k, pool).length >= modeOf(k).min;
 const AUTO = new Set(["chrono", "survie", "duel"]);
-const MAKE = {qcm:f => makeQCM(f, G.pool), avant:f => makeAvant(f, G.pool), siecle:makeSiecle, periode:makePeriode, qui:f => makeQui(f, G.pool),
+const MAKE = {qcm:f => makeQCM(f, G.pool), mot:makeMot, avant:f => makeAvant(f, G.pool), siecle:makeSiecle, periode:makePeriode, qui:f => makeQui(f, G.pool),
   chrono:makeMix, survie:makeMix, duel:makeMix, proj:f => Object.assign(makeMix(f), {noMark:true})};
 
 /* ---------- déroulement ---------- */
@@ -721,7 +769,7 @@ function endDuel(w){
 /* ---------- écran d'accueil ---------- */
 const NOPT = [["10","10"], ["20","20"], ["all","Toutes"]];
 function header(){
-  return `<div class="head"><h1>🧭 Repères <span>histoire-géo · EMC</span></h1>
+  return `<div class="head"><h1>🧭 Réviser mes leçons <span>histoire-géo · EMC</span></h1>
   <div class="tools"><div class="switch" role="group" aria-label="Niveau">${Object.entries(NIVEAUX).map(([n, c]) => { const has = F.some(f => f.niv === n);
     return `<button class="${n === S.niv ? "on" : ""}" style="--c:${c}" data-act="niv" data-v="${n}" ${has ? "" : "disabled title=\"Bientôt\""}>${n}</button>`; }).join("")}</div>
   <button class="tog ${S.sons ? "on" : ""}" data-act="sons">${S.sons ? "🔔" : "🔕"} Sons</button></div></div>`;
@@ -736,6 +784,7 @@ function optionsHTML(pool){
     case "flash": return warn + optRow("Recto de la carte", "front", [["recto","Le repère"], ["verso","L'explication"], ["mix","🎲 Au hasard"]]) + optRow("Nombre de cartes", "n", NOPT);
     case "qcm": return warn + optRow("On me montre", "sens", [["recto","Le repère → je trouve l'explication"], ["verso","L'explication → je trouve le repère"], ["mix","🎲 Mélange"]]) + optRow("Nombre de questions", "n", NOPT);
     case "defn": return warn + optRow("Nombre de notions", "n", NOPT) + `<p class="muted">Par manches de 4 : clique sur une notion, puis sur sa définition.</p>`;
+    case "mot": return warn + optRow("Nombre de définitions", "n", NOPT) + `<p class="muted">Une définition s'affiche : je tape la notion. Les accents, les majuscules et une petite faute de frappe sont tolérés.</p>`;
     case "qui": return warn + optRow("Nombre de devinettes", "n", NOPT) + `<p class="muted">Trouvé au 1er indice : 3 points, au 2e : 2 points, au 3e : 1 point. Une mauvaise réponse dévoile l'indice suivant.</p>`;
     case "avant": return warn + optRow("Nombre de questions", "n", NOPT) + `<p class="muted">Un repère daté est donné : l'événement proposé s'est-il passé avant ou après ?</p>`;
     case "siecle": return warn + optRow("Nombre de questions", "n", NOPT) + (R.dec && R.dates.length ? `<p class="muted">Toutes les dates choisies sont du même siècle : le jeu demande donc la <b>décennie</b>.</p>` : "");
@@ -775,6 +824,7 @@ function renderHome(){
   <section class="panel"><h2>1. Je choisis mes fiches (${esc(niv)})</h2>${parMat}
     <div class="chips" style="margin-top:10px"><button class="chip" style="--c:#475569" data-act="all">Tous les chapitres</button>
     <button class="chip ${src === "star" ? "on" : ""}" style="--c:#a35207" data-act="star" ${ne || src === "star" ? "" : "disabled"}>⭐ Mes fiches à revoir <small>(${ne})</small></button>
+    <button class="chip" style="--c:#4f46e5" data-act="bilan">📊 Mon bilan</button>
     ${hasBrevet() ? `<button class="chip ${S.brevet ? "on" : ""}" style="--c:#0f766e" data-act="brevet" aria-pressed="${S.brevet}">🎓 Spécial brevet</button>` : ""}</div>
     ${partsHTML}
     <div class="row">${Object.entries(TYPES).map(([t, T]) => `<button class="tog ${S.types.includes(t) ? "on" : ""}" data-act="type" data-v="${t}" aria-pressed="${S.types.includes(t)}">${T.ico} ${T.nom}</button>`).join("")}</div>
@@ -832,7 +882,7 @@ function cardHTML(q){
       ${G.answered ? `<div class="frise"><span>${esc(a.recto)}</span>→<span>${esc(b.recto)}</span></div>` : ""}</div>`;
   }
   const long = q.word.length > 45;
-  return `${open}${q.label ? `<div class="qlabel">${esc(q.label)}</div>` : ""}<div class="${long ? "qtext" : "qword"}">${long && q.type !== "qcm" ? "« " + esc(q.word) + " »" : esc(q.word)}</div></div>`;
+  return `${open}${q.label ? `<div class="qlabel">${esc(q.label)}</div>` : ""}<div class="${long ? "qtext" : "qword"}">${long && q.type !== "qcm" && q.type !== "mot" ? "« " + esc(q.word) + " »" : esc(q.word)}</div></div>`;
 }
 function getHints(q){
   if (q.hl) return q.hl;
@@ -873,6 +923,18 @@ function render(){
     try { document.getElementById("nextBtn").focus({preventScroll:true}); } catch(e) {}
     return;
   }
+  if (q.type === "mot") {
+    const inp = document.getElementById("motin"); if (inp && !G.answered) q.draft = inp.value;
+    const cls = G.answered ? (q.ok ? "good" : "bad") : "";
+    const zone = `<form class="motform" data-act="motform" onsubmit="return false"><input id="motin" class="${cls}" autocomplete="off" autocapitalize="off" spellcheck="false"
+      aria-label="Ta réponse" placeholder="Tape la notion…" value="${esc(G.answered ? q.typed : q.draft || "")}" ${G.answered ? "disabled" : ""}>
+      ${G.answered ? "" : `<button class="btn primary" type="button" data-act="motok">Valider</button>`}</form>
+      ${G.answered && q.ok && !q.exact ? `<p class="muted" style="text-align:center;margin:6px 0 0">Accepté. Orthographe exacte : <b>${esc(q.f.recto)}</b></p>` : ""}`;
+    const act = `<div class="actions">${G.answered ? `<button class="btn primary" id="nextBtn" data-act="next">Suivant →</button>` : hintBtn(q)}</div>`;
+    app.innerHTML = `<div class="stage">${topHTML()}${cardHTML(q)}${zone}${hintsHTML(q)}${G.answered ? feedback(q) : ""}${act}</div>`;
+    try { document.getElementById(G.answered ? "nextBtn" : "motin").focus({preventScroll:true}); } catch(e) {}
+    return;
+  }
   const zone = `<div class="choices">${q.choices.map((c, i) => {
     let cls = "choice" + (c.label.length > 40 ? " long" : "");
     if (G.answered) cls += c.ok ? " good" : (i === q.picked || c.bad) ? " bad" : " off"; else if (c.bad) cls += " bad"; else if (c.off) cls += " off";
@@ -882,6 +944,66 @@ function render(){
   app.innerHTML = `<div class="stage">${topHTML()}${cardHTML(q)}${zone}${auto ? "" : hintsHTML(q)}${G.answered ? feedback(q) : ""}${act}</div>`;
   if (G.answered && !auto) try { document.getElementById("nextBtn").focus({preventScroll:true}); } catch(e) {}
 }
+
+/* ---------- mon bilan : où j'en suis, chapitre par chapitre et partie par partie ---------- */
+// état d'une fiche : a = acquise (2 réussites de suite), e = à revoir (ratée), c = commencée, n = jamais vue en QCM/jeux
+const etat = f => S.errs[f.id] > 0 ? "e" : acquis(f) ? "a" : f.id in S.streak ? "c" : "n";
+function compte(fs){ const k = {a:0, c:0, e:0, n:0}; fs.forEach(f => k[etat(f)]++); return k; }
+function barre(k, n){ return `<div class="bil" role="img" aria-label="${k.a} acquises, ${k.c} commencées, ${k.e} à revoir, ${k.n} jamais vues">${["a", "c", "e"].map(x => k[x] ? `<i class="${x}" style="width:${k[x] / n * 100}%"></i>` : "").join("")}</div>`; }
+const chiffres = (k, n) => `${k.a} / ${n} acquise${k.a > 1 ? "s" : ""}${k.e ? ` · <b style="color:var(--ko)">${k.e} à revoir</b>` : ""}${k.c ? ` · ${k.c} commencée${k.c > 1 ? "s" : ""}` : ""}${k.n ? ` · ${k.n} jamais vue${k.n > 1 ? "s" : ""}` : ""}`;
+const nomFiche = f => f.type === "question" ? f.recto : `${TYPES[f.type].ico} ${f.recto}`;
+function mvHTML(tout){ // les dates de ce niveau reliées à Mémoire vive, avec leur cran
+  const liees = tout.filter(f => LIENS[f.id]); if (!window.MV || !liees.length) return "";
+  MV.recharger(); const n = [0, 0, 0, 0]; liees.forEach(f => n[MV.cran(LIENS[f.id])]++);
+  return `<section class="panel"><h2>🧠 Mémoire vive</h2><p style="margin:.2em 0">${MV.NOMS.map((nom, k) => `${nom} : <b>${n[k]}</b>`).join(" · ")} <span class="muted">(${liees.length} dates de ce niveau)</span></p>
+    <p class="muted">Tes réponses aux dates comptent aussi dans Mémoire vive, jusqu'à « En bonne voie ». Pour qu'une date devienne « Solide », il faut la taper au clavier dans Mémoire vive, quelques jours plus tard.</p>
+    ${S.niv === "3e" ? `<p style="margin:0"><a class="btn" href="memoire-vive.html">🧠 Ouvrir Mémoire vive</a></p>` : ""}</section>`;
+}
+function renderBilan(){
+  stopTimer(); G = null;
+  const niv = S.niv, tout = F.filter(f => f.niv === niv), K = compte(tout);
+  const parts = [];
+  chapsOf(niv).forEach(c => [...new Set(tout.filter(f => f.ck === c.ck).map(f => f.partie))].forEach(p => {
+    const fs = tout.filter(f => f.ck === c.ck && f.partie === p); parts.push({c, p, fs, k:compte(fs)}); }));
+  // priorité : les parties avec le plus d'erreurs, puis les parties commencées les moins acquises
+  const prio = parts.filter(x => x.k.e || (x.k.c && x.k.a < x.fs.length))
+    .sort((x, y) => y.k.e - x.k.e || x.k.a / x.fs.length - y.k.a / y.fs.length).slice(0, 3);
+  const go = (ck, p) => `<button class="btn" data-act="travail" data-v="${esc(JSON.stringify([ck, p]))}">▶ Travailler ${p == null ? "ce chapitre" : "cette partie"}</button>`;
+  const prioHTML = prio.length ? `<section class="panel"><h2>🎯 À travailler en priorité</h2>${prio.map(x => `<div class="part"><b>${esc(x.c.chap)}</b> · ${esc(x.p === REP ? "Repères" : x.p)}
+      ${barre(x.k, x.fs.length)}<div class="muted">${chiffres(x.k, x.fs.length)}</div>
+      ${x.k.e ? `<ul class="ko-list">${x.fs.filter(f => etat(f) === "e").map(f => `<li>${esc(nomFiche(f))}</li>`).join("")}</ul>` : ""}${go(x.c.ck, x.p)}</div>`).join("")}</section>`
+    : `<section class="panel"><h2>🎯 À travailler en priorité</h2><p class="muted">${K.a + K.c + K.e ? "Aucune erreur en cours : bravo ! Continue avec les fiches jamais vues." : "Tu n'as encore rien travaillé en QCM ou en jeu à ce niveau : lance une activité et ton bilan se remplira."}</p></section>`;
+  const chHTML = chapsOf(niv).map(c => {
+    const ps = parts.filter(x => x.c.ck === c.ck), fs = ps.flatMap(x => x.fs), k = compte(fs);
+    return `<details class="chb" ${k.e ? "open" : ""}><summary>${esc(c.chap)} ${medal(k.a, fs.length)}</summary>
+      ${barre(k, fs.length)}<div class="muted">${chiffres(k, fs.length)}</div>
+      <div class="actions" style="justify-content:flex-start">${go(c.ck, null)}${k.e ? `<button class="btn kob" data-act="erreurs" data-v="${esc(c.ck)}">⭐ ${k.e > 1 ? `Revoir mes ${k.e} erreurs` : "Revoir mon erreur"}</button>` : ""}</div>
+      ${ps.map(x => `<div class="part"><b>${esc(x.p === REP ? "📌 Repères (dates, notions, personnages, lieux)" : x.p)}</b>${barre(x.k, x.fs.length)}<div class="muted">${chiffres(x.k, x.fs.length)}</div>
+        ${x.k.e ? `<ul class="ko-list">${x.fs.filter(f => etat(f) === "e").map(f => `<li>${esc(nomFiche(f))}</li>`).join("")}</ul>` : ""}</div>`).join("")}</details>`;
+  }).join("");
+  app.innerHTML = header() + `<div class="topbar"><button class="ghost" data-act="menu">← Menu</button></div>
+  <section class="panel"><h2>📊 Mon bilan (${esc(niv)})</h2>${barre(K, tout.length)}<p style="margin:.3em 0">${chiffres(K, tout.length)}</p>
+    <div class="leg"><span><b style="background:var(--ok)"></b>acquise : 2 bonnes réponses de suite</span><span><b style="background:#f59e0b"></b>commencée</span><span><b style="background:var(--ko)"></b>à revoir : ratée</span><span><b style="background:var(--line)"></b>jamais vue</span></div>
+    <p class="muted">Compte : QCM, Trouve le mot, Qui suis-je, Avant ou après, Quel siècle, période, Définition ↔ notion, Défi chrono, Survie. Les cartes-éclair ne comptent pas (tu t'évalues toi-même).</p></section>
+  ${prioHTML}${mvHTML(tout)}
+  <section class="panel"><h2>Chapitre par chapitre</h2>${chHTML}</section>
+  <section class="panel"><h2>💾 Ma sauvegarde</h2>
+    <div class="actions" style="justify-content:flex-start"><button class="btn" data-act="exp">⬇ Enregistrer ma progression</button><button class="btn" data-act="imp">⬆ Reprendre une sauvegarde</button>
+    <input type="file" id="imp" accept=".json,application/json" hidden></div>
+    <p class="muted">Un seul fichier pour Réviser mes leçons, Mémoire vive et Chrono-Frise. Ta progression reste dans ce navigateur, sur cet ordinateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir, puis reprends-la la fois suivante. Rien n'est envoyé sur Internet.</p></section>`;
+  try { window.scrollTo(0, 0); } catch(e) {}
+}
+app.addEventListener("change", async e => {
+  if (e.target.id !== "imp") return;
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const txt = await file.text(), d = JSON.parse(txt);
+    if (d && typeof d.errs === "object" && typeof d.streak === "object") S = load(txt); // ancien fichier : Repères seul
+    else if (window.MV && d && "mv" in d) { MV.importer(txt); S = load(); }
+    else throw new Error("format");
+    save(); renderBilan(); toast("Sauvegarde reprise.");
+  } catch(err) { toast("Ce fichier n'est pas une sauvegarde de Réviser mes leçons : rien n'a été changé."); }
+});
 
 /* ---------- fin de série, récapitulatif et code ---------- */
 // shortcut: code calculé dans la page, donc falsifiable par un élève qui lit le code source ; une vraie preuve demanderait un serveur.
@@ -967,7 +1089,7 @@ function renderFiche(){
     <p class="muted">Pour les questions de cours, c'est toujours la réponse qui est cachée.</p>
     <div class="row"><button class="btn" data-act="mix">🔀 Mélanger</button><button class="btn primary" data-act="copyfiche">📋 Copier le tableau</button><button class="btn" data-act="print">🖨️ Imprimer</button></div>
     <p class="muted">Le plus sûr : « Copier le tableau », puis coller dans un document (Docs, Word) pour l'imprimer. L'impression directe dépend de l'endroit où la page est intégrée.</p>
-    <div class="fiche" id="fiche"><h3>Repères — ${esc(G.label)}${mode === "cor" ? " — corrigé" : ""}</h3>
+    <div class="fiche" id="fiche"><h3>Réviser mes leçons — ${esc(G.label)}${mode === "cor" ? " — corrigé" : ""}</h3>
       <p>Nom : ……………………………… &nbsp; Classe : ………… &nbsp; Date : ………………</p>${blocs}</div></div>`;
 }
 
@@ -990,6 +1112,18 @@ const ACT = {
   opt: b => { S.opts[b.dataset.k] = b.dataset.v; save(); if (G && G.mode === "fiche") renderFiche(); else renderHome(); },
   start: () => start(S.mode),
   menu: () => renderHome(),
+  bilan: () => renderBilan(),
+  travail: b => { const [ck, p] = JSON.parse(b.dataset.v), fs = F.filter(f => f.ck === ck && (p == null || f.partie === p));
+    start(fs.length > 1 ? "qcm" : "flash", fs, true, S.niv + " · " + (p == null ? fs[0].chap : p)); },
+  erreurs: b => { const fs = F.filter(f => f.ck === b.dataset.v && S.errs[f.id] > 0); start(fs.length > 1 ? "qcm" : "flash", fs, true, S.niv + " · erreurs · " + fs[0].chap); },
+  exp: () => {
+    const a = document.createElement("a");
+    save();
+    a.href = URL.createObjectURL(new Blob([window.MV ? MV.exporter() : JSON.stringify({mv:{}, reperes:S})], {type:"application/json"}));
+    a.download = "progression-hglabbe.json"; a.click(); URL.revokeObjectURL(a.href);
+    toast("Fichier « progression-hglabbe.json » enregistré (Repères + Mémoire vive) : garde-le sur ta clé ou ton espace personnel.");
+  },
+  imp: () => document.getElementById("imp").click(), // un champ fichier masqué ne prend pas le focus : le bouton le remplace
   replay: () => LAST && start(LAST.mode, LAST.misses, true, "Repères à retravailler"),
   restart: () => LAST && start(LAST.mode, LAST.pool, false, LAST.label),
   flip: () => flip(),
@@ -1010,6 +1144,7 @@ const ACT = {
   mcard: b => memClick(+b.dataset.v),
   defn: b => defnClick(b.dataset.s, +b.dataset.v),
   next: () => next(),
+  motok: () => motValider(),
   reveal: () => reveal(),
   team: b => teamToggle(+b.dataset.v),
   full: () => { try { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen()).catch(() => toast("Plein écran refusé ici : utilise la touche F11.")); } catch(e) { toast("Plein écran refusé ici : utilise la touche F11."); } },
@@ -1082,13 +1217,13 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (!G.q) return;
-  if (e.key === "Enter") { e.preventDefault(); if (G.answered) next(); return; }
+  if (e.key === "Enter") { e.preventDefault(); if (G.answered) next(); else if (G.q.type === "mot") motValider(); return; }
   if (tg === "INPUT" || G.answered) return;
   if (G.q.type === "avant" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return choose(e.key === "ArrowLeft" ? 0 : 1);
   if (/^[1-9]$/.test(e.key)) choose(+e.key - 1);
 });
 
-if (location.hash === "#test") window.__t = {F, PERIODES, WARN, lireQuand, defTerm, poolFor, get S(){ return S; }, hash, verifyLine, reglageSiecle, perOf, avail, getPool, get G(){ return G; }}; // pour test.html
+if (location.hash === "#test") window.__t = {F, PERIODES, WARN, lireQuand, defTerm, poolFor, get S(){ return S; }, hash, verifyLine, reglageSiecle, perOf, avail, getPool, motJuste, LIENS, get G(){ return G; }}; // pour test.html
 demarrer();
 }
 </script>
