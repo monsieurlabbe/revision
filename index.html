@@ -432,14 +432,14 @@ const QTXT = {date:["Que s'est-il passé à cette date ?", "À quelle date ?"],
   notion:["Que signifie cette notion ?", "Quelle notion correspond à cette définition ?"],
   personnage:["Qui est-ce ?", "De quel personnage s'agit-il ?"],
   lieu:["Qu'est-ce que ce lieu ?", "De quel lieu s'agit-il ?"]};
-function makeQCM(f, pool){
+function makeQCM(f, pool, force){
   if (f.type === "question") { // les mauvaises réponses de la fiche d'abord, puis les réponses d'autres questions
     const seen = new Set([norm(f.verso)]), wrong = [];
     const add = x => { const n = norm(x); if (wrong.length < 3 && x && !seen.has(n)) { seen.add(n); wrong.push(x); } };
     shuffle(f.faux).forEach(add); others(f, pool).forEach(o => add(o.verso));
     return {f, type:"qcm", kind:"qcm", label:f.partie, word:f.recto, long:true, choices:shuffle([f.verso, ...wrong]).map(label => ({label, ok:label === f.verso}))};
   }
-  const sens = S.opts.sens === "mix" ? (Math.random() < .5 ? "recto" : "verso") : S.opts.sens; // sens = ce qu'on montre
+  const sens = force || (S.opts.sens === "mix" ? (Math.random() < .5 ? "recto" : "verso") : S.opts.sens); // sens = ce qu'on montre
   const champ = sens === "recto" ? "verso" : "recto", good = f[champ], seen = new Set([norm(good)]), wrong = [];
   others(f, pool).forEach(o => { const n = norm(o[champ]); if (wrong.length < 3 && !seen.has(n)) { seen.add(n); wrong.push(o[champ]); } });
   return {f, type:"qcm", kind:"qcm", label: QTXT[f.type][sens === "recto" ? 0 : 1], word: sens === "recto" ? f.recto : f.verso,
@@ -479,6 +479,7 @@ const MODES = [
   {k:"list",    g:0, em:"📋", t:"Liste et fiche",         d:"Je consulte, je cherche, j'imprime une fiche à trous.", min:1},
   {k:"qcm",     g:1, em:"✅", t:"QCM",                    d:"Je choisis la bonne réponse parmi quatre.", min:2},
   {k:"defn",    g:1, em:"🔗", t:"Définition ↔ notion",    d:"Je relie chaque notion à sa définition.", min:3, keep:f => f.type === "notion", why:"il faut au moins 3 notions"},
+  {k:"mot",     g:1, em:"🔎", t:"Trouve le mot",          d:"Je lis la définition et je choisis le bon mot.", min:2, keep:f => f.type === "notion", why:"il faut au moins 2 notions"},
   {k:"qui",     g:1, em:"🕵️", t:"Qui suis-je ?",          d:"Je devine avec le moins d'indices possible.", min:2, keep:f => f.clues.length > 0, why:"il faut des personnages ou des lieux avec indices"},
   {k:"avant",   g:1, em:"↔️", t:"Avant ou après ?",       d:"Je situe un événement par rapport à un repère.", min:2, keep:isDate, why:"il faut au moins deux dates séparées dans le temps"},
   {k:"siecle",  g:1, em:"🏛️", t:"Quel siècle ?",          d:"Je retrouve le siècle (ou la décennie).", min:2, why:"il faut au moins deux dates"},
@@ -497,7 +498,7 @@ function poolFor(k, pool){
 }
 const avail = (k, pool) => poolFor(k, pool).length >= modeOf(k).min;
 const AUTO = new Set(["chrono", "survie", "duel"]);
-const MAKE = {qcm:f => makeQCM(f, G.pool), avant:f => makeAvant(f, G.pool), siecle:makeSiecle, periode:makePeriode, qui:f => makeQui(f, G.pool),
+const MAKE = {qcm:f => makeQCM(f, G.pool), mot:f => makeQCM(f, G.pool, "verso"), avant:f => makeAvant(f, G.pool), siecle:makeSiecle, periode:makePeriode, qui:f => makeQui(f, G.pool),
   chrono:makeMix, survie:makeMix, duel:makeMix, proj:f => Object.assign(makeMix(f), {noMark:true})};
 
 /* ---------- déroulement ---------- */
@@ -736,6 +737,7 @@ function optionsHTML(pool){
     case "flash": return warn + optRow("Recto de la carte", "front", [["recto","Le repère"], ["verso","L'explication"], ["mix","🎲 Au hasard"]]) + optRow("Nombre de cartes", "n", NOPT);
     case "qcm": return warn + optRow("On me montre", "sens", [["recto","Le repère → je trouve l'explication"], ["verso","L'explication → je trouve le repère"], ["mix","🎲 Mélange"]]) + optRow("Nombre de questions", "n", NOPT);
     case "defn": return warn + optRow("Nombre de notions", "n", NOPT) + `<p class="muted">Par manches de 4 : clique sur une notion, puis sur sa définition.</p>`;
+    case "mot": return warn + optRow("Nombre de définitions", "n", NOPT) + `<p class="muted">Une définition s'affiche : je choisis la notion qui correspond parmi quatre.</p>`;
     case "qui": return warn + optRow("Nombre de devinettes", "n", NOPT) + `<p class="muted">Trouvé au 1er indice : 3 points, au 2e : 2 points, au 3e : 1 point. Une mauvaise réponse dévoile l'indice suivant.</p>`;
     case "avant": return warn + optRow("Nombre de questions", "n", NOPT) + `<p class="muted">Un repère daté est donné : l'événement proposé s'est-il passé avant ou après ?</p>`;
     case "siecle": return warn + optRow("Nombre de questions", "n", NOPT) + (R.dec && R.dates.length ? `<p class="muted">Toutes les dates choisies sont du même siècle : le jeu demande donc la <b>décennie</b>.</p>` : "");
