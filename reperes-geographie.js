@@ -61,3 +61,5 @@ REPERE("3-G7", "Le rang de la ZEE française dans le monde", "2e (deuxième)=2/2
 REPERE("3-G7", "L’organisation des pays qui ont le français en partage", "L’OIF (Organisation internationale de la francophonie)=oif/francophonie");
 REPERE("3-G7", "La ville où siège la Banque centrale européenne", "Francfort=francfort");
 REPERE("3-G7", "Le plus grand port d’Europe", "Rotterdam=rotterdam");
+REPERE("3-G7", "La ville où siège l’UNESCO", "Paris=paris");
+REPERE("3-G7", "Le rang de la France parmi les puissances économiques mondiales (2024)", "7e (septième)=7/7e/septieme");

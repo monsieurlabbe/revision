@@ -5,8 +5,8 @@
 
 NOTION("3-G1", "Une aire urbaine", "Une ville-centre, ses banlieues et sa couronne périurbaine, dont une grande partie des habitants travaille dans l’agglomération.",
   ["La ville-centre concentre habitants, emplois et services", "Lyon, ville-centre de l’aire urbaine=lyon", "Le quartier d’affaires de la Part-Dieu=part dieu/quartier d affaires", "Le métro et le tramway=metro/tramway/tram"],
-  ["Les banlieues : des espaces urbanisés autour de la ville-centre", "Villeurbanne=villeurbanne", "Meyzieu=meyzieu", "Les grands ensembles et les zones d’activités=grand ensemble/zone d activite"],
-  ["La couronne périurbaine : des maisons au milieu des champs", "Les lotissements pavillonnaires=lotissement/pavillon", "Les espaces agricoles et naturels=agricole/naturel/champ", "La dépendance à l’agglomération pour l’emploi et les services=dependance/emploi"]);
+  ["Les banlieues : des espaces urbanisés autour de la ville-centre", "Villeurbanne=villeurbanne", "Les grands ensembles et les zones d’activités=grand ensemble/zone d activite"],
+  ["La couronne périurbaine : des maisons au milieu des champs", "Meyzieu=meyzieu", "Les lotissements pavillonnaires=lotissement/pavillon", "Les espaces agricoles et naturels=agricole/naturel/champ", "La dépendance à l’agglomération pour l’emploi et les services=dependance/emploi"]);
 
 NOTION("3-G1", "L’étalement urbain", "L’extension de la ville sur les espaces ruraux qui l’entourent.",
   ["Des habitants qui cherchent un cadre de vie meilleur et moins cher", "La maison avec jardin=maison/jardin", "Des logements moins chers en périphérie=moins cher/prix"],
@@ -59,8 +59,8 @@ NOTION("3-G6", "L’UE, une union d’États", "Une association de 27 États eur
   ["La France, un pays central dans l’UE", "Strasbourg, siège du Parlement européen=strasbourg/parlement", "Toulouse et Airbus=toulouse/airbus", "Un carrefour entre Europe du Nord et Europe du Sud=carrefour"],
   ["Des valeurs communes, mais des eurosceptiques", "La montée de l’euroscepticisme=euroscepticisme/eurosceptique", "Le Brexit=brexit"]);
 
-NOTION("3-G7", "La France et l’UE dans le monde", "L’UE est un des grands pôles de la mondialisation ; la France y ajoute une influence mondiale, diplomatique, militaire et culturelle.",
-  ["L’UE, un pôle majeur de la mondialisation", "Le marché unique de 450 millions d’habitants=450/marche unique", "Le port de Rotterdam=rotterdam", "Airbus, une réussite européenne=airbus"],
-  ["Une puissance diplomatique et militaire", "Un siège permanent au Conseil de sécurité de l’ONU=conseil de securite/onu", "L’arme nucléaire=nucleaire/dissuasion"],
-  ["Une présence sur tous les océans", "La 2e zone économique exclusive (ZEE) du monde=zee/zone economique exclusive", "Les territoires ultramarins=outre mer/ultramarin/drom"],
-  ["Une influence culturelle", "La francophonie : l’OIF=oif/francophonie", "Paris, ville mondiale=paris/ville mondiale", "La France, 1re destination touristique du monde=tourisme/destination"]);
+NOTION("3-G7", "L’influence de la France et de l’UE dans le monde", "La France et l’UE pèsent dans le monde par la force (hard power) comme par l’attraction (soft power), mais leur influence a des limites.",
+  ["Une influence géopolitique (hard power)", "Un siège permanent au Conseil de sécurité de l’ONU, avec droit de veto=conseil de securite/onu/veto", "La puissance nucléaire=nucleaire", "Les opérations militaires : Daman au Liban, Atalante contre la piraterie=opex/operation/daman/atalante/piraterie", "Les territoires ultramarins et la 2e ZEE du monde=zee/outre mer/ultramarin"],
+  ["Une influence économique et financière", "L’UE, 1er pôle du commerce mondial=commerce/pole", "Les grandes FTN : Total, BNP Paribas, EDF=total/bnp/edf/ftn", "La France, 7e puissance économique mondiale=7e/septieme", "Les bourses de Francfort et de Paris=bourse/francfort"],
+  ["Une influence culturelle (soft power)", "La francophonie : le français, 5e langue du monde=francophonie/oif/langue", "La 1re destination touristique mondiale=tourisme/destination", "Paris, siège de l’UNESCO=unesco", "La gastronomie et la haute couture=gastronomie/haute couture/mode"],
+  ["Les limites de l’influence", "Pas de défense commune européenne=defense commune/defense", "La dépendance énergétique (Russie, Moyen-Orient)=energie/energetique/russie/petrole", "Les divisions internes et le Brexit=division/brexit", "La concurrence des États-Unis et des BRICS+=etats unis/brics/concurrence"]);
