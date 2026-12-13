@@ -3,87 +3,160 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mémoire vive – Tes repères d’histoire, toute l’année</title>
+<title>Mémoire vive – Tes repères et tes notions d’histoire, toute l’année</title>
 <style>
-/* Même charte que Chrono-Frise (orange = histoire). */
+/* Style « Pêche » du site hglabbe.fr : couleurs écrites en dur, polices hébergées avec le site, tailles en rem.
+   Le niveau colore le cadre (pastille 3e), la matière le contenu (histoire = orange brique). */
+@font-face{font-family:Poppins;src:url(polices/Poppins-Bold.woff) format("woff");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Open Sans";src:url(polices/OpenSans.woff) format("woff");font-weight:300 800;font-display:swap}
 :root{
-  --or:#e8730c; --or-d:#b55600; --or-l:#fde8d4; --or-xl:#fff4ea;
-  --bg:#fdecd9; --ink:#2b2118; --muted:#7a6a5c; --n3:#c62828;
-  --ok:#2e9e5b; --ok-l:#e3f6ea; --ko:#d63a3a; --ko-l:#fde6e6;
-  --shadow:0 2px 10px rgba(80,40,0,.14);
-  --c0:#fff; --c1:#f9c79a; --c2:#e8730c; --c3:#8f3512;
+  color-scheme:light;
+  --fond:#F9EADC; --surface:#FFFFFF; --surface-douce:#FFFAF5; --peche:#FFDCC2; --peche-vif:#FFB38A;
+  --encre:#2B2540; --encre-douce:#6B6580; --encre-inactive:#5E5873; --trait:#F2EDE8;
+  --histoire:#B8500A; --histoire-pale:#F6EAE2; --niveau-3e:#C42727; --niveau-3e-pale:#F8E5E5;
+  --juste:#17663A; --juste-pale:#E5F2EA; --faux:#A61B1B; --faux-pale:#FBE6E4;
+  --ombre-douce:0 10px 30px rgba(43,37,64,.06);
+  --titres:Poppins,system-ui,sans-serif; --texte:Luciole,"Open Sans",system-ui,sans-serif;
+  /* les quatre crans : blanc pointillé, pêche, brique, encre (de plus en plus foncé) */
+  --c0:#FFFFFF; --c1:var(--peche-vif); --c2:var(--histoire); --c3:var(--encre);
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
-button{font:inherit;cursor:pointer;color:inherit}
+body{font-family:var(--texte);font-size:1rem;line-height:1.6;background:var(--fond);color:var(--encre)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
 .hidden{display:none!important}
-.wrap{max-width:1000px;margin:0 auto;padding:14px}
-h1{margin:0 0 10px;font-size:1.6rem;color:var(--or-d)}
-h1 span{display:block;font-size:1rem;font-weight:500;color:var(--ink)}
-h1 .niv{display:inline-block;background:var(--n3);color:#fff;border-radius:8px;padding:0 9px;font-size:.9rem;font-weight:700;vertical-align:middle}
-.panel{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
-.panel h2{margin:0 0 8px;font-size:1.05rem;color:var(--or-d)}
-.muted{color:var(--muted);font-size:.92rem;margin:6px 0 0}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:2px solid var(--or-l);background:#fff;border-radius:999px;padding:6px 14px;text-align:left}
-.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
-.big{background:var(--or);color:#fff;border:none;border-radius:14px;padding:13px 22px;font-size:1.1rem;font-weight:700;box-shadow:var(--shadow)}
-.big:disabled{background:#d9cfc6;box-shadow:none;cursor:not-allowed}
-.ghost{background:#fff;border:2px solid var(--or-l);border-radius:12px;padding:8px 14px;text-decoration:none;color:inherit;display:inline-block}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wrap{max-width:1000px;margin:0 auto;padding:1.5rem}
+.sur{display:flex;gap:.5rem;margin:0 0 .5rem}
+.pe-niv,.pe-mat-tag{display:inline-block;font-family:var(--titres);font-size:.8125rem;font-weight:700;line-height:1.5;padding:.125rem .625rem;border-radius:999px}
+.pe-niv{background:var(--niveau-3e);color:#fff}
+.pe-mat-tag{background:var(--histoire-pale);color:var(--encre)}
+h1{font-family:var(--titres);font-weight:600;font-size:2.5rem;line-height:1.15;margin:0}
+.intro{margin:.25rem 0 1.5rem;font-size:1.0625rem}
+.panel{background:var(--surface);border-radius:32px;box-shadow:var(--ombre-douce);padding:1.5rem;margin-bottom:1rem}
+.panel h2,.panel>summary{font-family:var(--titres);font-weight:600;font-size:1.3125rem;line-height:1.35;margin:0 0 .75rem}
+.muted{color:var(--encre-douce);margin:.5rem 0 0}
+/* blocs repliables (dépliés sur ordinateur, repliés sur téléphone) */
+details.panel>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.625rem;min-height:44px;margin:0}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"▾";content:"▾" / "";margin-left:auto;color:var(--encre-douce);transition:transform .2s}
+details.panel[open]>summary{margin-bottom:.75rem}
+details.panel[open]>summary::after{transform:rotate(180deg)}
+/* boutons et pastilles : pilules de 44 px au moins */
+.pe-btn{font-family:var(--titres);font-weight:600;font-size:1rem;min-height:44px;padding:.5rem 1.25rem;border:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;text-decoration:none}
+.pe-btn-principal{background:var(--encre);color:#fff}
+.pe-btn-principal:disabled{background:var(--trait);color:var(--encre-inactive);cursor:not-allowed}
+.pe-btn-secondaire{background:var(--surface);color:var(--encre);box-shadow:var(--ombre-douce),inset 0 0 0 2px var(--trait)}
+.pe-btn-secondaire:hover{background:var(--surface-douce)}
+.big{font-size:1.125rem;padding:.625rem 1.5rem}
+.row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chip{min-height:44px;border:0;border-radius:999px;padding:.5rem 1rem;text-align:left;line-height:1.35;background:var(--histoire-pale);color:var(--encre)}
+.chip[aria-pressed=true],.chip.on{background:var(--histoire);color:#fff}
+.chip.off{background:var(--surface);box-shadow:inset 0 0 0 2px var(--trait);color:var(--encre-inactive)}
+.chip.now{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--niveau-3e)}
+:focus-visible{outline:3px solid var(--encre);outline-offset:3px}
 
 /* jauge */
-.bar{display:flex;height:26px;border-radius:99px;overflow:hidden;border:2px solid var(--or-l);background:var(--c0)}
+.total{font-size:1.0625rem;margin:0 0 .5rem}
+.total b{font-family:var(--titres);font-size:1.375rem}
+.bar{display:flex;height:28px;border-radius:999px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--encre-douce);background:var(--c0);padding:2px}
 .bar i{display:block;height:100%;transition:width .4s}
-.vtt-sujet{border-top:1px solid var(--or-l);padding:10px 0}.vtt-sujet:first-child{border-top:0;padding-top:0}
+.bar i:first-child{border-radius:999px 0 0 999px}
+.legend{display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;margin-top:.625rem}
+.dot{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:.75rem;font-weight:700;color:#fff;vertical-align:-4px;flex:none}
+.k0{background:var(--c0);border:2px dashed var(--encre-douce)}
+.k1{background:var(--c1);border:2px solid var(--histoire)}
+.k2{background:var(--c2);border:2px solid var(--c2)}
+.k3{background:var(--c3);border:2px solid var(--c3)}
+.bar i.k0,.bar i.k1,.bar i.k2,.bar i.k3{border:0}
+.vtt-sujet{border-top:2px solid var(--trait);padding:.75rem 0}.vtt-sujet:first-child{border-top:0;padding-top:0}
 .vtt-sujet .row{justify-content:space-between}
-.vtt-idees{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.92rem}
-.dot{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:900;color:#fff;vertical-align:-3px;border:2px solid var(--c3)}
-.k0{background:var(--c0);border:2px dashed #b9aa9c}.k1{background:var(--c1);border-color:var(--c1)}.k2{background:var(--c2);border-color:var(--c2)}.k3{background:var(--c3)}
-.total{font-size:1.05rem;margin:0 0 8px}
-.total b{color:var(--or-d);font-size:1.25rem}
+.vtt-idees{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.25rem}
+.vtt-idees li{display:flex;gap:.5rem;align-items:baseline}
 
-/* frise */
-.fwrap{overflow-x:auto;border-top:5px solid var(--or);border-radius:12px;background:var(--or-xl)}
-.frise{position:relative;min-width:860px;margin:10px 16px 26px}
-.frise .pb{position:absolute;height:18px;border-radius:9px;padding:0;border:2px solid var(--c3)}
-.frise .pt{position:absolute;width:18px;height:18px;border-radius:50%;padding:0;margin-left:-9px;font-size:.65rem;font-weight:900;color:#fff;line-height:1}
-.frise button.k0{border:2px dashed #b9aa9c}.frise button.k1{border:2px solid var(--c1)}.frise button.k2{border:2px solid var(--c2)}
-.frise button:focus-visible,.frise button.sel{outline:3px solid var(--ink);outline-offset:2px}
-.tick{position:absolute;bottom:-22px;transform:translateX(-50%);font-size:.75rem;color:var(--muted);font-weight:700}
-.tick::before{content:"";position:absolute;left:50%;bottom:16px;height:6px;border-left:2px solid var(--muted)}
-.fiche{margin-top:10px;background:var(--or-xl);border-radius:12px;padding:10px 12px}
-.fiche summary{cursor:pointer;color:var(--or-d);font-weight:700}
+/* frise horizontale (ordinateur) */
+.fwrap{overflow-x:auto;border-radius:24px;background:var(--surface-douce);box-shadow:inset 0 0 0 2px var(--trait)}
+.frise{position:relative;min-width:860px;margin:14px 20px 34px}
+.frise .pb{position:absolute;height:18px;border-radius:9px;padding:0}
+.frise .pt{position:absolute;width:18px;height:18px;border-radius:50%;padding:0;margin-left:-9px;font-size:.625rem;font-weight:700;color:#fff;line-height:1}
+.frise button.sel{outline:3px solid var(--encre);outline-offset:2px}
+.tick{position:absolute;bottom:-30px;transform:translateX(-50%);font-size:1rem;color:var(--encre-douce);font-weight:600}
+.tick::before{content:"";position:absolute;left:50%;bottom:22px;height:6px;border-left:2px solid var(--encre-douce)}
+/* frise verticale (téléphone) : trait et ronds sur le même axe */
+.frise-v{list-style:none;margin:0;padding:0;display:none}
+.frise-v li{position:relative;padding:0 0 .25rem 2.25rem}
+.frise-v li::after{content:"";position:absolute;left:14px;transform:translateX(-50%);top:30px;bottom:-14px;width:4px;background:var(--histoire-pale)}
+.frise-v li:last-child::after{display:none}
+.frise-v .dot{position:absolute;left:14px;top:12px;transform:translateX(-50%);z-index:1}
+.frise-v summary,.fiche summary{list-style:none;min-height:44px;display:flex;align-items:center;gap:.5rem;cursor:pointer;line-height:1.35}
+.frise-v summary::-webkit-details-marker,.fiche summary::-webkit-details-marker{display:none}
+.frise-v summary::after,.fiche summary::after{content:"▾";content:"▾" / "";margin-left:auto;color:var(--encre-douce)}
+.frise-v details[open] summary::after,.fiche details[open] summary::after{transform:rotate(180deg)}
+.frise-v details p{margin:0 0 .5rem}
+.fiche{margin-top:.75rem;background:var(--surface-douce);border-radius:16px;padding:.75rem 1rem}
+.fiche summary{font-weight:700}
+.visuel-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:700px){.fiche-frise{display:none}}
+
+/* notions */
+.notion{display:flex;gap:.625rem;align-items:center;flex-wrap:wrap;width:100%;min-height:44px;background:var(--surface);border:2px solid var(--trait);border-radius:16px;padding:.5rem .875rem;margin-bottom:.5rem;text-align:left}
+.notion:hover{background:var(--surface-douce)}
+.notion.sel{border-color:var(--histoire)}
+.notion b{flex:1 1 220px;font-family:var(--titres);font-weight:600;line-height:1.35}
+.cases{display:flex;gap:4px;flex-wrap:wrap}
+.cases i{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;font-style:normal;color:#fff}
+.fiche ol{margin:.375rem 0 0;padding-left:1.25rem}.fiche li{margin-bottom:.25rem}
 
 /* séance */
-.qcard{border:3px solid var(--or);border-radius:16px;padding:16px;text-align:center}
-.qcard .tag{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--or-d)}
-.qcard .t{font-size:1.4rem;font-weight:700;margin:6px 0 12px}
-.qcard label{font-weight:600}
-.qcard input{font:inherit;font-size:1.4rem;font-weight:700;width:5.2em;text-align:center;border:3px solid var(--or);border-radius:12px;padding:8px;margin:0 4px}
-.qcard .date{font-size:1.6rem;font-weight:800;color:var(--or-d)}
-.fb{margin-top:12px;padding:10px 12px;border-radius:12px;text-align:left}
-.fb.good{background:var(--ok-l)}.fb.bad{background:var(--ko-l)}
-.fb .v{font-weight:800}.fb.good .v{color:var(--ok)}.fb.bad .v{color:var(--ko)}
-.prog{height:8px;background:var(--or-l);border-radius:99px;overflow:hidden;margin-bottom:10px}
-.prog i{display:block;height:100%;background:var(--or);width:0;transition:width .3s}
-footer{font-size:.8rem;color:var(--muted);text-align:center;padding:10px}
-footer a{color:var(--or-d)}
-@media (max-width:620px){ h1{font-size:1.3rem} .qcard .t{font-size:1.15rem} .big{width:100%} }
+.prog{height:10px;background:var(--histoire-pale);border-radius:999px;overflow:hidden;margin-bottom:1rem}
+.prog i{display:block;height:100%;background:var(--histoire);width:0;transition:width .3s}
+.qcard{text-align:center}
+.qcard .tag{font-family:var(--titres);font-size:.8125rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--histoire)}
+.qcard .t{font-family:var(--titres);font-size:1.5rem;font-weight:600;line-height:1.3;margin:.375rem 0 1rem}
+.qcard label{font-weight:600;display:inline-flex;align-items:center;gap:.375rem;margin:.25rem}
+.qcard input{font-size:1.375rem;font-weight:700;width:5.2em;min-height:48px;text-align:center;border:2px solid var(--encre-douce);border-radius:16px;padding:.375rem .5rem;background:var(--surface)}
+.qcard input:focus-visible{border-color:var(--encre)}
+.qcard input.long{width:min(100%,22em);font-size:1.125rem;text-align:left}
+.qcard .date{font-family:var(--titres);font-size:1.75rem;font-weight:700;color:var(--histoire)}
+.qcard ul{text-align:left;display:inline-block;margin:.375rem 0 0}
+.choix{display:grid;gap:.5rem;max-width:560px;margin:0 auto}
+.choix button{min-height:44px;background:var(--surface);border:2px solid var(--encre-douce);border-radius:16px;padding:.625rem 1rem;font-weight:600;text-align:left;line-height:1.4}
+.choix button:hover:not(:disabled){background:var(--histoire-pale)}
+.choix button:disabled{cursor:default}
+.choix button.right{border-color:var(--juste);background:var(--juste-pale)}.choix button.wrong{border-color:var(--faux);background:var(--faux-pale)}
+/* verdict : le mot et le symbole, jamais la couleur seule */
+.fb{margin-top:1rem;padding:.75rem 1rem;border-radius:16px;text-align:left}
+.fb.good{background:var(--juste-pale)}.fb.bad{background:var(--faux-pale)}
+.fb .v{font-family:var(--titres);font-weight:700;font-size:1.125rem}.fb.good .v{color:var(--juste)}.fb.bad .v{color:var(--faux)}
+footer{color:var(--encre-douce);text-align:center;padding:.75rem}
+footer a{color:var(--encre)}
+
+@media (max-width:700px){
+  .wrap{padding:1rem}
+  h1{font-size:2rem}
+  .panel{padding:1rem 1.125rem;border-radius:24px}
+  .qcard .t{font-size:1.25rem}
+  .big{width:100%}
+  .fwrap{display:none}
+  .frise-v{display:block}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (forced-colors:active){.pe-btn,.chip,.pe-niv,.pe-mat-tag,.notion,.choix button,.bar,.dot,.cases i,.frise button{border:1px solid CanvasText}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Mémoire vive <span class="niv">3e</span><span>Tes repères d’histoire, toute l’année</span></h1>
+<p class="sur"><span class="pe-niv">3e</span><span class="pe-mat-tag">Histoire</span></p>
+<h1>Mémoire vive</h1>
+<p class="intro">Tes repères et tes notions d’histoire, toute l’année.</p>
 
 <!-- ============ ACCUEIL ============ -->
 <section id="home">
   <div class="panel">
     <h2>1. Les chapitres déjà vus en classe</h2>
     <div class="chips" id="chaps"></div>
-    <p class="muted">Coche un chapitre quand il est terminé en classe : ses repères entrent dans ta mémoire vive.</p>
+    <p class="muted" id="chapInfo"></p>
   </div>
 
   <div class="panel">
@@ -96,40 +169,48 @@ footer a{color:var(--or-d)}
 
   <div class="panel">
     <div class="row">
-      <button class="big" id="go">💉 Piqûre de rappel</button>
+      <button class="pe-btn pe-btn-principal big" id="go">Piqûre de rappel</button>
       <span id="goInfo"></span>
     </div>
-    <p class="muted">Quelques minutes : tu <b>tapes</b> les dates des repères à réactiver aujourd’hui, tous chapitres mélangés.</p>
+    <p class="muted">Quelques minutes sur les dates et les idées à réactiver aujourd’hui, tous chapitres mélangés. Pour qu’elles deviennent « Solide », il faut les <b>taper</b>.</p>
   </div>
 
-  <div class="panel">
-    <h2>3. La frise de tes repères</h2>
+  <details class="panel repli">
+    <summary>3. La frise de tes repères</summary>
     <div class="fwrap"><div class="frise" id="frise"></div></div>
-    <div class="fiche" id="fiche" aria-live="polite">Touche un repère de la frise pour le revoir.</div>
-  </div>
+    <div class="fiche fiche-frise" id="fiche" aria-live="polite">Touche un repère de la frise pour le revoir.</div>
+    <ul class="frise-v" id="friseV"></ul>
+  </details>
 
-  <div class="panel">
-    <h2>4. Tes idées de Vide ta tête</h2>
+  <details class="panel repli">
+    <summary>4. Tes notions</summary>
+    <div id="notions"></div>
+    <div class="fiche" id="ficheN" aria-live="polite">Une case par idée. Touche une notion pour revoir ses idées et leurs exemples.</div>
+  </details>
+
+  <details class="panel repli">
+    <summary>5. Tes idées de Vide ta tête</summary>
     <div id="vtt"></div>
-  </div>
-  <div class="panel">
-    <h2>Pour t’entraîner autrement</h2>
+  </details>
+
+  <details class="panel repli">
+    <summary>Pour t’entraîner autrement</summary>
     <div class="row">
-      <a class="ghost" href="chrono-frise.html">⏳ Chrono-Frise</a>
-      <a class="ghost" href="index.html?niveau=3e">🃏 Cartes-éclair et QCM</a>
+      <a class="pe-btn pe-btn-secondaire" href="chrono-frise.html">Chrono-Frise</a>
+      <a class="pe-btn pe-btn-secondaire" href="index.html?niveau=3e">Cartes-éclair et QCM</a>
     </div>
     <p class="muted">Tes réussites dans Chrono-Frise et dans le jeu Repères (cartes-éclair exceptées) comptent ici, jusqu’à « En bonne voie ». Pour qu’un repère devienne « Solide », il faut taper sa date.</p>
-  </div>
+  </details>
 
-  <div class="panel">
-    <h2>Ta sauvegarde</h2>
+  <details class="panel repli">
+    <summary>Ta sauvegarde</summary>
     <div class="row">
-      <button class="ghost" id="exp">⬇ Enregistrer ma progression</button>
-      <button class="ghost" id="impBtn">⬆ Reprendre une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden">
+      <button class="pe-btn pe-btn-secondaire" id="exp">Enregistrer ma progression</button>
+      <button class="pe-btn pe-btn-secondaire" id="impBtn">Reprendre une sauvegarde</button><input type="file" id="imp" accept=".json,application/json" class="hidden">
       <span id="saveInfo" aria-live="polite"></span>
     </div>
     <p class="muted">Un seul fichier pour Mémoire vive, Chrono-Frise et le jeu Repères. Ta progression reste dans ce navigateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir.</p>
-  </div>
+  </details>
 </section>
 
 <!-- ============ SÉANCE ============ -->
@@ -138,8 +219,8 @@ footer a{color:var(--or-d)}
     <div class="prog"><i id="prog"></i></div>
     <div id="q"></div>
     <div class="row" style="margin-top:12px">
-      <button class="big" id="next"></button>
-      <button class="ghost" id="quit">Arrêter</button>
+      <button class="pe-btn pe-btn-principal big" id="next"></button>
+      <button class="pe-btn pe-btn-secondaire" id="quit">Arrêter</button>
     </div>
   </div>
 </section>
@@ -148,37 +229,63 @@ footer a{color:var(--or-d)}
 </div>
 
 <script src="reperes-histoire.js"></script>
+<script src="notions-histoire.js"></script>
 <script src="suivi.js"></script>
+<script src="programmation.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const NIV = "3e", DEBUT = 1914;
 const CHAPS = CHAPTERS.filter(c => c.niv === NIV);
+/* La programmation du professeur (programmation.js) : dès qu'un chapitre du niveau y a une date, c'est elle qui ouvre les chapitres,
+   et ils sont présentés dans l'ordre où ils sont faits en classe. Sans aucune date, l'élève coche lui-même. */
+const PROG = MV.programmation(window.PROGRAMMATION_TXT), OUV = PROG.ouv;
+const IMPOSE = CHAPS.some(c => c.id in OUV);
+const RATES = [...PROG.rejets, ...Object.keys(OUV).filter(id => !CHAPTERS.some(c => c.id === id))];
+CHAPS.sort((a, b) => (OUV[a.id] ?? Infinity) - (OUV[b.id] ?? Infinity));
 const ordre = Object.fromEntries(CHAPS.map((c, i) => [c.id, i]));
 /* La jauge porte sur les cartes « faciles » de Chrono-Frise : les essentiels. */
 const REP = EVENTS.filter(e => e.easy && e.c in ordre).sort((a, b) => ordre[a.c] - ordre[b.c] || a.f - b.f);
+/* Les notions : une case de la jauge par IDÉE. */
+const NOT = NOTIONS.filter(n => n.c in ordre).sort((a, b) => ordre[a.c] - ordre[b.c]);
+/* Tout ce qui se révise, dans l'ordre du programme (dans un chapitre : les dates, puis les idées). */
+const TOUT = [...REP.map(e => ({k: e.k, c: e.c, e})), ...NOT.flatMap(n => n.idees.map(idee => ({k: idee.k, c: n.c, n, idee})))]
+  .sort((a, b) => ordre[a.c] - ordre[b.c]);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const melange = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* chapitres cochés : simple confort, gardé dans le navigateur */
 const CLE_CHAP = "memoire-vive-chap";
 let vus = new Set();
-try { vus = new Set(JSON.parse(localStorage.getItem(CLE_CHAP)).filter(id => id in ordre)); } catch(e) {}
-const actifs = () => REP.filter(e => vus.has(e.c));
+if (IMPOSE) vus = new Set(CHAPS.filter(c => OUV[c.id] <= MV.jour()).map(c => c.id));
+else try { vus = new Set(JSON.parse(localStorage.getItem(CLE_CHAP)).filter(id => id in ordre)); } catch(e) {}
+const actifs = () => TOUT.filter(x => vus.has(x.c));
+/* le chapitre en cours : le dernier ouvert par la programmation */
+const enCours = IMPOSE ? [...vus].sort((a, b) => OUV[b] - OUV[a])[0] : null;
 
 /* ---------- accueil ---------- */
 function render(){
   MV.recharger();
-  $("#chaps").innerHTML = CHAPS.map(c => `<button class="chip" data-c="${c.id}" aria-pressed="${vus.has(c.id)}">${c.titre}</button>`).join("");
+  $("#chaps").innerHTML = CHAPS.map(c => IMPOSE
+    ? `<span class="chip ${vus.has(c.id) ? "on" : "off"}${c.id === enCours ? " now" : ""}">${c.titre}${c.id === enCours ? " – en ce moment" : vus.has(c.id) ? "" : " – à venir"}</span>`
+    : `<button class="chip" data-c="${c.id}" aria-pressed="${vus.has(c.id)}">${c.titre}</button>`).join("");
+  $("#chapInfo").textContent = RATES.length ? "Programmation : ligne illisible « " + RATES.join(" » « ") + " » (date attendue : JJ/MM/AAAA)."
+    : IMPOSE ? "C’est ton professeur qui ouvre les chapitres au fil de l’année : leurs repères entrent alors dans ta mémoire vive."
+    : "Coche un chapitre quand il est terminé en classe : ses repères entrent dans ta mémoire vive.";
   const A = actifs(), n = [0, 0, 0, 0];
   A.forEach(e => n[MV.cran(e.k)]++);
   $("#total").innerHTML = A.length
-    ? `<b>${A.length - n[0]}</b> repère${A.length - n[0] > 1 ? "s" : ""} sur ${A.length} déjà rencontré${A.length - n[0] > 1 ? "s" : ""} · <b>${n[3]}</b> solide${n[3] > 1 ? "s" : ""} aujourd’hui`
-    : "Coche au moins un chapitre pour commencer.";
+    ? `<b>${A.length - n[0]}</b> sur ${A.length} dates et idées déjà rencontrées · <b>${n[3]}</b> solide${n[3] > 1 ? "s" : ""} aujourd’hui`
+    : IMPOSE ? "Aucun chapitre n’est encore ouvert." : "Coche au moins un chapitre pour commencer.";
   $("#bar").innerHTML = A.length ? [3, 2, 1].map(k => `<i class="k${k}" style="width:${n[k] / A.length * 100}%"></i>`).join("") : "";
   $("#bar").setAttribute("aria-label", MV.NOMS.map((nom, k) => `${nom} : ${n[k]}`).join(", "));
   $("#legend").innerHTML = MV.NOMS.map((nom, k) => `<span><span class="dot k${k}">${k === 3 ? "✓" : ""}</span> ${nom} : <b>${n[k]}</b></span>`).join("");
   const s = seance();
   $("#go").disabled = !s.length;
-  $("#goInfo").textContent = !A.length ? "" : s.length ? `${s.length} repère${s.length > 1 ? "s" : ""} aujourd’hui` : "Rien à réactiver aujourd’hui : reviens demain, ou entraîne-toi autrement.";
-  renderFrise(A);
+  $("#goInfo").textContent = !A.length ? "" : s.length ? `${s.length} question${s.length > 1 ? "s" : ""} aujourd’hui` : "Rien à réactiver aujourd’hui : reviens demain, ou entraîne-toi autrement.";
+  renderFrise(A.filter(x => x.e).map(x => x.e));
+  $("#notions").innerHTML = NOT.filter(n => vus.has(n.c)).map(n => `<button class="notion" data-n="${NOT.indexOf(n)}"><b>${n.nom}</b>
+    <span class="cases">${n.idees.map(i => { const k = MV.cran(i.k); return `<i class="k${k}" title="${MV.NOMS[k]}">${k === 3 ? "✓" : ""}</i>`; }).join("")}</span></button>`).join("")
+    || `<p class="muted">${IMPOSE ? "Les notions arrivent avec les chapitres." : "Coche un chapitre pour voir ses notions."}</p>`;
   renderVTT();
 }
 
@@ -198,13 +305,20 @@ function renderVTT(){
     : [...sujets].map(([page, s]) => {
         const aRevoir = s.idees.some(i => MV.du(i.k));
         return `<div class="vtt-sujet"><div class="row"><b>${esc(s.titre)}</b>
-          <a class="ghost" href="${VTT}${encodeURIComponent(page)}.html" target="_blank" rel="noopener">${aRevoir ? "🔁 À revoir" : "Rouvrir"}</a></div>
+          <a class="pe-btn pe-btn-secondaire" href="${VTT}${encodeURIComponent(page)}.html" target="_blank" rel="noopener">${aRevoir ? "À revoir" : "Rouvrir"}</a></div>
           <ul class="vtt-idees">${s.idees.map(i => { const c = MV.cran(i.k);
-            return `<li><span class="dot k${c}">${c === 3 ? "✓" : ""}</span> ${esc(i.idee)} <small class="muted">· ${MV.NOMS[c]}</small></li>`; }).join("")}</ul></div>`;
+            return `<li><span class="dot k${c}">${c === 3 ? "✓" : ""}</span> ${esc(i.idee)} <span class="muted">· ${MV.NOMS[c]}</span></li>`; }).join("")}</ul></div>`;
       }).join("");
 }
+$("#notions").addEventListener("click", ev => {
+  const b = ev.target.closest(".notion"); if (!b) return;
+  document.querySelectorAll("#notions .sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+  const n = NOT[+b.dataset.n];
+  $("#ficheN").innerHTML = `<b>${n.nom}</b> – ${n.def}<details><summary>Voir les idées et leurs exemples</summary><ol>${n.idees.map(i => { const k = MV.cran(i.k);
+    return `<li><span class="dot k${k}">${k === 3 ? "✓" : ""}</span> <b>${i.titre}</b> (${MV.NOMS[k]}) : ${i.ex.map(x => x.nom).join(" ; ")}</li>`; }).join("")}</ol></details>`;
+});
 $("#chaps").addEventListener("click", ev => {
-  const b = ev.target.closest(".chip"); if (!b) return;
+  const b = ev.target.closest("button.chip"); if (!b) return;
   vus.has(b.dataset.c) ? vus.delete(b.dataset.c) : vus.add(b.dataset.c);
   try { localStorage.setItem(CLE_CHAP, JSON.stringify([...vus])); } catch(e) {}
   render();
@@ -227,6 +341,10 @@ function renderFrise(A){
         + T.map(it => btn(it, "pt", `left:${it.x0}%;top:${(np + it.r) * H + 6}px`)).join("");
   for (let y = 1920; y <= NOW; y += 20) h += `<span class="tick" style="left:${pos(y)}%">${y}</span>`;
   const f = $("#frise"); f.style.height = ((np + nt) * H + 14) + "px"; f.innerHTML = h;
+  /* sur téléphone : la même chose à la verticale, dans l'ordre du temps ; la date reste cachée tant qu'on n'ouvre pas */
+  $("#friseV").innerHTML = [...A].sort((a, b) => a.f - b.f).map(e => { const k = MV.cran(e.k);
+    return `<li><span class="dot k${k}" aria-hidden="true">${k === 3 ? "✓" : ""}</span><details><summary>${e.txt}${e.period ? " (période)" : ""}<span class="visuel-cache"> : ${MV.NOMS[k]}</span></summary><p><b>${e.label}</b> – ${e.ex}</p></details></li>`; }).join("")
+    || `<li class="muted">Les repères arrivent avec les chapitres.</li>`;
 }
 $("#frise").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
@@ -241,9 +359,9 @@ const MAXI = 8, NOUVEAUX = 4;
 /* D'abord les repères à réactiver (les ratés en tête), puis quelques nouveaux, dans l'ordre du programme. */
 function seance(){
   const A = actifs();
-  const dus = A.filter(e => MV.du(e.k)).sort((a, b) => MV.rate(b.k) - MV.rate(a.k)).slice(0, MAXI);
-  const neufs = A.filter(e => MV.cran(e.k) === 0).slice(0, Math.min(NOUVEAUX, MAXI - dus.length));
-  return [...dus.map(e => ({e})), ...neufs.map(e => ({e, neuf: true}))];
+  const dus = A.filter(x => MV.du(x.k)).sort((a, b) => MV.rate(b.k) - MV.rate(a.k)).slice(0, MAXI);
+  const neufs = A.filter(x => MV.cran(x.k) === 0).slice(0, Math.min(NOUVEAUX, MAXI - dus.length));
+  return [...dus.map(x => ({x})), ...neufs.map(x => ({x, neuf: true}))];
 }
 /* Les années à taper sont celles de l'étiquette de la carte (« 11 novembre 1918 » → 1918). */
 const annees = e => e.label.match(/\d{4}/g).map(Number);
@@ -255,36 +373,72 @@ function juste(e, rep){
 let G = null;
 function start(){
   const s = seance(); if (!s.length) return;
-  // les nouveaux repères sont d'abord montrés (date et explication), puis demandés en fin de séance
-  G = {etapes: [...s.filter(x => x.neuf).map(x => ({e: x.e, lire: true})), ...s.map(x => ({e: x.e}))], i: 0, ok: 0, n: s.length, repondu: false};
+  // ce qui est nouveau est d'abord montré (« lis et retiens »), puis demandé en fin de séance
+  G = {etapes: [...s.filter(y => y.neuf).map(y => ({x: y.x, lire: true})), ...s.map(y => ({x: y.x}))], i: 0, ok: 0, n: s.length, repondu: false};
   $("#home").classList.add("hidden"); $("#seance").classList.remove("hidden"); etape();
 }
+const champ = (id, txt, long) => `<label>${txt} <input id="${id}" ${long ? 'class="long" maxlength="60"' : 'inputmode="numeric" maxlength="4"'} autocomplete="off" autocapitalize="off" spellcheck="false"></label>`;
 function etape(){
-  const st = G.etapes[G.i], e = st.e; G.repondu = false;
+  const st = G.etapes[G.i], x = st.x, e = x.e; G.repondu = false; G.mode = "";
   $("#prog").style.width = (G.i / G.etapes.length * 100) + "%";
+  $("#next").classList.remove("hidden");
   if (st.lire) {
-    $("#q").innerHTML = `<div class="qcard"><div class="tag">Nouveau repère : lis et retiens</div><div class="t">${e.txt}</div>
-      <div class="date">${e.label}</div><p>${e.ex}</p></div>`;
-    $("#next").textContent = "J’ai retenu →"; $("#next").focus();
+    $("#q").innerHTML = e
+      ? `<div class="qcard"><div class="tag">Nouveau repère : lis et retiens</div><div class="t">${e.txt}</div><div class="date">${e.label}</div><p>${e.ex}</p></div>`
+      : `<div class="qcard"><div class="tag">Nouvelle idée : lis et retiens · ${x.n.nom}</div><p>${x.n.def}</p><div class="t">${x.idee.titre}</div>
+         <div>Des exemples qui le prouvent :</div><ul>${x.idee.ex.map(y => `<li>${y.nom}</li>`).join("")}</ul></div>`;
+    $("#next").textContent = "J’ai retenu"; $("#next").focus();
     return;
   }
-  const champ = (id, txt) => `<label>${txt} <input id="${id}" inputmode="numeric" maxlength="4" autocomplete="off"></label>`;
-  $("#q").innerHTML = `<div class="qcard"><div class="tag">${e.period ? "Période" : "Événement"} · ${CHAP[e.c].titre}</div><div class="t">${e.txt}</div>
-    <div>${e.period ? champ("r0", "De") + champ("r1", "à") : champ("r0", "En quelle année ?")}</div><div id="fb" aria-live="polite"></div></div>`;
-  $("#next").textContent = "Valider"; $("#r0").focus();
+  if (e) {                                         // une date : on la tape
+    $("#q").innerHTML = `<div class="qcard"><div class="tag">${e.period ? "Période" : "Événement"} · ${CHAP[e.c].titre}</div><div class="t">${e.txt}</div>
+      <div>${e.period ? champ("r0", "De") + champ("r1", "à") : champ("r0", "En quelle année ?")}</div><div id="fb" aria-live="polite"></div></div>`;
+    $("#next").textContent = "Valider"; $("#r0").focus();
+  } else if (MV.cran(x.k) <= 1) {                  // une idée encore fragile : on reconnaît ce qu'un exemple prouve
+    G.mode = "choix"; G.exemple = pick(x.idee.ex);
+    $("#q").innerHTML = `<div class="qcard"><div class="tag">Qu’est-ce que ça prouve ? · ${x.n.nom}</div><div class="t">${G.exemple.nom}</div>
+      <div class="choix">${melange(x.n.idees).map(i => `<button data-k="${x.n.idees.indexOf(i)}">${i.titre}</button>`).join("")}</div><div id="fb" aria-live="polite"></div></div>`;
+    $("#next").classList.add("hidden"); $("#q .choix button").focus();
+  } else {                                         // une idée en bonne voie : on tape un exemple
+    G.mode = "clavier";
+    $("#q").innerHTML = `<div class="qcard"><div class="tag">Preuve à l’appui · ${x.n.nom}</div><div class="t">${x.idee.titre}</div>
+      <div>${champ("r0", "Donne un exemple :", true)}</div><div id="fb" aria-live="polite"></div></div>`;
+    $("#next").textContent = "Valider"; $("#r0").focus();
+  }
+}
+/* Enregistre la réponse et affiche la correction. detail : la bonne réponse et son explication. */
+function corrige(ok, clavier, detail){
+  const r = MV.noter(G.etapes[G.i].x.k, ok, clavier);
+  G.repondu = true; if (ok) G.ok++;
+  const cran = r.apres > r.avant ? `Ça monte : <b>${MV.NOMS[r.apres]}</b>.`
+    : r.apres < r.avant ? `Ça redescend : <b>${MV.NOMS[r.apres]}</b>. Tu le reverras à la prochaine piqûre de rappel.`
+    : ok ? `Ça reste <b>${MV.NOMS[r.apres]}</b> : retrouve-le un autre jour pour le faire monter.` : `Ça reste <b>${MV.NOMS[r.apres]}</b> : tu le reverras à la prochaine piqûre de rappel.`;
+  $("#fb").innerHTML = `<div class="fb ${ok ? "good" : "bad"}"><div class="v">${ok ? "✓ Exact" : "✗ Raté"}</div>${detail}<div>${cran}</div></div>`;
+  $("#next").classList.remove("hidden");
+  $("#next").textContent = G.i + 1 < G.etapes.length ? "Suivant" : "Terminer"; $("#next").focus();
 }
 function valider(){
-  const st = G.etapes[G.i], e = st.e, ins = [...document.querySelectorAll("#q input")], rep = ins.map(i => parseInt(i.value, 10));
+  const x = G.etapes[G.i].x, ins = [...document.querySelectorAll("#q input")];
+  if (G.mode === "clavier") {
+    if (!ins[0].value.trim()) { ins[0].focus(); return; }
+    const trouve = x.idee.ex.find(y => MV.reconnait(ins[0].value, y.cles));
+    ins[0].disabled = true;
+    return corrige(!!trouve, true, `<div>${trouve ? `<b>${trouve.nom}</b> prouve bien : ${x.idee.titre}.` : `Ce n’est pas un exemple attendu pour : <b>${x.idee.titre}</b>.`}</div>
+      <div>Les exemples possibles : ${x.idee.ex.map(y => y.nom).join(" ; ")}.</div>`);
+  }
+  const rep = ins.map(i => parseInt(i.value, 10));
   if (rep.some(isNaN)) { ins.find(i => isNaN(parseInt(i.value, 10))).focus(); return; }
-  const ok = juste(e, rep), r = MV.noter(e.k, ok, true);
-  G.repondu = true; if (ok) G.ok++;
   ins.forEach(i => i.disabled = true);
-  const cran = r.apres > r.avant ? `Ce repère monte : <b>${MV.NOMS[r.apres]}</b>.`
-    : r.apres < r.avant ? `Ce repère redescend : <b>${MV.NOMS[r.apres]}</b>. Il reviendra à la prochaine piqûre de rappel.`
-    : ok ? `Il reste <b>${MV.NOMS[r.apres]}</b> : retrouve-le un autre jour pour le faire monter.` : `Il reste <b>${MV.NOMS[r.apres]}</b> et reviendra à la prochaine piqûre de rappel.`;
-  $("#fb").innerHTML = `<div class="fb ${ok ? "good" : "bad"}"><div class="v">${ok ? "✔ Exact" : "✘ Raté"} : ${e.label}</div><div>${e.ex}</div><div>${cran}</div></div>`;
-  $("#next").textContent = G.i + 1 < G.etapes.length ? "Suivant →" : "Terminer"; $("#next").focus();
+  corrige(juste(x.e, rep), true, `<div><b>${x.e.label}</b></div><div>${x.e.ex}</div>`);
 }
+$("#q").addEventListener("click", ev => {            // « Qu'est-ce que ça prouve ? » : la réponse se donne en cliquant
+  const b = ev.target.closest(".choix button"); if (!b || !G || G.repondu) return;
+  // un exemple peut prouver plusieurs idées de la notion : toutes sont justes
+  const x = G.etapes[G.i].x, bons = x.n.idees.filter(i => i.ex.some(y => y.nom === G.exemple.nom)), ok = bons.includes(x.n.idees[+b.dataset.k]);
+  document.querySelectorAll("#q .choix button").forEach(c => { c.disabled = true; if (bons.includes(x.n.idees[+c.dataset.k])) { c.classList.add("right"); c.textContent = "✓ " + c.textContent; } });
+  if (!ok) { b.classList.add("wrong"); b.textContent = "✗ " + b.textContent; }
+  corrige(ok, false, `<div><b>${G.exemple.nom}</b> prouve : ${bons.map(i => i.titre).join(" ; ")}.</div>`);
+});
 function fin(msg){ G = null; $("#seance").classList.add("hidden"); $("#home").classList.remove("hidden"); render(); if (msg) $("#goInfo").textContent = msg; window.scrollTo(0, 0); }
 $("#go").addEventListener("click", start);
 $("#quit").addEventListener("click", () => fin());
@@ -314,6 +468,8 @@ $("#imp").addEventListener("change", async ev => {
 
 /* Chrono-Frise ouvert dans un autre onglet : la jauge se met à jour au retour. */
 window.addEventListener("focus", () => { if (!G) render(); });
+/* Sur ordinateur tout est déplié ; sur téléphone, les blocs du bas restent repliés. */
+if (matchMedia("(min-width: 701px)").matches) document.querySelectorAll("details.repli").forEach(d => d.open = true);
 render();
 </script>
 </body>
