@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repères</title>
+<title>Réviser mes leçons – histoire-géo · EMC</title>
 <style>
 /* Même charte que « Verbes irréguliers » : indigo d'interface, Nunito, menu en 3 étapes.
    Couleurs des matières : orange = histoire, vert = géographie, bleu = EMC. Couleurs des niveaux : 6e bleu, 5e violet, 4e prune, 3e rouge. */
@@ -769,7 +769,7 @@ function endDuel(w){
 /* ---------- écran d'accueil ---------- */
 const NOPT = [["10","10"], ["20","20"], ["all","Toutes"]];
 function header(){
-  return `<div class="head"><h1>🧭 Repères <span>histoire-géo · EMC</span></h1>
+  return `<div class="head"><h1>🧭 Réviser mes leçons <span>histoire-géo · EMC</span></h1>
   <div class="tools"><div class="switch" role="group" aria-label="Niveau">${Object.entries(NIVEAUX).map(([n, c]) => { const has = F.some(f => f.niv === n);
     return `<button class="${n === S.niv ? "on" : ""}" style="--c:${c}" data-act="niv" data-v="${n}" ${has ? "" : "disabled title=\"Bientôt\""}>${n}</button>`; }).join("")}</div>
   <button class="tog ${S.sons ? "on" : ""}" data-act="sons">${S.sons ? "🔔" : "🔕"} Sons</button></div></div>`;
@@ -990,7 +990,7 @@ function renderBilan(){
   <section class="panel"><h2>💾 Ma sauvegarde</h2>
     <div class="actions" style="justify-content:flex-start"><button class="btn" data-act="exp">⬇ Enregistrer ma progression</button><button class="btn" data-act="imp">⬆ Reprendre une sauvegarde</button>
     <input type="file" id="imp" accept=".json,application/json" hidden></div>
-    <p class="muted">Un seul fichier pour Repères, Mémoire vive et Chrono-Frise. Ta progression reste dans ce navigateur, sur cet ordinateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir, puis reprends-la la fois suivante. Rien n'est envoyé sur Internet.</p></section>`;
+    <p class="muted">Un seul fichier pour Réviser mes leçons, Mémoire vive et Chrono-Frise. Ta progression reste dans ce navigateur, sur cet ordinateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir, puis reprends-la la fois suivante. Rien n'est envoyé sur Internet.</p></section>`;
   try { window.scrollTo(0, 0); } catch(e) {}
 }
 app.addEventListener("change", async e => {
@@ -1002,7 +1002,7 @@ app.addEventListener("change", async e => {
     else if (window.MV && d && "mv" in d) { MV.importer(txt); S = load(); }
     else throw new Error("format");
     save(); renderBilan(); toast("Sauvegarde reprise.");
-  } catch(err) { toast("Ce fichier n'est pas une sauvegarde du jeu Repères : rien n'a été changé."); }
+  } catch(err) { toast("Ce fichier n'est pas une sauvegarde de Réviser mes leçons : rien n'a été changé."); }
 });
 
 /* ---------- fin de série, récapitulatif et code ---------- */
@@ -1089,7 +1089,7 @@ function renderFiche(){
     <p class="muted">Pour les questions de cours, c'est toujours la réponse qui est cachée.</p>
     <div class="row"><button class="btn" data-act="mix">🔀 Mélanger</button><button class="btn primary" data-act="copyfiche">📋 Copier le tableau</button><button class="btn" data-act="print">🖨️ Imprimer</button></div>
     <p class="muted">Le plus sûr : « Copier le tableau », puis coller dans un document (Docs, Word) pour l'imprimer. L'impression directe dépend de l'endroit où la page est intégrée.</p>
-    <div class="fiche" id="fiche"><h3>Repères — ${esc(G.label)}${mode === "cor" ? " — corrigé" : ""}</h3>
+    <div class="fiche" id="fiche"><h3>Réviser mes leçons — ${esc(G.label)}${mode === "cor" ? " — corrigé" : ""}</h3>
       <p>Nom : ……………………………… &nbsp; Classe : ………… &nbsp; Date : ………………</p>${blocs}</div></div>`;
 }
 
