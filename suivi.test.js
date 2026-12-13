@@ -62,7 +62,16 @@ assert.ok(!MV.reconnait("en 1930", ["1929"]), "pas de tolérance sur les nombres
 assert.ok(!MV.reconnait("", ["verdun"])); assert.ok(!MV.reconnait("je ne sais pas", ["gaz", "char"]));
 
 // les notions : chapitres connus, au moins 3 idées, clés uniques, chaque exemple reconnu par son propre nom
-vm.runInContext(fs.readFileSync(__dirname + "/notions-histoire.js", "utf8") + ";globalThis.NOTIONS=NOTIONS;globalThis.CHAP=CHAP;", ctx);
+vm.runInContext(fs.readFileSync(__dirname + "/notions-histoire.js", "utf8") + ";" + fs.readFileSync(__dirname + "/reperes-geographie.js", "utf8") + ";"
+  + fs.readFileSync(__dirname + "/notions-geographie.js", "utf8") + ";globalThis.NOTIONS=NOTIONS;globalThis.CHAP=CHAP;globalThis.CHAP_GEO=CHAP_GEO;globalThis.REPERES_GEO=REPERES_GEO;", ctx);
+// la géographie : ses chapitres rejoignent ceux de l'histoire pour les contrôles qui suivent
+ctx.CHAP_GEO.forEach(c => { assert.ok(!(c.id in ctx.CHAP), "chapitre en double : " + c.id); ctx.CHAP[c.id] = c; });
+const RG = ctx.REPERES_GEO;
+assert.strictEqual(new Set(RG.map(r => r.k)).size, RG.length, "deux repères de géographie ont la même question");
+RG.forEach(r => { assert.ok(r.c in ctx.CHAP, "chapitre inconnu : " + r.q); assert.ok(MV.reconnait(r.r, r.cles), "réponse non reconnue par elle-même : " + r.q); });
+ctx.CHAP_GEO.forEach(c => assert.ok(RG.some(r => r.c === c.id), "chapitre de géographie sans repère : " + c.id));
+assert.ok(MV.reconnait("marne-la-vallée", ["marne la vallee"]) && MV.reconnait("la part dieu", ["part dieu"]) && MV.reconnait("Saint-Denis", ["saint denis"]));
+assert.ok(!MV.reconnait("28", ["27"]), "le nombre d'États doit être exact");
 const N = ctx.NOTIONS, idees = N.flatMap(n => n.idees);
 // un exemple écrit dans plusieurs idées d'une notion doit l'être à l'identique (mêmes mots acceptés)
 N.forEach(n => { const vu = {}; n.idees.forEach(i => i.ex.forEach(y => {
@@ -72,6 +81,7 @@ const gt = N.find(n => n.nom === "La guerre totale"), indus = gt.idees.find(i =>
 ["La bataille de Verdun", "Les usines d’armement"].forEach(e => assert.ok(indus.ex.some(y => y.nom.startsWith(e)), e));
 assert.strictEqual(new Set([...idees.map(i => i.k), ...E.map(e => e.k)]).size, idees.length + E.length, "deux idées ont la même clé de suivi");
 assert.deepStrictEqual(Object.keys(ctx.CHAP).filter(c => c.startsWith("3-") && !N.some(n => n.c === c)), [], "chapitre de 3e sans notion");
+const NG = N.filter(n => n.c.startsWith("3-G")); console.log("OK : géographie, " + NG.length + " notions, " + NG.flatMap(n => n.idees).length + " idées, " + RG.length + " repères");
 N.forEach(n => { assert.ok(n.c in ctx.CHAP, "chapitre inconnu : " + n.nom); assert.ok(n.idees.length >= 3, "moins de 3 idées : " + n.nom);
   n.idees.forEach(i => { assert.ok(i.ex.length >= 1, "idée sans exemple : " + i.titre);
     i.ex.forEach(x => assert.ok(x.cles.length && MV.reconnait(x.nom, x.cles), "exemple non reconnu par son propre nom : " + x.nom)); }); });

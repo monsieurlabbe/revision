@@ -21,4 +21,11 @@ window.PROGRAMMATION_TXT = `
 3-8  | Enjeux et conflits après 1989 |
 3-10 | La Ve République |
 3-11 | Femmes et hommes dans la société (1950-1980) |
+3-G1 | Géographie – Les aires urbaines dans une France mondialisée |
+3-G2 | Géographie – Les espaces productifs et leurs évolutions |
+3-G3 | Géographie – Les espaces de faible densité |
+3-G4 | Géographie – Pourquoi et comment aménager le territoire ? |
+3-G5 | Géographie – Aménager les territoires ultramarins |
+3-G6 | Géographie – L’Union européenne, une union d’États |
+3-G7 | Géographie – La France et l’Union européenne dans le monde |
 `;

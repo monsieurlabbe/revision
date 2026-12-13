@@ -95,6 +95,9 @@ MÉMOIRE VIVE (histoire 3e, première version)
                         les élèves ne cochent plus : les chapitres s'ouvrent seuls à la date dite (mode d'emploi dans le fichier)
   polices/              Poppins (titres) et Open Sans (texte) du style Pêche, réduites aux caractères du français (licence SIL OFL)
   Style : celui du système « Pêche » de hglabbe.fr (couleurs écrites en dur en haut de memoire-vive.html)
+  GÉOGRAPHIE : memoire-vive.html?matiere=geo (onglet Géographie, même suivi, même sauvegarde)
+  reperes-geographie.js chapitres de géographie (3-G1 à 3-G7) et repères spatiaux à taper : REPERE(chapitre, question, "réponse=mots acceptés")
+  notions-geographie.js notions de géographie, même format que notions-histoire.js ; les exemples sont les études de cas
   La jauge porte sur les cartes « faciles » de 3e (2e champ à 1 dans reperes-histoire.js).
   Délais (en jours) : lignes ATTENTE et TENUE en haut de suivi.js.
   Attention : corriger le TEXTE d'une carte remet à zéro la progression des élèves sur cette carte.

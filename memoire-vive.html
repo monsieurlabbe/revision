@@ -114,7 +114,7 @@ details.panel[open]>summary::after{transform:rotate(180deg)}
 .qcard{text-align:center}
 .qcard .tag{font-family:var(--titres);font-size:.8125rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--histoire)}
 .qcard .t{font-family:var(--titres);font-size:1.5rem;font-weight:600;line-height:1.3;margin:.375rem 0 1rem}
-.qcard label{font-weight:600;display:inline-flex;align-items:center;gap:.375rem;margin:.25rem}
+.qcard label{font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.375rem;margin:.25rem;white-space:nowrap}
 .qcard input{font-size:1.375rem;font-weight:700;width:5.2em;min-height:48px;text-align:center;border:2px solid var(--encre-douce);border-radius:16px;padding:.375rem .5rem;background:var(--surface)}
 .qcard input:focus-visible{border-color:var(--encre)}
 .qcard input.long{width:min(100%,22em);font-size:1.125rem;text-align:left}
@@ -142,6 +142,12 @@ footer a{color:var(--encre)}
   .frise-v{display:block}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* onglet Géographie : la couleur de la matière passe au vert, le reste ne change pas */
+body.geo{--histoire:#1E7B40;--histoire-pale:#E4EFE8;--peche-vif:#A8D5B5;--c1:#A8D5B5;--c2:#1E7B40}
+.onglets{display:flex;gap:.5rem;margin:0 0 1rem}
+.onglets a{min-height:44px;display:inline-flex;align-items:center;padding:.5rem 1.25rem;border-radius:999px;font-family:var(--titres);font-weight:600;text-decoration:none;color:var(--encre);background:var(--surface);box-shadow:inset 0 0 0 2px var(--trait)}
+.onglets a[aria-current=page]{background:var(--encre);color:#fff;box-shadow:none}
+.frise-v.toujours{display:block}
 @media (forced-colors:active){.pe-btn,.chip,.pe-niv,.pe-mat-tag,.notion,.choix button,.bar,.dot,.cases i,.frise button{border:1px solid CanvasText}}
 </style>
 </head>
@@ -150,6 +156,7 @@ footer a{color:var(--encre)}
 <p class="sur"><span class="pe-niv">3e</span><span class="pe-mat-tag">Histoire</span></p>
 <h1>Mémoire vive</h1>
 <p class="intro">Tes repères et tes notions d’histoire, toute l’année.</p>
+<nav class="onglets" aria-label="Matière"><a href="memoire-vive.html" id="ongH">Histoire</a><a href="memoire-vive.html?matiere=geo" id="ongG">Géographie</a></nav>
 
 <!-- ============ ACCUEIL ============ -->
 <section id="home">
@@ -176,7 +183,7 @@ footer a{color:var(--encre)}
   </div>
 
   <details class="panel repli">
-    <summary>3. La frise de tes repères</summary>
+    <summary id="titreRep">3. La frise de tes repères</summary>
     <div class="fwrap"><div class="frise" id="frise"></div></div>
     <div class="fiche fiche-frise" id="fiche" aria-live="polite">Touche un repère de la frise pour le revoir.</div>
     <ul class="frise-v" id="friseV"></ul>
@@ -196,7 +203,7 @@ footer a{color:var(--encre)}
   <details class="panel repli">
     <summary>Pour t’entraîner autrement</summary>
     <div class="row">
-      <a class="pe-btn pe-btn-secondaire" href="chrono-frise.html">Chrono-Frise</a>
+      <a class="pe-btn pe-btn-secondaire" href="chrono-frise.html" id="lienCF">Chrono-Frise</a>
       <a class="pe-btn pe-btn-secondaire" href="index.html?niveau=3e">Cartes-éclair et QCM</a>
     </div>
     <p class="muted">Tes réussites dans Chrono-Frise et dans le jeu Repères (cartes-éclair exceptées) comptent ici, jusqu’à « En bonne voie ». Pour qu’un repère devienne « Solide », il faut taper sa date.</p>
@@ -230,31 +237,42 @@ footer a{color:var(--encre)}
 
 <script src="reperes-histoire.js"></script>
 <script src="notions-histoire.js"></script>
+<script src="reperes-geographie.js"></script>
+<script src="notions-geographie.js"></script>
 <script src="suivi.js"></script>
 <script src="programmation.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const NIV = "3e", DEBUT = 1914;
-const CHAPS = CHAPTERS.filter(c => c.niv === NIV);
+/* Une page, deux matières : memoire-vive.html = histoire, memoire-vive.html?matiere=geo = géographie (même suivi, même sauvegarde). */
+const GEO = new URLSearchParams(location.search).get("matiere") === "geo";
+const CHAPS = GEO ? [...CHAP_GEO] : CHAPTERS.filter(c => c.niv === NIV);
+if (GEO) {
+  document.body.classList.add("geo"); document.title = "Mémoire vive – Tes repères et tes notions de géographie, toute l’année";
+  $(".pe-mat-tag").textContent = "Géographie"; $(".intro").textContent = "Tes repères et tes notions de géographie, toute l’année.";
+  $("#titreRep").textContent = "3. Tes repères de géographie"; $(".fwrap").classList.add("hidden"); $("#fiche").classList.add("hidden"); $("#friseV").classList.add("toujours"); $("#lienCF").classList.add("hidden");
+  $("#lienCF").closest("details").querySelector(".muted").textContent = "Tes réussites dans le jeu Repères (cartes-éclair exceptées) comptent ici, jusqu’à « En bonne voie ». Pour qu’un repère devienne « Solide », il faut le taper.";
+}
+$(GEO ? "#ongG" : "#ongH").setAttribute("aria-current", "page");
 /* La programmation du professeur (programmation.js) : dès qu'un chapitre du niveau y a une date, c'est elle qui ouvre les chapitres,
    et ils sont présentés dans l'ordre où ils sont faits en classe. Sans aucune date, l'élève coche lui-même. */
 const PROG = MV.programmation(window.PROGRAMMATION_TXT), OUV = PROG.ouv;
 const IMPOSE = CHAPS.some(c => c.id in OUV);
-const RATES = [...PROG.rejets, ...Object.keys(OUV).filter(id => !CHAPTERS.some(c => c.id === id))];
+const RATES = [...PROG.rejets, ...Object.keys(OUV).filter(id => ![...CHAPTERS, ...CHAP_GEO].some(c => c.id === id))];
 CHAPS.sort((a, b) => (OUV[a.id] ?? Infinity) - (OUV[b.id] ?? Infinity));
 const ordre = Object.fromEntries(CHAPS.map((c, i) => [c.id, i]));
 /* La jauge porte sur les cartes « faciles » de Chrono-Frise : les essentiels. */
-const REP = EVENTS.filter(e => e.easy && e.c in ordre).sort((a, b) => ordre[a.c] - ordre[b.c] || a.f - b.f);
+const REP = GEO ? [] : EVENTS.filter(e => e.easy && e.c in ordre).sort((a, b) => ordre[a.c] - ordre[b.c] || a.f - b.f);
 /* Les notions : une case de la jauge par IDÉE. */
 const NOT = NOTIONS.filter(n => n.c in ordre).sort((a, b) => ordre[a.c] - ordre[b.c]);
 /* Tout ce qui se révise, dans l'ordre du programme (dans un chapitre : les dates, puis les idées). */
-const TOUT = [...REP.map(e => ({k: e.k, c: e.c, e})), ...NOT.flatMap(n => n.idees.map(idee => ({k: idee.k, c: n.c, n, idee})))]
+const TOUT = [...REP.map(e => ({k: e.k, c: e.c, e})), ...(GEO ? REPERES_GEO : []).map(g => ({k: g.k, c: g.c, g})), ...NOT.flatMap(n => n.idees.map(idee => ({k: idee.k, c: n.c, n, idee})))]
   .sort((a, b) => ordre[a.c] - ordre[b.c]);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const melange = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* chapitres cochés : simple confort, gardé dans le navigateur */
-const CLE_CHAP = "memoire-vive-chap";
+const CLE_CHAP = GEO ? "memoire-vive-chap-geo" : "memoire-vive-chap";
 let vus = new Set();
 if (IMPOSE) vus = new Set(CHAPS.filter(c => OUV[c.id] <= MV.jour()).map(c => c.id));
 else try { vus = new Set(JSON.parse(localStorage.getItem(CLE_CHAP)).filter(id => id in ordre)); } catch(e) {}
@@ -274,7 +292,7 @@ function render(){
   const A = actifs(), n = [0, 0, 0, 0];
   A.forEach(e => n[MV.cran(e.k)]++);
   $("#total").innerHTML = A.length
-    ? `<b>${A.length - n[0]}</b> sur ${A.length} dates et idées déjà rencontrées · <b>${n[3]}</b> solide${n[3] > 1 ? "s" : ""} aujourd’hui`
+    ? `<b>${A.length - n[0]}</b> sur ${A.length} ${GEO ? "repères" : "dates"} et idées déjà rencontrées · <b>${n[3]}</b> solide${n[3] > 1 ? "s" : ""} aujourd’hui`
     : IMPOSE ? "Aucun chapitre n’est encore ouvert." : "Coche au moins un chapitre pour commencer.";
   $("#bar").innerHTML = A.length ? [3, 2, 1].map(k => `<i class="k${k}" style="width:${n[k] / A.length * 100}%"></i>`).join("") : "";
   $("#bar").setAttribute("aria-label", MV.NOMS.map((nom, k) => `${nom} : ${n[k]}`).join(", "));
@@ -282,7 +300,7 @@ function render(){
   const s = seance();
   $("#go").disabled = !s.length;
   $("#goInfo").textContent = !A.length ? "" : s.length ? `${s.length} question${s.length > 1 ? "s" : ""} aujourd’hui` : "Rien à réactiver aujourd’hui : reviens demain, ou entraîne-toi autrement.";
-  renderFrise(A.filter(x => x.e).map(x => x.e));
+  if (GEO) renderReperesGeo(A.filter(x => x.g)); else renderFrise(A.filter(x => x.e).map(x => x.e));
   $("#notions").innerHTML = NOT.filter(n => vus.has(n.c)).map(n => `<button class="notion" data-n="${NOT.indexOf(n)}"><b>${n.nom}</b>
     <span class="cases">${n.idees.map(i => { const k = MV.cran(i.k); return `<i class="k${k}" title="${MV.NOMS[k]}">${k === 3 ? "✓" : ""}</i>`; }).join("")}</span></button>`).join("")
     || `<p class="muted">${IMPOSE ? "Les notions arrivent avec les chapitres." : "Coche un chapitre pour voir ses notions."}</p>`;
@@ -329,6 +347,12 @@ function couloirs(items, gap){
   const fins = [];
   items.sort((a, b) => a.x0 - b.x0).forEach(it => { let r = 0; while (fins[r] !== undefined && fins[r] > it.x0 - gap) r++; fins[r] = it.x1; it.r = r; });
   return fins.length;
+}
+/* géographie : la liste des repères, la réponse cachée tant qu'on n'ouvre pas */
+function renderReperesGeo(A){
+  $("#friseV").innerHTML = A.map(({g, k}) => { const c = MV.cran(k);
+    return `<li><span class="dot k${c}" aria-hidden="true">${c === 3 ? "✓" : ""}</span><details><summary>${g.q}<span class="visuel-cache"> : ${MV.NOMS[c]}</span></summary><p><b>${g.r}</b></p></details></li>`; }).join("")
+    || `<li class="muted">Les repères arrivent avec les chapitres.</li>`;
 }
 function renderFrise(A){
   const pos = y => (Math.min(y, NOW) - DEBUT) / (NOW - DEBUT) * 100;
@@ -385,6 +409,7 @@ function etape(){
   if (st.lire) {
     $("#q").innerHTML = e
       ? `<div class="qcard"><div class="tag">Nouveau repère : lis et retiens</div><div class="t">${e.txt}</div><div class="date">${e.label}</div><p>${e.ex}</p></div>`
+      : x.g ? `<div class="qcard"><div class="tag">Nouveau repère : lis et retiens</div><div class="t">${x.g.q}</div><div class="date">${x.g.r}</div></div>`
       : `<div class="qcard"><div class="tag">Nouvelle idée : lis et retiens · ${x.n.nom}</div><p>${x.n.def}</p><div class="t">${x.idee.titre}</div>
          <div>Des exemples qui le prouvent :</div><ul>${x.idee.ex.map(y => `<li>${y.nom}</li>`).join("")}</ul></div>`;
     $("#next").textContent = "J’ai retenu"; $("#next").focus();
@@ -393,6 +418,11 @@ function etape(){
   if (e) {                                         // une date : on la tape
     $("#q").innerHTML = `<div class="qcard"><div class="tag">${e.period ? "Période" : "Événement"} · ${CHAP[e.c].titre}</div><div class="t">${e.txt}</div>
       <div>${e.period ? champ("r0", "De") + champ("r1", "à") : champ("r0", "En quelle année ?")}</div><div id="fb" aria-live="polite"></div></div>`;
+    $("#next").textContent = "Valider"; $("#r0").focus();
+  } else if (x.g) {                                // un repère de géographie : on le tape
+    G.mode = "repere";
+    $("#q").innerHTML = `<div class="qcard"><div class="tag">Repère · ${CHAP_GEO.find(c => c.id === x.c).titre}</div><div class="t">${x.g.q}</div>
+      <div>${champ("r0", "Ta réponse :", true)}</div><div id="fb" aria-live="polite"></div></div>`;
     $("#next").textContent = "Valider"; $("#r0").focus();
   } else if (MV.cran(x.k) <= 1) {                  // une idée encore fragile : on reconnaît ce qu'un exemple prouve
     G.mode = "choix"; G.exemple = pick(x.idee.ex);
@@ -419,6 +449,11 @@ function corrige(ok, clavier, detail){
 }
 function valider(){
   const x = G.etapes[G.i].x, ins = [...document.querySelectorAll("#q input")];
+  if (G.mode === "repere") {
+    if (!ins[0].value.trim()) { ins[0].focus(); return; }
+    ins[0].disabled = true;
+    return corrige(MV.reconnait(ins[0].value, x.g.cles), true, `<div>${x.g.q} : <b>${x.g.r}</b>.</div>`);
+  }
   if (G.mode === "clavier") {
     if (!ins[0].value.trim()) { ins[0].focus(); return; }
     const trouve = x.idee.ex.find(y => MV.reconnait(ins[0].value, y.cles));
