@@ -101,6 +101,12 @@ button,input{font:inherit;color:inherit}
 .motform input{flex:1;min-width:0;font:inherit;font-size:1.15rem;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .motform input:focus{outline:none;border-color:var(--accent)}
 .motform input.good{border-color:var(--ok)}.motform input.bad{border-color:var(--ko)}
+.bil{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);margin:6px 0}
+.bil i{display:block;height:100%}.bil .a{background:var(--ok)}.bil .c{background:#f59e0b}.bil .e{background:var(--ko)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.9rem;color:var(--muted)}.leg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+details.chb{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}details.chb summary{cursor:pointer;font-weight:900}
+.part{border-top:1px dashed var(--line);padding:10px 0 4px}.part:first-of-type{border-top:0}
+.ko-list{margin:4px 0 6px;padding-left:1.2em;color:var(--ko)}.ko-list li{margin:2px 0}
 .hint{background:var(--accent-2);border-radius:12px;padding:9px 12px;font-size:.97rem;text-align:left}
 .flip{perspective:1200px;max-width:480px;height:300px;margin:0 auto;cursor:pointer}
 .flip .inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
@@ -312,11 +318,11 @@ async function demarrer(){
 /* ---------- état (mémorisé dans le navigateur de l'élève) ---------- */
 const LS_KEY = "reperes-hglabbe-v1";
 const chapsOf = niv => CHAPS.filter(c => c.niv === niv && F.some(f => f.ck === c.ck));
-function load(){
+function load(raw){
   const d = {niv:"", sel:{}, src:{}, off:{}, brevet:false, types:Object.keys(TYPES), errs:{}, streak:{}, best:{}, sons:true, mode:"flash",
     opts:{n:"10", front:"recto", sens:"mix", duree:"60", but:"5", fiche:"hasard", equipes:"0", tq:"0", noms:[]}};
   let s = null;
-  try { s = JSON.parse(localStorage.getItem(LS_KEY)); } catch(e) {}
+  try { s = JSON.parse(raw != null ? raw : localStorage.getItem(LS_KEY)); } catch(e) {}
   if (s && typeof s === "object") {
     ["niv","sons","mode","brevet"].forEach(k => { if (k in s) d[k] = s[k]; });
     if (Array.isArray(s.types)) d.types = s.types.filter(t => TYPES[t]);
@@ -810,6 +816,7 @@ function renderHome(){
   <section class="panel"><h2>1. Je choisis mes fiches (${esc(niv)})</h2>${parMat}
     <div class="chips" style="margin-top:10px"><button class="chip" style="--c:#475569" data-act="all">Tous les chapitres</button>
     <button class="chip ${src === "star" ? "on" : ""}" style="--c:#a35207" data-act="star" ${ne || src === "star" ? "" : "disabled"}>⭐ Mes fiches à revoir <small>(${ne})</small></button>
+    <button class="chip" style="--c:#4f46e5" data-act="bilan">📊 Mon bilan</button>
     ${hasBrevet() ? `<button class="chip ${S.brevet ? "on" : ""}" style="--c:#0f766e" data-act="brevet" aria-pressed="${S.brevet}">🎓 Spécial brevet</button>` : ""}</div>
     ${partsHTML}
     <div class="row">${Object.entries(TYPES).map(([t, T]) => `<button class="tog ${S.types.includes(t) ? "on" : ""}" data-act="type" data-v="${t}" aria-pressed="${S.types.includes(t)}">${T.ico} ${T.nom}</button>`).join("")}</div>
@@ -930,6 +937,57 @@ function render(){
   if (G.answered && !auto) try { document.getElementById("nextBtn").focus({preventScroll:true}); } catch(e) {}
 }
 
+/* ---------- mon bilan : où j'en suis, chapitre par chapitre et partie par partie ---------- */
+// état d'une fiche : a = acquise (2 réussites de suite), e = à revoir (ratée), c = commencée, n = jamais vue en QCM/jeux
+const etat = f => S.errs[f.id] > 0 ? "e" : acquis(f) ? "a" : f.id in S.streak ? "c" : "n";
+function compte(fs){ const k = {a:0, c:0, e:0, n:0}; fs.forEach(f => k[etat(f)]++); return k; }
+function barre(k, n){ return `<div class="bil" role="img" aria-label="${k.a} acquises, ${k.c} commencées, ${k.e} à revoir, ${k.n} jamais vues">${["a", "c", "e"].map(x => k[x] ? `<i class="${x}" style="width:${k[x] / n * 100}%"></i>` : "").join("")}</div>`; }
+const chiffres = (k, n) => `${k.a} / ${n} acquise${k.a > 1 ? "s" : ""}${k.e ? ` · <b style="color:var(--ko)">${k.e} à revoir</b>` : ""}${k.c ? ` · ${k.c} commencée${k.c > 1 ? "s" : ""}` : ""}${k.n ? ` · ${k.n} jamais vue${k.n > 1 ? "s" : ""}` : ""}`;
+const nomFiche = f => f.type === "question" ? f.recto : `${TYPES[f.type].ico} ${f.recto}`;
+function renderBilan(){
+  stopTimer(); G = null;
+  const niv = S.niv, tout = F.filter(f => f.niv === niv), K = compte(tout);
+  const parts = [];
+  chapsOf(niv).forEach(c => [...new Set(tout.filter(f => f.ck === c.ck).map(f => f.partie))].forEach(p => {
+    const fs = tout.filter(f => f.ck === c.ck && f.partie === p); parts.push({c, p, fs, k:compte(fs)}); }));
+  // priorité : les parties avec le plus d'erreurs, puis les parties commencées les moins acquises
+  const prio = parts.filter(x => x.k.e || (x.k.c && x.k.a < x.fs.length))
+    .sort((x, y) => y.k.e - x.k.e || x.k.a / x.fs.length - y.k.a / y.fs.length).slice(0, 3);
+  const go = (ck, p) => `<button class="btn" data-act="travail" data-v="${esc(JSON.stringify([ck, p]))}">▶ Travailler ${p == null ? "ce chapitre" : "cette partie"}</button>`;
+  const prioHTML = prio.length ? `<section class="panel"><h2>🎯 À travailler en priorité</h2>${prio.map(x => `<div class="part"><b>${esc(x.c.chap)}</b> · ${esc(x.p === REP ? "Repères" : x.p)}
+      ${barre(x.k, x.fs.length)}<div class="muted">${chiffres(x.k, x.fs.length)}</div>
+      ${x.k.e ? `<ul class="ko-list">${x.fs.filter(f => etat(f) === "e").map(f => `<li>${esc(nomFiche(f))}</li>`).join("")}</ul>` : ""}${go(x.c.ck, x.p)}</div>`).join("")}</section>`
+    : `<section class="panel"><h2>🎯 À travailler en priorité</h2><p class="muted">${K.a + K.c + K.e ? "Aucune erreur en cours : bravo ! Continue avec les fiches jamais vues." : "Tu n'as encore rien travaillé en QCM ou en jeu à ce niveau : lance une activité et ton bilan se remplira."}</p></section>`;
+  const chHTML = chapsOf(niv).map(c => {
+    const ps = parts.filter(x => x.c.ck === c.ck), fs = ps.flatMap(x => x.fs), k = compte(fs);
+    return `<details class="chb" ${k.e ? "open" : ""}><summary>${esc(c.chap)} ${medal(k.a, fs.length)}</summary>
+      ${barre(k, fs.length)}<div class="muted">${chiffres(k, fs.length)}</div>
+      <div class="actions" style="justify-content:flex-start">${go(c.ck, null)}${k.e ? `<button class="btn kob" data-act="erreurs" data-v="${esc(c.ck)}">⭐ ${k.e > 1 ? `Revoir mes ${k.e} erreurs` : "Revoir mon erreur"}</button>` : ""}</div>
+      ${ps.map(x => `<div class="part"><b>${esc(x.p === REP ? "📌 Repères (dates, notions, personnages, lieux)" : x.p)}</b>${barre(x.k, x.fs.length)}<div class="muted">${chiffres(x.k, x.fs.length)}</div>
+        ${x.k.e ? `<ul class="ko-list">${x.fs.filter(f => etat(f) === "e").map(f => `<li>${esc(nomFiche(f))}</li>`).join("")}</ul>` : ""}</div>`).join("")}</details>`;
+  }).join("");
+  app.innerHTML = header() + `<div class="topbar"><button class="ghost" data-act="menu">← Menu</button></div>
+  <section class="panel"><h2>📊 Mon bilan (${esc(niv)})</h2>${barre(K, tout.length)}<p style="margin:.3em 0">${chiffres(K, tout.length)}</p>
+    <div class="leg"><span><b style="background:var(--ok)"></b>acquise : 2 bonnes réponses de suite</span><span><b style="background:#f59e0b"></b>commencée</span><span><b style="background:var(--ko)"></b>à revoir : ratée</span><span><b style="background:var(--line)"></b>jamais vue</span></div>
+    <p class="muted">Compte : QCM, Trouve le mot, Qui suis-je, Avant ou après, Quel siècle, période, Définition ↔ notion, Défi chrono, Survie. Les cartes-éclair ne comptent pas (tu t'évalues toi-même).</p></section>
+  ${prioHTML}
+  <section class="panel"><h2>Chapitre par chapitre</h2>${chHTML}</section>
+  <section class="panel"><h2>💾 Ma sauvegarde</h2>
+    <div class="actions" style="justify-content:flex-start"><button class="btn" data-act="exp">⬇ Enregistrer ma progression</button><button class="btn" data-act="imp">⬆ Reprendre une sauvegarde</button>
+    <input type="file" id="imp" accept=".json,application/json" hidden></div>
+    <p class="muted">Ta progression reste dans ce navigateur, sur cet ordinateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir, puis reprends-la la fois suivante. Rien n'est envoyé sur Internet.</p></section>`;
+  try { window.scrollTo(0, 0); } catch(e) {}
+}
+app.addEventListener("change", async e => {
+  if (e.target.id !== "imp") return;
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const txt = await file.text(), d = JSON.parse(txt);
+    if (!d || typeof d.errs !== "object" || typeof d.streak !== "object") throw new Error("format");
+    S = load(txt); save(); renderBilan(); toast("Sauvegarde reprise.");
+  } catch(err) { toast("Ce fichier n'est pas une sauvegarde du jeu Repères : rien n'a été changé."); }
+});
+
 /* ---------- fin de série, récapitulatif et code ---------- */
 // shortcut: code calculé dans la page, donc falsifiable par un élève qui lit le code source ; une vraie preuve demanderait un serveur.
 function hash(s){
@@ -1037,6 +1095,17 @@ const ACT = {
   opt: b => { S.opts[b.dataset.k] = b.dataset.v; save(); if (G && G.mode === "fiche") renderFiche(); else renderHome(); },
   start: () => start(S.mode),
   menu: () => renderHome(),
+  bilan: () => renderBilan(),
+  travail: b => { const [ck, p] = JSON.parse(b.dataset.v), fs = F.filter(f => f.ck === ck && (p == null || f.partie === p));
+    start(fs.length > 1 ? "qcm" : "flash", fs, true, S.niv + " · " + (p == null ? fs[0].chap : p)); },
+  erreurs: b => { const fs = F.filter(f => f.ck === b.dataset.v && S.errs[f.id] > 0); start(fs.length > 1 ? "qcm" : "flash", fs, true, S.niv + " · erreurs · " + fs[0].chap); },
+  exp: () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:"application/json"}));
+    a.download = "reperes-progression.json"; a.click(); URL.revokeObjectURL(a.href);
+    toast("Fichier « reperes-progression.json » enregistré : garde-le sur ta clé ou ton espace personnel.");
+  },
+  imp: () => document.getElementById("imp").click(), // un champ fichier masqué ne prend pas le focus : le bouton le remplace
   replay: () => LAST && start(LAST.mode, LAST.misses, true, "Repères à retravailler"),
   restart: () => LAST && start(LAST.mode, LAST.pool, false, LAST.label),
   flip: () => flip(),
