@@ -316,12 +316,13 @@ async function demarrer(){
     lines(window.PERIODES_TXT).forEach(p => { const [niv, nom, txt, quand] = p, t = lireQuand(quand);
       if (t && NIVEAUX[niv]) PERIODES.push({niv, nom, txt, debut:t.debut, fin:t.fin}); else WARN.push(`période illisible : « ${p.join(" | ")} »`); });
   } catch(e) { WARN.push("fichier chapitres/periodes.js introuvable"); }
-  // tous en même temps : le navigateur exécute un fichier puis déclenche son « load » avant d'exécuter le suivant,
-  // donc window.CHAPITRE lu dans onload est bien celui du fichier qui vient d'être exécuté
+  // tous en même temps : chaque fichier range son chapitre sous son id dès qu'il s'exécute,
+  // quel que soit l'ordre d'arrivée (certains navigateurs exécutent plusieurs fichiers avant les « load »)
+  const RECUS = {};
+  Object.defineProperty(window, "CHAPITRE", {configurable:true, get: () => null, set: C => { if (C && C.id) RECUS[C.id] = C; }});
   const chapitres = await Promise.all((window.LISTE_CHAPITRES || []).map(c => new Promise(ok => {
     const s = document.createElement("script"); s.src = "chapitres/" + c.id + ".js";
-    s.onload = () => { const C = window.CHAPITRE; window.CHAPITRE = null;
-      if (C && C.id === c.id) ok(C); else { WARN.push(`chapitres/${c.id}.js : window.CHAPITRE absent ou id différent du nom du fichier`); ok(null); } };
+    s.onload = () => { if (RECUS[c.id]) ok(RECUS[c.id]); else { WARN.push(`chapitres/${c.id}.js : window.CHAPITRE absent ou id différent du nom du fichier`); ok(null); } };
     s.onerror = () => { WARN.push(`fichier introuvable : chapitres/${c.id}.js`); ok(null); };
     document.head.appendChild(s);
   })));
