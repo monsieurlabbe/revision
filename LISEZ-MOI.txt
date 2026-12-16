@@ -18,7 +18,8 @@ ADRESSES (à intégrer dans Google Sites « Par URL », cadre d'environ 900 px d
   Les anciennes adresses du moteur de révision marchent toujours.
 
 CE QUE FAIT LE JEU
-  1. L'élève choisit son niveau, puis ses chapitres (et, s'il n'en a coché qu'un, les parties).
+  1. L'élève choisit son niveau, puis son chapitre (un seul en 6e, 5e et 4e ; plusieurs en 3e : ligne « multi » dans index.html).
+     Les parties et les types de fiches sont rangés dans « Affiner ma sélection ».
      Boutons « ⭐ Mes fiches à revoir » et, en 3e, « 🎓 Spécial brevet ».
   2. Il choisit une activité :
      J'apprends   : cartes-éclair, liste et fiche à trous (à imprimer ou à copier)
@@ -99,6 +100,9 @@ DUEL
 DONNÉES DES ÉLÈVES
   Rien n'est envoyé. La progression (fiches acquises, à revoir, records) reste dans le
   navigateur de l'élève. Le nom tapé pour le récapitulatif n'est jamais enregistré.
+
+STYLE
+  Charte « Pêche » du site (polices du dossier polices/), sans emojis sauf les cœurs de Survie.
 
 COULEURS
   Niveaux : 6e bleu ciel · 5e violet · 4e prune · 3e rouge (ligne NIVEAUX dans index.html)
