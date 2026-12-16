@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Réviser mes leçons – histoire-géo · EMC</title>
 <style>
-/* Même charte que « Verbes irréguliers » : indigo d'interface, Nunito, menu en 3 étapes.
+@font-face{font-family:Poppins;src:url(polices/Poppins-Bold.woff) format("woff");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Open Sans";src:url(polices/OpenSans.woff) format("woff");font-weight:300 800;font-display:swap}
+/* Charte « Pêche » de hglabbe.fr (comme memoire-vive.html) : encre sombre pour l'interface, Poppins pour les titres, Open Sans pour le texte.
    Couleurs des matières : orange = histoire, vert = géographie, bleu = EMC. Couleurs des niveaux : 6e bleu, 5e violet, 4e prune, 3e rouge. */
-:root{color-scheme:light dark;
-  --bg:light-dark(#f4f5fb,#14161d);--card:light-dark(#ffffff,#1d2029);--ink:light-dark(#1e2433,#eef0f6);
-  --muted:light-dark(#5f6878,#a3aabb);--line:light-dark(#e1e4ec,#323644);
-  --accent:light-dark(#4f46e5,#8b85ff);--accent-2:light-dark(#eef0ff,#262a45);--on-accent:#fff;
-  --ok:light-dark(#15803d,#4ade80);--ok-bg:light-dark(#dcfce7,#14301f);
-  --ko:light-dark(#b91c1c,#f87171);--ko-bg:light-dark(#fee2e2,#3a1b1b);
-  --warn:light-dark(#a35207,#fbbf24);--warn-bg:light-dark(#fef3c7,#3a2e12)}
+:root{color-scheme:light;
+  --bg:#FBF7F2;--card:#FFFFFF;--ink:#2B2540;--muted:#6B6580;--line:#EFE8E1;--douce:#F6F1EC;
+  --accent:#2B2540;--accent-2:#F2EDE8;--on-accent:#fff;
+  --ok:#17663A;--ok-bg:#E5F2EA;--ko:#A61B1B;--ko-bg:#FBE6E4;--warn:#B8500A;--warn-bg:#F6EAE2;
+  --ombre:0 10px 30px rgba(43,37,64,.06);--titres:Poppins,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{font:16px/1.45 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
+body{font:16px/1.55 "Open Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
 button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .wrap{max-width:940px;margin:0 auto;padding:16px}
@@ -102,7 +102,7 @@ button,input{font:inherit;color:inherit}
 .motform input:focus{outline:none;border-color:var(--accent)}
 .motform input.good{border-color:var(--ok)}.motform input.bad{border-color:var(--ko)}
 .texte{font-size:1.12rem;line-height:1.9;margin:6px 0 14px}
-.texte mark{background:light-dark(#fef3c7,#3b2f12);color:inherit;border-radius:6px;padding:1px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.texte mark{background:#FFF1DE;color:inherit;border-radius:6px;padding:1px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .texte mark.good{background:var(--ok-bg)}.texte mark.bad{background:var(--ko-bg)}
 .texte sup{font-weight:900;font-size:.8rem;margin-left:2px}
 .texte mark{transition:opacity .25s}.texte mark.fade{opacity:0}.texte mark.mot{font-weight:800;cursor:pointer}
@@ -206,6 +206,67 @@ details.prof summary{cursor:pointer;font-weight:900;min-height:32px}
   #fiche,#fiche *{visibility:visible}
   #fiche{position:absolute;left:0;top:0;width:100%;padding:0}
 }
+
+/* ---------- Pêche : moins de couleurs, moins de cadres ---------- */
+.wrap{max-width:900px;padding:24px 16px}
+.head{align-items:flex-end;margin-bottom:20px}
+.head .sur{margin:0;color:var(--muted);font-weight:600;font-size:.9rem}
+.head h1{font-family:var(--titres);font-weight:600;font-size:clamp(1.7rem,4vw,2.3rem);letter-spacing:0;line-height:1.15}
+.switch{border:0;background:var(--accent-2);padding:4px}
+.switch button{font-family:var(--titres);font-weight:600;color:var(--ink)}
+.switch button.on{color:#fff}
+.tog{border:0;background:var(--douce);color:var(--muted);font-weight:600}
+.tog.on{background:var(--ink);color:#fff}
+.panel{border:0;border-radius:28px;box-shadow:var(--ombre);padding:22px 24px;margin-bottom:16px}
+.panel h2,details.prof summary{font-family:var(--titres);font-weight:600;font-size:1.2rem;margin-bottom:14px}
+.mat{font-family:var(--titres);font-weight:600;font-size:.85rem;margin:16px 0 8px;color:var(--muted)}
+.mat:first-child{margin-top:0}
+.chip{border:0;background:color-mix(in srgb,var(--c) 11%,#fff);color:var(--ink);font-weight:600;min-height:44px;padding:9px 16px}
+.chip.on{background:var(--c);color:#fff}
+.chip small{font-weight:400;opacity:.75;margin-left:2px}
+.liens{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px}
+.lien{border:0;background:none;padding:6px 0;cursor:pointer;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px;text-decoration-thickness:2px;min-height:40px}
+.lien:hover:not(:disabled),.lien.on{text-decoration-color:var(--ink)}
+.lien:disabled{color:var(--muted);text-decoration:none;cursor:default}
+details.affiner{margin-top:14px;border-top:2px solid var(--douce);padding-top:12px}
+details.affiner summary{cursor:pointer;font-weight:600;color:var(--muted);min-height:32px}
+.group{font-family:var(--titres);font-weight:600;color:var(--muted);font-size:.85rem;margin:16px 0 8px}
+.modes{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.mode{border:0;background:var(--douce);border-radius:18px;padding:14px 16px;transition:background .15s}
+.mode:hover{transform:none;background:var(--accent-2)}
+.mode.on{background:var(--ink);color:#fff}
+.mode.on span{color:rgba(255,255,255,.8)}
+.mode b{font-family:var(--titres);font-weight:600;margin:0 0 2px}
+.optrow>label{font-weight:600}
+.seg{border:0;background:var(--douce);border-radius:999px;padding:3px}
+.seg button{border:0;border-radius:999px;font-weight:600;padding:7px 14px}
+.seg button.on{background:var(--ink)}
+.go,.btn,.ghost{font-family:var(--titres);font-weight:600}
+.go{border-radius:999px;font-size:1.1rem;margin-top:16px}
+.go:hover{filter:none;background:#3d3656}
+.btn{border:0;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);padding:10px 20px}
+.btn:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.primary{box-shadow:none}
+.btn.kob{box-shadow:inset 0 0 0 2px var(--warn)}
+.pill{border:0;background:var(--accent-2);font-weight:600}
+.bar{height:8px}
+.qcard{border:0;border-top:6px solid var(--c);border-radius:24px;box-shadow:var(--ombre)}
+.qword{font-family:var(--titres);font-weight:600}
+.qtext{font-weight:600}
+.tag{font-weight:600;background:none;color:var(--c);padding:0;top:12px;right:16px;font-size:.8rem}
+.choice{border:0;box-shadow:inset 0 0 0 2px var(--line);border-radius:18px;font-weight:600;transition:box-shadow .12s}
+.choice:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--ink);transform:none}
+.choice.good{box-shadow:inset 0 0 0 2px var(--ok)}.choice.bad{box-shadow:inset 0 0 0 2px var(--ko)}
+.choice.long{font-weight:600}
+.fb{font-weight:600;border-radius:18px}
+.face{border:0;border-top:6px solid var(--c);border-radius:24px;box-shadow:var(--ombre)}
+.big:empty{display:none}
+.endscore{font-family:var(--titres);font-weight:600}
+.note{font-weight:600}
+details.chb{border:0;background:var(--douce);border-radius:18px}
+details.chb summary{font-weight:600}
+.dside{border-width:0;box-shadow:inset 0 0 0 2px var(--p)}
+.motform input,.trou input,.inrow input,.search,textarea,.txt{border-radius:14px}
 </style>
 </head>
 <body>
@@ -215,7 +276,7 @@ details.prof summary{cursor:pointer;font-weight:900;min-height:32px}
 
 <script>
 /* si une erreur de frappe dans les fiches casse le script, on le dit au lieu de rester sur « Chargement » */
-window.onerror = function(m, s, l){ var a = document.getElementById("app"); if (a && a.textContent.indexOf("Chargement") === 0) a.textContent = "⚠️ Erreur dans le code, ligne " + l + " : " + m; };
+window.onerror = function(m, s, l){ var a = document.getElementById("app"); if (a && a.textContent.indexOf("Chargement") === 0) a.textContent = "Erreur dans le code, ligne " + l + " : " + m; };
 </script>
 <script>
 {
@@ -231,17 +292,18 @@ window.onerror = function(m, s, l){ var a = document.getElementById("app"); if (
    - chapitres/periodes.js   : les grandes périodes de « Range dans la bonne période »
    ===================================================================== */
 
+const VIES = "\u2764\uFE0F", MORT = "\u{1F5A4}"; // les cœurs de Survie : seuls emojis gardés
 const NIVEAUX = {"6e":"#0284c7", "5e":"#7c3aed", "4e":"#b5179e", "3e":"#dc2626"};
 const MATIERES = {H:{nom:"Histoire", c:"#c2410c"}, G:{nom:"Géographie", c:"#15803d"}, EMC:{nom:"EMC", c:"#1d4ed8"}};
 const MAT_CODE = {"Histoire":"H", "Géographie":"G", "EMC":"EMC"};
 const TYPES = {
-  question:   {nom:"Questions de cours", ico:"❓", r:"Question",   v:"Réponse"},
-  date:       {nom:"Dates",       ico:"📅", r:"Date",       v:"Événement"},
-  notion:     {nom:"Notions",     ico:"💡", r:"Notion",     v:"Définition"},
-  personnage: {nom:"Personnages", ico:"👤", r:"Personnage", v:"Qui est-ce ?"},
-  lieu:       {nom:"Lieux",       ico:"📍", r:"Lieu",       v:"Description"}
+  question:   {nom:"Questions de cours", ico:"", r:"Question",   v:"Réponse"},
+  date:       {nom:"Dates",       ico:"", r:"Date",       v:"Événement"},
+  notion:     {nom:"Notions",     ico:"", r:"Notion",     v:"Définition"},
+  personnage: {nom:"Personnages", ico:"", r:"Personnage", v:"Qui est-ce ?"},
+  lieu:       {nom:"Lieux",       ico:"", r:"Lieu",       v:"Description"}
 };
-const REP = "📌 Repères (dates, notions, personnages, lieux)"; // « partie » des fiches écrites dans reperes
+const REP = "Repères (dates, notions, personnages, lieux)"; // « partie » des fiches écrites dans reperes
 
 /* ---------- outils ---------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -313,7 +375,7 @@ function charger(src){
 }
 async function demarrer(){
   try { await charger("chapitres/liste.js"); }
-  catch(e) { app.textContent = "⚠️ Impossible de charger chapitres/liste.js : vérifie que le dossier chapitres est bien à côté de index.html."; return; }
+  catch(e) { app.textContent = "Impossible de charger chapitres/liste.js : vérifie que le dossier chapitres est bien à côté de index.html."; return; }
   try {
     await charger("chapitres/periodes.js");
     lines(window.PERIODES_TXT).forEach(p => { const [niv, nom, txt, quand] = p, t = lireQuand(quand);
@@ -372,7 +434,7 @@ function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(
 let NOM = ""; // le nom de l'élève n'est jamais enregistré : les ordinateurs sont partagés
 
 let G = null, LAST = null;
-const UI = {prof:false, reset:false};
+const UI = {prof:false, reset:false, affiner:false};
 const app = document.getElementById("app");
 
 let toastT;
@@ -415,6 +477,7 @@ const apart = (a, b) => a.fin < b.debut || b.fin < a.debut;
 const partner = (f, pool) => { const o = pool.filter(x => isDate(x) && x !== f && apart(x, f)); return o.length ? pick(o) : null; };
 
 /* ---------- sélection, progression, révision espacée ---------- */
+const multi = n => n === "3e"; // en 3e, on révise plusieurs chapitres à la fois (brevet)
 const hasBrevet = () => F.some(f => f.niv === S.niv && f.dnb);
 const brevetOn = () => S.brevet && hasBrevet();
 function getPool(){
@@ -440,7 +503,7 @@ function markResult(f, ok){
   if (LIENS[k] && window.MV) MV.noter(LIENS[k], ok, false); // compte aussi dans Mémoire vive (sans clavier : jusqu'à « En bonne voie »)
 }
 const acquis = f => (S.streak[f.id] || 0) >= 2;
-const medal = (a, n) => { const r = n ? a / n : 0; return r >= 1 ? "🥇" : r >= .75 ? "🥈" : r >= .5 ? "🥉" : ""; };
+const medal = (a, n) => { const r = n ? a / n : 0; return r >= 1 ? "" : r >= .75 ? "" : r >= .5 ? "" : ""; };
 /* révision espacée : un repère raté ou jamais vu sort plus souvent qu'un repère déjà su */
 function weight(f){
   const e = S.errs[f.id] || 0, s = S.streak[f.id];
@@ -551,23 +614,23 @@ function makeMix(f){
 
 /* ---------- les activités ---------- */
 const MODES = [
-  {k:"flash",   g:0, em:"🃏", t:"Cartes-éclair",          d:"Je retourne la carte et je vérifie si je savais.", min:1},
-  {k:"list",    g:0, em:"📋", t:"Liste et fiche",         d:"Je consulte, je cherche, j'imprime une fiche à trous.", min:1},
-  {k:"qcm",     g:1, em:"✅", t:"QCM",                    d:"Je choisis la bonne réponse parmi quatre.", min:2},
-  {k:"texte",   g:1, em:"📝", t:"Le mot juste",           d:"Je lis des définitions, seules ou dans un texte, et je tape le mot.", min:1, keep:f => f.type === "notion" || TEXTES.some(t => t.ck === f.ck), why:"il faut un texte ou au moins 2 notions"},
-  {k:"temps",   g:1, em:"⏳", t:"Situer dans le temps",   d:"Avant ou après, quel siècle, quelle période : je place les événements.", min:2, why:"il faut au moins deux dates"},
-  {k:"qui",     g:1, em:"🕵️", t:"Qui suis-je ?",          d:"Je devine avec le moins d'indices possible.", min:2, keep:f => f.clues.length > 0, why:"il faut des personnages ou des lieux avec indices"},
+  {k:"flash",   g:0, em:"", t:"Cartes-éclair",          d:"Je retourne la carte et je vérifie si je savais.", min:1},
+  {k:"list",    g:0, em:"", t:"Liste et fiche",         d:"Je consulte, je cherche, j'imprime une fiche à trous.", min:1},
+  {k:"qcm",     g:1, em:"", t:"QCM",                    d:"Je choisis la bonne réponse parmi quatre.", min:2},
+  {k:"texte",   g:1, em:"", t:"Le mot juste",           d:"Je lis des définitions, seules ou dans un texte, et je tape le mot.", min:1, keep:f => f.type === "notion" || TEXTES.some(t => t.ck === f.ck), why:"il faut un texte ou au moins 2 notions"},
+  {k:"temps",   g:1, em:"", t:"Situer dans le temps",   d:"Avant ou après, quel siècle, quelle période : je place les événements.", min:2, why:"il faut au moins deux dates"},
+  {k:"qui",     g:1, em:"", t:"Qui suis-je ?",          d:"Je devine avec le moins d'indices possible.", min:2, keep:f => f.clues.length > 0, why:"il faut des personnages ou des lieux avec indices"},
   // anciennes activités, regroupées ci-dessus : cachées du menu, gardées pour le moteur
   {k:"mot",     cache:1, g:1, em:"⌨️", t:"Le mot juste",  d:"", min:2, keep:f => f.type === "notion", why:"il faut au moins 2 notions"},
-  {k:"defn",    cache:1, g:1, em:"🔗", t:"Définition ↔ notion", d:"", min:3, keep:f => f.type === "notion", why:"il faut au moins 3 notions"},
-  {k:"avant",   cache:1, g:1, em:"↔️", t:"Avant ou après ?", d:"", min:2, keep:isDate, why:"il faut au moins deux dates séparées dans le temps"},
-  {k:"siecle",  cache:1, g:1, em:"🏛️", t:"Quel siècle ?",  d:"", min:2, why:"il faut au moins deux dates"},
-  {k:"periode", cache:1, g:1, em:"🗂️", t:"Range dans la bonne période", d:"", min:2, keep:f => isDate(f) && perOf(f) >= 0, why:"il faut des dates (et des périodes pour ce niveau)"},
-  {k:"mem",     cache:1, g:2, em:"🧩", t:"Memory",                 d:"Je retrouve les paires repère ↔ explication.", min:3},
-  {k:"chrono",  g:2, em:"⏱️", t:"Défi chrono",            d:"Le plus de bonnes réponses possible !", min:2},
-  {k:"survie",  g:2, em:"❤️", t:"Survie",                 d:"Trois vies : jusqu'où iras-tu ?", min:2},
-  {k:"duel",    g:2, em:"⚔️", t:"Duel à deux",            d:"Deux joueurs, un écran : le plus rapide marque.", min:2},
-  {k:"proj",    g:2, em:"📽️", t:"Projection",             d:"Pour la classe : une question en grand, réponse sur ardoise.", min:2}];
+  {k:"defn",    cache:1, g:1, em:"", t:"Définition notion", d:"", min:3, keep:f => f.type === "notion", why:"il faut au moins 3 notions"},
+  {k:"avant",   cache:1, g:1, em:"", t:"Avant ou après ?", d:"", min:2, keep:isDate, why:"il faut au moins deux dates séparées dans le temps"},
+  {k:"siecle",  cache:1, g:1, em:"", t:"Quel siècle ?",  d:"", min:2, why:"il faut au moins deux dates"},
+  {k:"periode", cache:1, g:1, em:"", t:"Range dans la bonne période", d:"", min:2, keep:f => isDate(f) && perOf(f) >= 0, why:"il faut des dates (et des périodes pour ce niveau)"},
+  {k:"mem",     cache:1, g:2, em:"", t:"Memory",                 d:"Je retrouve les paires repère explication.", min:3},
+  {k:"chrono",  g:2, em:"", t:"Défi chrono",            d:"Le plus de bonnes réponses possible !", min:2},
+  {k:"survie",  g:2, em:"", t:"Survie",                 d:"Trois vies : jusqu'où iras-tu ?", min:2},
+  {k:"duel",    g:2, em:"", t:"Duel à deux",            d:"Deux joueurs, un écran : le plus rapide marque.", min:2},
+  {k:"proj",    g:2, em:"", t:"Projection",             d:"Pour la classe : une question en grand, réponse sur ardoise.", min:2}];
 const GROUPS = ["J'apprends", "Je m'entraîne", "Je joue"];
 const modeOf = k => MODES.find(m => m.k === k);
 function poolFor(k, pool){
@@ -624,18 +687,18 @@ function newQ(){
   render();
   if (G.mode === "proj" && G.tq) { // chrono par question : la réponse se révèle toute seule
     clearInterval(G.timer);
-    G.timer = setInterval(() => { G.tleft--; const c = document.getElementById("pclock"); if (c) c.textContent = "⏱️ " + G.tleft + " s"; if (G.tleft <= 0) reveal(); }, 1000);
+    G.timer = setInterval(() => { G.tleft--; const c = document.getElementById("pclock"); if (c) c.textContent = "" + G.tleft + " s"; if (G.tleft <= 0) reveal(); }, 1000);
   }
 }
 function next(){ if (!G || G.over || AUTO.has(G.mode)) return; G.i++; newQ(); }
 function tick(){
   if (!G || G.mode !== "chrono" || G.over) return;
   G.time--;
-  const c = document.getElementById("clock"); if (c) c.textContent = "⏱️ " + G.time + " s";
+  const c = document.getElementById("clock"); if (c) c.textContent = "" + G.time + " s";
   const b = document.getElementById("tbar"); if (b) { b.style.width = (G.time / G.dur * 100) + "%"; if (G.time <= 10) b.style.background = "var(--ko)"; }
   if (G.time <= 0) end();
 }
-const BRAVO = ["✅ Bravo !", "✅ Exact !", "✅ Super !", "✅ Bien joué !", "✅ Parfait !"];
+const BRAVO = ["Bravo !", "Exact !", "Super !", "Bien joué !", "Parfait !"];
 function afterAnswer(ok){
   const q = G.q; q.ok = ok; q.bravo = pick(BRAVO);
   if (ok) G.score++; else G.misses.push(q.f);
@@ -660,8 +723,8 @@ function choose(i){
 }
 
 /* ---------- cartes-éclair ---------- */
-const FLASHBTNS = `<button class="btn kob" data-act="again">🔁 À revoir</button><button class="btn okb" data-act="known">✅ Je savais</button>`;
-const FLIPBTN = `<button class="btn primary" data-act="flip">Retourner la carte 🔄</button>`;
+const FLASHBTNS = `<button class="btn kob" data-act="again">À revoir</button><button class="btn okb" data-act="known">Je savais</button>`;
+const FLIPBTN = `<button class="btn primary" data-act="flip">Retourner la carte </button>`;
 function nextFlashCard(){
   if (!G.queue.length) return end();
   G.flipped = false;
@@ -675,7 +738,7 @@ function flip(){
   const fa = document.getElementById("fa"); if (fa) fa.innerHTML = G.flipped ? FLASHBTNS : FLIPBTN;
 }
 const colorOf = f => MATIERES[f.mat].c;
-const tagOf = f => `<span class="tag" style="background:${colorOf(f)}">${TYPES[f.type].ico} ${esc(MATIERES[f.mat].nom)}</span>`;
+const tagOf = f => `<span class="tag" style="--c:${colorOf(f)}">${esc(MATIERES[f.mat].nom)}</span>`;
 function renderFlash(){
   const f = G.queue[0], c = colorOf(f), T = TYPES[f.type];
   const big = f.recto.length > 30 ? "qtext" : "qword";
@@ -719,7 +782,7 @@ function memClick(i){
 }
 function renderMem(){
   app.innerHTML = `<div class="stage wide"><div class="topbar"><button class="ghost" data-act="menu">← Menu</button><div class="bar"><div style="width:${G.found.size / G.n * 100}%"></div></div>
-    <span class="pill">🧩 ${G.found.size} / ${G.n}</span><span class="pill">👆 ${G.moves} coup${G.moves > 1 ? "s" : ""}</span></div>
+    <span class="pill">${G.found.size} / ${G.n}</span><span class="pill">${G.moves} coup${G.moves > 1 ? "s" : ""}</span></div>
     <div class="mem">${G.cards.map((c, i) => { const f = G.found.has(c.id), up = f || G.open.includes(i);
       return `<button class="mcard ${c.r ? "r" : ""} ${up ? "up" : ""} ${f ? "found" : ""}" data-act="mcard" data-v="${i}" ${up ? "disabled" : ""} aria-label="${up ? esc(c.t) : "Carte cachée"}">${up ? esc(c.t) : "?"}</button>`; }).join("")}</div>
     <p class="muted" style="text-align:center">Retrouve les paires : chaque repère et son explication.</p></div>`;
@@ -728,13 +791,13 @@ function endMem(){
   G.over = true;
   const key = S.niv + "-mem" + G.n, old = S.best[key] || 0, m = G.moves;
   const rec = !old || m < old; if (rec) { S.best[key] = m; save(); }
-  const ic = m <= G.n + 3 ? "🏆" : m <= G.n * 2 ? "🥈" : "👍";
+  const ic = m <= G.n + 3 ? "" : m <= G.n * 2 ? "" : "";
   app.innerHTML = `<div class="stage"><div class="panel" style="text-align:center"><div class="big">${ic}</div><div class="endscore">${m} coups</div>
-    <p style="margin:.2em 0">pour retrouver ${G.n} paires</p>${rec ? `<p style="font-weight:800">🎉 Ton meilleur score !</p>` : `<p class="muted">Ton record : ${old} coups</p>`}</div>
-    <div class="actions"><button class="btn primary" data-act="restart">🎲 Rejouer</button><button class="btn" data-act="menu">🏠 Menu</button></div></div>`;
+    <p style="margin:.2em 0">pour retrouver ${G.n} paires</p>${rec ? `<p style="font-weight:800">Ton meilleur score !</p>` : `<p class="muted">Ton record : ${old} coups</p>`}</div>
+    <div class="actions"><button class="btn primary" data-act="restart">Rejouer</button><button class="btn" data-act="menu">Menu</button></div></div>`;
 }
 
-/* ---------- définition ↔ notion ---------- */
+/* ---------- définition notion ---------- */
 function startDefn(){
   G.rounds = []; for (let k = 0; k < G.items.length; k += 4) G.rounds.push(G.items.slice(k, k + 4));
   if (G.rounds.length > 1 && G.rounds[G.rounds.length - 1].length < 3) { const r = G.rounds.pop(); G.rounds[G.rounds.length - 1].push(...r); }
@@ -785,30 +848,30 @@ function duelAnswer(p, i){
 }
 function renderDuel(){
   const q = G.q;
-  const side = p => `<div class="dside p${p}"><div class="dq">${q.ref ? `📌 ${esc(q.ref.recto)} : ` : ""}${esc(q.label ? q.label + " " : "")}${esc(q.word || q.f.recto)}</div><div class="dhead"><span>Joueur ${p + 1}</span><span class="dscore">${G.scores[p]}</span></div>
+  const side = p => `<div class="dside p${p}"><div class="dq">${q.ref ? `${esc(q.ref.recto)} : ` : ""}${esc(q.label ? q.label + " " : "")}${esc(q.word || q.f.recto)}</div><div class="dhead"><span>Joueur ${p + 1}</span><span class="dscore">${G.scores[p]}</span></div>
     ${q.choices.map((c, i) => { let cls = "choice";
       if (G.answered) cls += c.ok ? " good" : q.wrong[p] === i ? " bad" : " off"; else if (G.locked[p]) cls += q.wrong[p] === i ? " bad" : " off";
       return `<button class="${cls}" data-act="duel" data-p="${p}" data-v="${i}" ${G.answered || G.locked[p] ? "disabled" : ""}><span class="k">${DKEYS[p][i].toUpperCase()}</span> ${esc(c.label)}</button>`; }).join("")}
-    <div class="dstat">${q.winner === p ? "✅ Point !" : G.locked[p] ? "❌ Raté, tu passes ton tour" : ""}</div></div>`;
-  app.innerHTML = `<div class="stage wide duelst"><div class="topbar"><button class="ghost" data-act="menu">← Menu</button><div class="bar" style="visibility:hidden"></div><span class="pill">🎯 Premier à ${G.target} points</span></div>
+    <div class="dstat">${q.winner === p ? "Point !" : G.locked[p] ? "Raté, tu passes ton tour" : ""}</div></div>`;
+  app.innerHTML = `<div class="stage wide duelst"><div class="topbar"><button class="ghost" data-act="menu">← Menu</button><div class="bar" style="visibility:hidden"></div><span class="pill">Premier à ${G.target} points</span></div>
     ${cardHTML(q)}<div class="duel">${side(0)}${side(1)}</div>
     ${G.answered && q.winner === null ? feedback(q) : ""}
     <p class="muted" style="text-align:center">Joueur 1 : touches A Z E R · Joueur 2 : touches U I O P · ou touchez votre côté de l'écran.</p></div>`;
 }
 function endDuel(w){
   G.over = true;
-  app.innerHTML = `<div class="stage"><div class="panel" style="text-align:center"><div class="big">🏆</div><div class="endscore">Joueur ${w + 1} gagne !</div>
+  app.innerHTML = `<div class="stage"><div class="panel" style="text-align:center"><div class="big"></div><div class="endscore">Joueur ${w + 1} gagne !</div>
     <p style="font-weight:800">${G.scores[0]} – ${G.scores[1]}</p></div>
-    <div class="actions"><button class="btn primary" data-act="restart">⚔️ Revanche</button><button class="btn" data-act="menu">🏠 Menu</button></div></div>`;
+    <div class="actions"><button class="btn primary" data-act="restart">Revanche</button><button class="btn" data-act="menu">Menu</button></div></div>`;
 }
 
 /* ---------- écran d'accueil ---------- */
 const NOPT = [["10","10"], ["20","20"], ["all","Toutes"]];
 function header(){
-  return `<div class="head"><h1>🧭 Réviser mes leçons <span>histoire-géo · EMC</span></h1>
+  return `<div class="head"><div><p class="sur">Histoire-géographie · EMC</p><h1>Réviser mes leçons</h1></div>
   <div class="tools"><div class="switch" role="group" aria-label="Niveau">${Object.entries(NIVEAUX).map(([n, c]) => { const has = F.some(f => f.niv === n);
     return `<button class="${n === S.niv ? "on" : ""}" style="--c:${c}" data-act="niv" data-v="${n}" ${has ? "" : "disabled title=\"Bientôt\""}>${n}</button>`; }).join("")}</div>
-  <button class="tog ${S.sons ? "on" : ""}" data-act="sons">${S.sons ? "🔔" : "🔕"} Sons</button></div></div>`;
+  <button class="tog ${S.sons ? "on" : ""}" data-act="sons">Sons : ${S.sons ? "oui" : "non"}</button></div></div>`;
 }
 function seg(key, opts, val){ val = val == null ? String(S.opts[key]) : val; return `<div class="seg">${opts.map(([v, label]) => `<button class="${val === v ? "on" : ""}" data-act="opt" data-k="${key}" data-v="${v}">${label}</button>`).join("")}</div>`; }
 const optRow = (label, key, opts, val) => `<div class="optrow"><label>${label}</label>${seg(key, opts, val)}</div>`;
@@ -817,8 +880,8 @@ function optionsHTML(pool){
   const warn = dispo ? "" : `<div class="note">Indisponible avec les repères choisis : ${esc(m.why || "il faut au moins " + m.min + " fiches")}.</div>`;
   const R = reglageSiecle(pool);
   switch (S.mode) {
-    case "flash": return warn + optRow("Recto de la carte", "front", [["recto","Le repère"], ["verso","L'explication"], ["mix","🎲 Au hasard"]]) + optRow("Nombre de cartes", "n", NOPT);
-    case "qcm": return warn + optRow("On me montre", "sens", [["recto","Le repère → je trouve l'explication"], ["verso","L'explication → je trouve le repère"], ["mix","🎲 Mélange"]]) + optRow("Nombre de questions", "n", NOPT);
+    case "flash": return warn + optRow("Recto de la carte", "front", [["recto","Le repère"], ["verso","L'explication"], ["mix","Au hasard"]]) + optRow("Nombre de cartes", "n", NOPT);
+    case "qcm": return warn + optRow("On me montre", "sens", [["recto","Le repère → je trouve l'explication"], ["verso","L'explication → je trouve le repère"], ["mix","Mélange"]]) + optRow("Nombre de questions", "n", NOPT);
     case "defn": return warn + optRow("Nombre de notions", "n", NOPT) + `<p class="muted">Par manches de 4 : clique sur une notion, puis sur sa définition.</p>`;
     case "mot": return warn + optRow("Nombre de définitions", "n", NOPT) + `<p class="muted">Une définition s'affiche : je tape la notion. Les accents, les majuscules et une petite faute de frappe sont tolérés.</p>`;
     case "qui": return warn + optRow("Nombre de devinettes", "n", NOPT) + `<p class="muted">Trouvé au 1er indice : 3 points, au 2e : 2 points, au 3e : 1 point. Une mauvaise réponse dévoile l'indice suivant.</p>`;
@@ -829,10 +892,10 @@ function optionsHTML(pool){
       ? `<p class="muted">Un texte du chapitre : chaque passage surligné est la définition d'un mot. Je tape le mot dans la case de la même lettre. Deux essais, puis les mots prennent la place des définitions. Les accents, les majuscules et une petite faute de frappe sont tolérés.</p>`
       : optRow("Nombre de définitions", "n", NOPT) + `<p class="muted">Pas encore de texte pour ces chapitres : une définition s'affiche, je tape le mot. Les accents, les majuscules et une petite faute de frappe sont tolérés.</p>`);
     case "temps": return warn + optRow("Nombre de questions", "n", NOPT) + `<p class="muted">Un mélange de trois questions : avant ou après un autre repère, ${R.dec && R.dates.length ? "quelle décennie" : "quel siècle"}, quelle période.</p>`;
-    case "mem": return warn + `<p class="muted">8 paires de cartes retournées (repère ↔ explication), à retrouver en un minimum de coups.</p>`;
+    case "mem": return warn + `<p class="muted">8 paires de cartes retournées (repère explication), à retrouver en un minimum de coups.</p>`;
     case "chrono": return warn + optRow("Durée", "duree", [["30","30 s"], ["60","60 s"], ["90","90 s"]])
       + `<p class="muted">Ton record (${S.niv}, ${esc(S.opts.duree)} s) : <b>${S.best[S.niv + "-chrono-" + S.opts.duree] || 0}</b> bonne(s) réponse(s).</p>`;
-    case "survie": return warn + `<p class="muted">Tu as 3 vies ❤️❤️❤️ : la partie s'arrête à la troisième erreur. Ton record (${S.niv}) : <b>${S.best[S.niv + "-survie"] || 0}</b> bonne(s) réponse(s).</p>`;
+    case "survie": return warn + `<p class="muted">Tu as 3 vies : la partie s'arrête à la troisième erreur. Ton record (${S.niv}) : <b>${S.best[S.niv + "-survie"] || 0}</b> bonne(s) réponse(s).</p>`;
     case "duel": return warn + optRow("Victoire à", "but", [["5","5 points"], ["10","10 points"], ["15","15 points"]])
       + `<p class="muted">Joueur 1 répond avec les touches <b>A Z E R</b>, joueur 2 avec <b>U I O P</b> (ou en touchant son côté de l'écran). Une erreur fait passer son tour.</p>`;
     case "proj": { const ne = +S.opts.equipes || 0, noms = S.opts.noms || [];
@@ -846,7 +909,8 @@ function optionsHTML(pool){
 }
 function renderHome(){
   { const p = getPool(), ok = k => { const m = modeOf(k); return m && !m.cache && (k === "list" || !p.length || avail(k, p)); };
-    if (!ok(S.mode)) S.mode = "flash"; }
+    if (!ok(S.mode)) S.mode = "flash";
+    if (!multi(S.niv) && S.sel[S.niv].length > 1) S.sel[S.niv] = S.sel[S.niv].slice(0, 1); }
   stopTimer(); G = null;
   const niv = S.niv, src = S.src[niv] || "", pool = getPool(), ne = errCount();
   const chaps = chapsOf(niv);
@@ -854,47 +918,48 @@ function renderHome(){
     const cs = chaps.filter(f => f.mat === m); if (!cs.length) return "";
     return `<div class="mat" style="color:${MATIERES[m].c}">${esc(MATIERES[m].nom)}</div><div class="chips">${cs.map(c => {
       const fs = F.filter(f => f.ck === c.ck && S.types.includes(f.type)), a = fs.filter(acquis).length, on = !src && S.sel[niv].includes(c.ck);
-      return `<button class="chip ${on ? "on" : ""}" style="--c:${MATIERES[m].c}" data-act="chap" data-v="${esc(c.ck)}" aria-pressed="${on}">${esc(c.chap)} <small>· ${fs.length} fiche${fs.length > 1 ? "s" : ""}${a ? ` · ${a} acquise${a > 1 ? "s" : ""}` : ""}</small> ${medal(a, fs.length)}</button>`; }).join("")}</div>`;
+      return `<button class="chip ${on ? "on" : ""}" style="--c:${MATIERES[m].c}" data-act="chap" data-v="${esc(c.ck)}" aria-pressed="${on}">${esc(c.chap)}${a ? ` <small>${a}/${fs.length}</small>` : ""}</button>`; }).join("")}</div>`;
   }).join("");
   const one = !src && S.sel[niv].length === 1 ? S.sel[niv][0] : null, off = one ? (S.off[one] || []) : [];
   const parts = one ? [...new Set(F.filter(f => f.ck === one).map(f => f.partie))] : [];
-  const partsHTML = parts.length > 1 ? `<div class="mat" style="color:var(--muted)">Parties du chapitre</div><div class="chips">${parts.map(p =>
-    `<button class="chip ${off.includes(p) ? "" : "on"}" style="--c:#475569" data-act="part" data-v="${esc(p)}" aria-pressed="${!off.includes(p)}">${esc(p)}</button>`).join("")}</div>` : "";
+  const partsHTML = parts.length > 1 ? `<div class="mat">Parties du chapitre</div><div class="chips">${parts.map(p =>
+    `<button class="chip ${off.includes(p) ? "" : "on"}" style="--c:#2B2540" data-act="part" data-v="${esc(p)}" aria-pressed="${!off.includes(p)}">${esc(p)}</button>`).join("")}</div>` : "";
   const info = pool.length ? `<b>${pool.length}</b> fiche${pool.length > 1 ? "s" : ""} sélectionnée${pool.length > 1 ? "s" : ""}.`
-    : src === "star" ? "🎉 Plus aucune fiche à revoir : bravo !" : "Aucune fiche sélectionnée : clique sur un ou plusieurs chapitres.";
-  app.innerHTML = header() + `${WARN.length ? `<div class="note" style="margin:0 0 12px">⚠️ À vérifier dans le code (${WARN.length}) : ${WARN.slice(0, 6).map(esc).join(" · ")}${WARN.length > 6 ? " …" : ""}</div>` : ""}
-  <section class="panel"><h2>1. Je choisis mes fiches (${esc(niv)})</h2>${parMat}
-    <div class="chips" style="margin-top:10px"><button class="chip" style="--c:#475569" data-act="all">Tous les chapitres</button>
-    <button class="chip ${src === "star" ? "on" : ""}" style="--c:#a35207" data-act="star" ${ne || src === "star" ? "" : "disabled"}>⭐ Mes fiches à revoir <small>(${ne})</small></button>
-    <button class="chip" style="--c:#4f46e5" data-act="bilan">📊 Mon bilan</button>
-    ${hasBrevet() ? `<button class="chip ${S.brevet ? "on" : ""}" style="--c:#0f766e" data-act="brevet" aria-pressed="${S.brevet}">🎓 Spécial brevet</button>` : ""}</div>
+    : src === "star" ? "Plus aucune fiche à revoir : bravo !" : "Aucune fiche sélectionnée : clique sur un ou plusieurs chapitres.";
+  app.innerHTML = header() + `${WARN.length ? `<div class="note" style="margin:0 0 12px">À vérifier dans le code (${WARN.length}) : ${WARN.slice(0, 6).map(esc).join(" · ")}${WARN.length > 6 ? " …" : ""}</div>` : ""}
+  <section class="panel"><h2>1. Je choisis ${multi(niv) ? "mes chapitres" : "mon chapitre"}</h2>${parMat}
+    <div class="liens">${multi(niv) ? `<button class="lien" data-act="all">Tous les chapitres</button>` : ""}
+    <button class="lien ${src === "star" ? "on" : ""}" data-act="star" ${ne || src === "star" ? "" : "disabled"}>Mes fiches à revoir (${ne})</button>
+    <button class="lien" data-act="bilan">Mon bilan</button>
+    ${hasBrevet() ? `<button class="lien ${S.brevet ? "on" : ""}" data-act="brevet" aria-pressed="${S.brevet}">Spécial brevet</button>` : ""}</div>
+    <p class="muted">${info}${brevetOn() ? " Spécial brevet : seulement les questions essentielles pour le brevet et les dates." : ""}</p>
+    <details class="affiner" id="affiner" ${UI.affiner ? "open" : ""}><summary>Affiner ma sélection</summary>
     ${partsHTML}
-    <div class="row">${Object.entries(TYPES).map(([t, T]) => `<button class="tog ${S.types.includes(t) ? "on" : ""}" data-act="type" data-v="${t}" aria-pressed="${S.types.includes(t)}">${T.ico} ${T.nom}</button>`).join("")}</div>
-    <p class="muted">${info}${brevetOn() ? " 🎓 Spécial brevet : seulement les questions essentielles pour le brevet et les dates." : ""}</p>
-    <p class="muted">Une fiche est « acquise » après 2 bonnes réponses de suite. Médaille de chapitre : 🥉 la moitié · 🥈 les trois quarts · 🥇 toutes les fiches. Les cartes-éclair ne comptent pas (tu t'évalues toi-même). Les fiches ratées ou jamais vues reviennent plus souvent.</p></section>
+    <div class="mat">Types de fiches</div><div class="row" style="margin-top:0">${Object.entries(TYPES).map(([t, T]) => `<button class="tog ${S.types.includes(t) ? "on" : ""}" data-act="type" data-v="${t}" aria-pressed="${S.types.includes(t)}">${T.nom}</button>`).join("")}</div>
+    <p class="muted">Une fiche est « acquise » après 2 bonnes réponses de suite ; le nombre de fiches acquises s'affiche à côté du chapitre. Les cartes-éclair ne comptent pas (tu t'évalues toi-même). Les fiches ratées ou jamais vues reviennent plus souvent.</p></details></section>
   <section class="panel"><h2>2. Je choisis une activité</h2>${GROUPS.map((g, i) => `<div class="group">${g}</div><div class="modes">${MODES.filter(m => m.g === i && !m.cache && (m.k === "list" || !pool.length || avail(m.k, pool))).map(m =>
-    `<button class="mode ${S.mode === m.k ? "on" : ""}" data-act="mode" data-v="${m.k}"><span class="em">${m.em}</span><b>${m.t}</b><span>${m.d}</span></button>`).join("")}</div>`).join("")}</section>
+    `<button class="mode ${S.mode === m.k ? "on" : ""}" data-act="mode" data-v="${m.k}"><b>${m.t}</b><span>${m.d}</span></button>`).join("")}</div>`).join("")}</section>
   <section class="panel"><h2>3. Je règle et je lance</h2>${optionsHTML(pool)}<button class="go" data-act="start">${S.mode === "list" ? "Afficher la liste" : "C'est parti !"}</button></section>
-  <details class="panel prof" id="prof" ${UI.prof ? "open" : ""}><summary>🎓 Espace professeur</summary>
+  <details class="panel prof" id="prof" ${UI.prof ? "open" : ""}><summary>Espace professeur</summary>
     <p class="muted">Vérifier le récapitulatif d'un élève : colle ici la ligne complète qu'il a copiée à la fin de sa série.</p>
     <div class="inrow"><input id="vcode" autocomplete="off" placeholder="Prénom — Repères 3e — QCM — … — code AB12C"><button class="btn" data-act="verify">Vérifier</button></div>
     <p id="vres" style="margin:.5em 0 0;min-height:1.4em"></p>
     <p class="muted">Pour ajouter un chapitre : un fichier dans le dossier chapitres/ et une ligne dans chapitres/liste.js (voir LISEZ-MOI.txt). La fiche à trous se trouve dans l'activité « Liste et fiche ». Adresses directes : ?niveau=3e ou ?chap=nom-du-fichier.</p></details>
   <p style="text-align:center;margin:0">${UI.reset ? `<button class="btn kob" data-act="reset">Confirmer : effacer ma progression en ${esc(niv)}</button> <button class="ghost" data-act="noreset">Annuler</button>`
-    : `<button class="ghost" data-act="reset">🗑️ Effacer ma progression</button>`}</p>`;
+    : `<button class="ghost" data-act="reset">Effacer ma progression</button>`}</p>`;
 }
 
 /* ---------- écrans de jeu ---------- */
 function topbar(now, total){
   const pct = total ? Math.round(now / total * 100) : 0;
-  return `<div class="topbar"><button class="ghost" data-act="menu">← Menu</button><div class="bar"><div style="width:${pct}%"></div></div><span class="pill">${now} / ${total}</span><span class="pill ok">✅ ${G.score}</span>${G.mode === "qui" ? `<span class="pill">⭐ ${G.pts} pt${G.pts > 1 ? "s" : ""}</span>` : ""}</div>`;
+  return `<div class="topbar"><button class="ghost" data-act="menu">← Menu</button><div class="bar"><div style="width:${pct}%"></div></div><span class="pill">${now} / ${total}</span><span class="pill ok">${G.score} juste${G.score > 1 ? "s" : ""}</span>${G.mode === "qui" ? `<span class="pill">${G.pts} pt${G.pts > 1 ? "s" : ""}</span>` : ""}</div>`;
 }
 function endProj(){
   G.over = true; stopTimer();
   const podium = G.teams.slice().sort((a, b) => b.pts - a.pts);
-  app.innerHTML = `<div class="stage"><div class="panel" style="text-align:center"><div class="big">${G.teams.length ? "🏆" : "🎬"}</div><div class="endscore">Fin de la série</div><p>${G.items.length} questions</p>
-    ${podium.map((t, i) => `<p style="font-weight:900;font-size:${i ? 1.05 : 1.4}rem;margin:.3em 0">${["🥇","🥈","🥉"][i] || (i + 1) + "."} ${esc(t.nom)} : ${t.pts} point${t.pts > 1 ? "s" : ""}</p>`).join("")}</div>
-    <div class="actions"><button class="btn primary" data-act="restart">🎲 Nouvelle série</button><button class="btn" data-act="menu">🏠 Menu</button></div></div>`;
+  app.innerHTML = `<div class="stage"><div class="panel" style="text-align:center"><div class="big">${G.teams.length ? "" : ""}</div><div class="endscore">Fin de la série</div><p>${G.items.length} questions</p>
+    ${podium.map((t, i) => `<p style="font-weight:900;font-size:${i ? 1.05 : 1.4}rem;margin:.3em 0">${["","",""][i] || (i + 1) + "."} ${esc(t.nom)} : ${t.pts} point${t.pts > 1 ? "s" : ""}</p>`).join("")}</div>
+    <div class="actions"><button class="btn primary" data-act="restart">Nouvelle série</button><button class="btn" data-act="menu">Menu</button></div></div>`;
 }
 function reveal(){
   if (!G || G.mode !== "proj" || G.over) return;
@@ -903,10 +968,10 @@ function reveal(){
 }
 function teamToggle(i){ if (!G || G.mode !== "proj" || !G.answered || !G.teams[i]) return; G.found.has(i) ? G.found.delete(i) : G.found.add(i); render(); }
 function topHTML(){
-  const fire = G.streak >= 3 ? `<span class="pill">🔥 ${G.streak}</span>` : "";
-  if (G.mode === "chrono") return `<div class="topbar"><button class="ghost" data-act="menu">← Menu</button><div class="bar"><div id="tbar" style="width:${G.time / G.dur * 100}%;${G.time <= 10 ? "background:var(--ko)" : ""}"></div></div><span class="pill time" id="clock">⏱️ ${G.time} s</span><span class="pill ok">✅ ${G.score}</span>${fire}</div>`;
-  if (G.mode === "survie") return `<div class="topbar"><button class="ghost" data-act="menu">← Menu</button><span class="lives" aria-label="${G.lives} vies">${"❤️".repeat(G.lives)}${"🖤".repeat(3 - G.lives)}</span><div class="bar" style="visibility:hidden"></div><span class="pill ok">✅ ${G.score}</span>${fire}</div>`;
-  if (G.mode === "proj") return `<div class="topbar"><button class="ghost" data-act="menu">← Menu</button><div class="bar"><div style="width:${(G.i + 1) / G.items.length * 100}%"></div></div><span class="pill">${G.i + 1} / ${G.items.length}</span>${G.tq && !G.answered ? `<span class="pill time" id="pclock">⏱️ ${G.tleft} s</span>` : ""}${G.teams.map(t => `<span class="pill">${esc(t.nom)} : ${t.pts}</span>`).join("")}<button class="btn" data-act="full">⛶ Plein écran</button></div>`;
+  const fire = G.streak >= 3 ? `<span class="pill">Série de ${G.streak}</span>` : "";
+  if (G.mode === "chrono") return `<div class="topbar"><button class="ghost" data-act="menu">← Menu</button><div class="bar"><div id="tbar" style="width:${G.time / G.dur * 100}%;${G.time <= 10 ? "background:var(--ko)" : ""}"></div></div><span class="pill time" id="clock">${G.time} s</span><span class="pill ok">${G.score} juste${G.score > 1 ? "s" : ""}</span>${fire}</div>`;
+  if (G.mode === "survie") return `<div class="topbar"><button class="ghost" data-act="menu">← Menu</button><span class="lives" aria-label="${G.lives} vies">${VIES.repeat(G.lives)}${MORT.repeat(3 - G.lives)}</span><div class="bar" style="visibility:hidden"></div><span class="pill ok">${G.score} juste${G.score > 1 ? "s" : ""}</span>${fire}</div>`;
+  if (G.mode === "proj") return `<div class="topbar"><button class="ghost" data-act="menu">← Menu</button><div class="bar"><div style="width:${(G.i + 1) / G.items.length * 100}%"></div></div><span class="pill">${G.i + 1} / ${G.items.length}</span>${G.tq && !G.answered ? `<span class="pill time" id="pclock">${G.tleft} s</span>` : ""}${G.teams.map(t => `<span class="pill">${esc(t.nom)} : ${t.pts}</span>`).join("")}<button class="btn" data-act="full">Plein écran</button></div>`;
   return topbar(G.i + (G.answered ? 1 : 0), G.items.length);
 }
 function cardHTML(q){
@@ -914,13 +979,13 @@ function cardHTML(q){
   if (q.type === "qui") {
     const n = f.clues.length, val = n - q.vus + 1;
     return `${open}<div class="qlabel">${TYPES[f.type].ico} ${f.type === "lieu" ? "Quel lieu suis-je ?" : "Qui suis-je ?"}${G.answered ? "" : ` · cette réponse vaut ${val} point${val > 1 ? "s" : ""}`}</div>
-      <div class="hints">${f.clues.slice(0, G.answered ? n : q.vus).map((t, i) => `<div class="hint">🔎 Indice ${i + 1} : ${esc(t)}</div>`).join("")}</div></div>`;
+      <div class="hints">${f.clues.slice(0, G.answered ? n : q.vus).map((t, i) => `<div class="hint">Indice ${i + 1} : ${esc(t)}</div>`).join("")}</div></div>`;
   }
   if (q.type === "avant") {
     const [a, b] = q.f.debut < q.ref.debut ? [q.f, q.ref] : [q.ref, q.f];
     return `${open}<div class="qlabel">L'événement à placer s'est-il passé avant ou après le repère ?</div>
-      <div class="duo"><div class="evt mystere"><small>❓ Événement à placer</small>${G.answered ? `<div class="an">${esc(q.f.recto)}</div>` : ""}<div>${esc(q.f.verso)}</div></div>
-      <div class="evt pivot"><small>📌 Repère</small><div class="an">${esc(q.ref.recto)}</div><div>${esc(q.ref.verso)}</div></div></div>
+      <div class="duo"><div class="evt mystere"><small>Événement à placer</small>${G.answered ? `<div class="an">${esc(q.f.recto)}</div>` : ""}<div>${esc(q.f.verso)}</div></div>
+      <div class="evt pivot"><small>Repère</small><div class="an">${esc(q.ref.recto)}</div><div>${esc(q.ref.verso)}</div></div></div>
       ${G.answered ? `<div class="frise"><span>${esc(a.recto)}</span>→<span>${esc(b.recto)}</span></div>` : ""}</div>`;
   }
   const long = q.word.length > 45;
@@ -939,15 +1004,15 @@ function getHints(q){
 }
 function hintsHTML(q){
   const hl = getHints(q);
-  return q.hintStep ? `<div class="hints">${hl.slice(0, q.hintStep).map(h => `<div class="hint">💡 ${h.t}</div>`).join("")}</div>` : "";
+  return q.hintStep ? `<div class="hints">${hl.slice(0, q.hintStep).map(h => `<div class="hint">${h.t}</div>`).join("")}</div>` : "";
 }
-function hintBtn(q){ const n = getHints(q).length; return n ? `<button class="btn" data-act="hint" ${q.hintStep >= n ? "disabled" : ""}>🧩 Coup de pouce (${q.hintStep}/${n})</button>` : ""; }
+function hintBtn(q){ const n = getHints(q).length; return n ? `<button class="btn" data-act="hint" ${q.hintStep >= n ? "disabled" : ""}>Coup de pouce (${q.hintStep}/${n})</button>` : ""; }
 function feedback(q){
   const f = q.f;
   const rep = f.riche ? md(f.riche) : esc(f.verso);
   const line = `<span class="line">${f.type === "question" ? rep : `<b>${esc(f.recto)}</b> — ${rep}`}${q.extra ? ` <b>→ ${esc(q.extra)}</b>` : ""}${q.gain ? ` · +${q.gain} point${q.gain > 1 ? "s" : ""}` : ""}</span>`;
   if (AUTO.has(G.mode) && q.ok) return `<div class="fb ok">${q.bravo}</div>`;
-  return `<div class="fb ${q.ok ? "ok" : "ko"}">${q.ok ? q.bravo : "❌ Pas tout à fait… Voici la bonne réponse :"}${line}</div>`;
+  return `<div class="fb ${q.ok ? "ok" : "ko"}">${q.ok ? q.bravo : "Pas tout à fait… Voici la bonne réponse :"}${line}</div>`;
 }
 function render(){
   if (!G) return renderHome();
@@ -961,7 +1026,7 @@ function render(){
     const equipes = G.answered && G.teams.length ? `<p class="qlabel" style="text-align:center;margin:14px 0 6px">Qui a trouvé ? (touches 1 à ${G.teams.length})</p><div class="chips" style="justify-content:center">${G.teams.map((t, i) =>
       `<button class="chip ${G.found.has(i) ? "on" : ""}" style="--c:var(--ok)" data-act="team" data-v="${i}" aria-pressed="${G.found.has(i)}">${i + 1}. ${esc(t.nom)}</button>`).join("")}</div>` : "";
     app.innerHTML = `<div class="stage proj">${topHTML()}${cardHTML(q)}${zone}${G.answered ? feedback(q) : ""}${equipes}
-      <div class="actions"><button class="btn primary" id="nextBtn" data-act="reveal">${G.answered ? (G.i + 1 < G.items.length ? "Question suivante →" : "Terminer") : "👁️ Révéler la réponse"}</button></div></div>`;
+      <div class="actions"><button class="btn primary" id="nextBtn" data-act="reveal">${G.answered ? (G.i + 1 < G.items.length ? "Question suivante →" : "Terminer") : "Révéler la réponse"}</button></div></div>`;
     try { document.getElementById("nextBtn").focus({preventScroll:true}); } catch(e) {}
     return;
   }
@@ -997,9 +1062,9 @@ const nomFiche = f => f.type === "question" ? f.recto : `${TYPES[f.type].ico} ${
 function mvHTML(tout){ // les dates de ce niveau reliées à Mémoire vive, avec leur cran
   const liees = tout.filter(f => LIENS[f.id]); if (!window.MV || !liees.length) return "";
   MV.recharger(); const n = [0, 0, 0, 0]; liees.forEach(f => n[MV.cran(LIENS[f.id])]++);
-  return `<section class="panel"><h2>🧠 Mémoire vive</h2><p style="margin:.2em 0">${MV.NOMS.map((nom, k) => `${nom} : <b>${n[k]}</b>`).join(" · ")} <span class="muted">(${liees.length} dates de ce niveau)</span></p>
+  return `<section class="panel"><h2>Mémoire vive</h2><p style="margin:.2em 0">${MV.NOMS.map((nom, k) => `${nom} : <b>${n[k]}</b>`).join(" · ")} <span class="muted">(${liees.length} dates de ce niveau)</span></p>
     <p class="muted">Tes réponses aux dates comptent aussi dans Mémoire vive, jusqu'à « En bonne voie ». Pour qu'une date devienne « Solide », il faut la taper au clavier dans Mémoire vive, quelques jours plus tard.</p>
-    ${S.niv === "3e" ? `<p style="margin:0"><a class="btn" href="memoire-vive.html">🧠 Ouvrir Mémoire vive</a></p>` : ""}</section>`;
+    ${S.niv === "3e" ? `<p style="margin:0"><a class="btn" href="memoire-vive.html">Ouvrir Mémoire vive</a></p>` : ""}</section>`;
 }
 function renderBilan(){
   stopTimer(); G = null;
@@ -1011,26 +1076,26 @@ function renderBilan(){
   const prio = parts.filter(x => x.k.e || (x.k.c && x.k.a < x.fs.length))
     .sort((x, y) => y.k.e - x.k.e || x.k.a / x.fs.length - y.k.a / y.fs.length).slice(0, 3);
   const go = (ck, p) => `<button class="btn" data-act="travail" data-v="${esc(JSON.stringify([ck, p]))}">▶ Travailler ${p == null ? "ce chapitre" : "cette partie"}</button>`;
-  const prioHTML = prio.length ? `<section class="panel"><h2>🎯 À travailler en priorité</h2>${prio.map(x => `<div class="part"><b>${esc(x.c.chap)}</b> · ${esc(x.p === REP ? "Repères" : x.p)}
+  const prioHTML = prio.length ? `<section class="panel"><h2>À travailler en priorité</h2>${prio.map(x => `<div class="part"><b>${esc(x.c.chap)}</b> · ${esc(x.p === REP ? "Repères" : x.p)}
       ${barre(x.k, x.fs.length)}<div class="muted">${chiffres(x.k, x.fs.length)}</div>
       ${x.k.e ? `<ul class="ko-list">${x.fs.filter(f => etat(f) === "e").map(f => `<li>${esc(nomFiche(f))}</li>`).join("")}</ul>` : ""}${go(x.c.ck, x.p)}</div>`).join("")}</section>`
-    : `<section class="panel"><h2>🎯 À travailler en priorité</h2><p class="muted">${K.a + K.c + K.e ? "Aucune erreur en cours : bravo ! Continue avec les fiches jamais vues." : "Tu n'as encore rien travaillé en QCM ou en jeu à ce niveau : lance une activité et ton bilan se remplira."}</p></section>`;
+    : `<section class="panel"><h2>À travailler en priorité</h2><p class="muted">${K.a + K.c + K.e ? "Aucune erreur en cours : bravo ! Continue avec les fiches jamais vues." : "Tu n'as encore rien travaillé en QCM ou en jeu à ce niveau : lance une activité et ton bilan se remplira."}</p></section>`;
   const chHTML = chapsOf(niv).map(c => {
     const ps = parts.filter(x => x.c.ck === c.ck), fs = ps.flatMap(x => x.fs), k = compte(fs);
     return `<details class="chb" ${k.e ? "open" : ""}><summary>${esc(c.chap)} ${medal(k.a, fs.length)}</summary>
       ${barre(k, fs.length)}<div class="muted">${chiffres(k, fs.length)}</div>
-      <div class="actions" style="justify-content:flex-start">${go(c.ck, null)}${k.e ? `<button class="btn kob" data-act="erreurs" data-v="${esc(c.ck)}">⭐ ${k.e > 1 ? `Revoir mes ${k.e} erreurs` : "Revoir mon erreur"}</button>` : ""}</div>
-      ${ps.map(x => `<div class="part"><b>${esc(x.p === REP ? "📌 Repères (dates, notions, personnages, lieux)" : x.p)}</b>${barre(x.k, x.fs.length)}<div class="muted">${chiffres(x.k, x.fs.length)}</div>
+      <div class="actions" style="justify-content:flex-start">${go(c.ck, null)}${k.e ? `<button class="btn kob" data-act="erreurs" data-v="${esc(c.ck)}">${k.e > 1 ? `Revoir mes ${k.e} erreurs` : "Revoir mon erreur"}</button>` : ""}</div>
+      ${ps.map(x => `<div class="part"><b>${esc(x.p === REP ? "Repères (dates, notions, personnages, lieux)" : x.p)}</b>${barre(x.k, x.fs.length)}<div class="muted">${chiffres(x.k, x.fs.length)}</div>
         ${x.k.e ? `<ul class="ko-list">${x.fs.filter(f => etat(f) === "e").map(f => `<li>${esc(nomFiche(f))}</li>`).join("")}</ul>` : ""}</div>`).join("")}</details>`;
   }).join("");
   app.innerHTML = header() + `<div class="topbar"><button class="ghost" data-act="menu">← Menu</button></div>
-  <section class="panel"><h2>📊 Mon bilan (${esc(niv)})</h2>${barre(K, tout.length)}<p style="margin:.3em 0">${chiffres(K, tout.length)}</p>
+  <section class="panel"><h2>Mon bilan (${esc(niv)})</h2>${barre(K, tout.length)}<p style="margin:.3em 0">${chiffres(K, tout.length)}</p>
     <div class="leg"><span><b style="background:var(--ok)"></b>acquise : 2 bonnes réponses de suite</span><span><b style="background:#f59e0b"></b>commencée</span><span><b style="background:var(--ko)"></b>à revoir : ratée</span><span><b style="background:var(--line)"></b>jamais vue</span></div>
-    <p class="muted">Compte : QCM, Trouve le mot, Qui suis-je, Avant ou après, Quel siècle, période, Définition ↔ notion, Défi chrono, Survie. Les cartes-éclair ne comptent pas (tu t'évalues toi-même).</p></section>
+    <p class="muted">Comptent : QCM, Le mot juste (quand les définitions viennent une par une), Situer dans le temps, Qui suis-je ?, Défi chrono et Survie. Les cartes-éclair et les textes du Mot juste ne comptent pas.</p></section>
   ${prioHTML}${mvHTML(tout)}
   <section class="panel"><h2>Chapitre par chapitre</h2>${chHTML}</section>
-  <section class="panel"><h2>💾 Ma sauvegarde</h2>
-    <div class="actions" style="justify-content:flex-start"><button class="btn" data-act="exp">⬇ Enregistrer ma progression</button><button class="btn" data-act="imp">⬆ Reprendre une sauvegarde</button>
+  <section class="panel"><h2>Ma sauvegarde</h2>
+    <div class="actions" style="justify-content:flex-start"><button class="btn" data-act="exp">Enregistrer ma progression</button><button class="btn" data-act="imp">Reprendre une sauvegarde</button>
     <input type="file" id="imp" accept=".json,application/json" hidden></div>
     <p class="muted">Un seul fichier pour Réviser mes leçons, Mémoire vive et Chrono-Frise. Ta progression reste dans ce navigateur, sur cet ordinateur. Sur un ordinateur du collège, enregistre-la sur ta clé ou ton espace personnel avant de partir, puis reprends-la la fois suivante. Rien n'est envoyé sur Internet.</p></section>`;
   try { window.scrollTo(0, 0); } catch(e) {}
@@ -1069,12 +1134,12 @@ function end(){
   stopTimer(); G.over = true;
   const auto = G.mode === "chrono" || G.mode === "survie", total = auto || G.mode === "flash" ? G.total : G.items.length, pct = total ? G.score / total : 0;
   let m;
-  if (auto) m = G.score >= 20 ? ["🏆", "Impressionnant !"] : G.score >= 12 ? ["🥈", "Très bien !"] : G.score >= 6 ? ["👍", "Pas mal, continue !"] : ["💪", "Entraîne-toi encore, tu vas progresser !"];
-  else m = pct >= .9 ? ["🏆", "Excellent !"] : pct >= .7 ? ["🥈", "Très bien !"] : pct >= .5 ? ["👍", "Pas mal, continue !"] : ["💪", "Il faut encore s'entraîner : tu vas y arriver !"];
+  if (auto) m = G.score >= 20 ? ["", "Impressionnant !"] : G.score >= 12 ? ["", "Très bien !"] : G.score >= 6 ? ["", "Pas mal, continue !"] : ["", "Entraîne-toi encore, tu vas progresser !"];
+  else m = pct >= .9 ? ["", "Excellent !"] : pct >= .7 ? ["", "Très bien !"] : pct >= .5 ? ["", "Pas mal, continue !"] : ["", "Il faut encore s'entraîner : tu vas y arriver !"];
   let rec = "";
   if (auto) {
     const key = S.niv + "-" + (G.mode === "chrono" ? "chrono-" + G.dur : "survie"), old = S.best[key] || 0;
-    if (G.score > old) { S.best[key] = G.score; save(); rec = `<p class="endscore" style="font-size:1.15rem">🎉 Nouveau record !</p>`; }
+    if (G.score > old) { S.best[key] = G.score; save(); rec = `<p class="endscore" style="font-size:1.15rem">Nouveau record !</p>`; }
     else rec = `<p class="muted" style="text-align:center">Ton record : ${old}</p>`;
   }
   const uniq = [...new Map(G.misses.map(f => [f.id, f])).values()], d = new Date(), p2 = n => String(n).padStart(2, "0");
@@ -1084,15 +1149,15 @@ function end(){
   G.recap = {mode, label:G.label, score, date:`${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
   app.innerHTML = `<div class="stage"><div class="panel" style="text-align:center"><div class="big">${m[0]}</div>
     <div class="endscore">${auto ? G.score : G.score + " / " + total}</div><p style="margin:.2em 0">${G.mode === "flash" ? "cartes sues du premier coup" : G.mode === "defn" ? "paires trouvées sans erreur" : "bonnes réponses"}</p>
-    ${G.mode === "qui" ? `<p style="font-weight:800">⭐ ${G.pts} point${G.pts > 1 ? "s" : ""} d'indices</p>` : ""}<p style="font-weight:800">${m[1]}</p>${rec}</div>
+    ${G.mode === "qui" ? `<p style="font-weight:800">${G.pts} point${G.pts > 1 ? "s" : ""} d'indices</p>` : ""}<p style="font-weight:800">${m[1]}</p>${rec}</div>
     ${uniq.length ? `<div class="panel"><h2>Les repères à retravailler</h2><div class="scroll"><table class="list"><tbody>${uniq.map(f => `<tr><td>${TYPES[f.type].ico}</td><td class="f">${esc(f.recto)}</td><td>${f.riche ? md(f.riche) : esc(f.verso)}</td></tr>`).join("")}</tbody></table></div>
-      <p class="muted">Ils sont ajoutés à ⭐ « Mes fiches à revoir » et reviendront plus souvent.</p></div>` : ""}
-    <div class="actions">${uniq.length ? `<button class="btn primary" data-act="replay">🔁 Retravailler ces ${uniq.length} repère${uniq.length > 1 ? "s" : ""}</button>` : ""}
-      <button class="btn" data-act="restart">🎲 Nouvelle série</button><button class="btn" data-act="menu">🏠 Menu</button></div>
+      <p class="muted">Ils sont ajoutés à « Mes fiches à revoir » et reviendront plus souvent.</p></div>` : ""}
+    <div class="actions">${uniq.length ? `<button class="btn primary" data-act="replay">Retravailler ces ${uniq.length} repère${uniq.length > 1 ? "s" : ""}</button>` : ""}
+      <button class="btn" data-act="restart">Nouvelle série</button><button class="btn" data-act="menu">Menu</button></div>
     <div class="panel" style="margin-top:14px"><h2>Mon récapitulatif pour le professeur</h2>
       <input class="txt" id="nom" maxlength="40" autocomplete="off" placeholder="Ton prénom et ton nom" aria-label="Ton prénom et ton nom" value="${esc(NOM)}">
       <textarea id="recap" readonly rows="3" style="margin-top:8px" aria-label="Ligne à copier"></textarea>
-      <div class="row"><button class="btn" data-act="copyrecap">📋 Copier la ligne</button><span class="muted" style="margin:0">Le code prouve que le score n'a pas été modifié.</span></div></div></div>`;
+      <div class="row"><button class="btn" data-act="copyrecap">Copier la ligne</button><span class="muted" style="margin:0">Le code prouve que le score n'a pas été modifié.</span></div></div></div>`;
   document.getElementById("recap").value = recapLine();
 }
 
@@ -1154,17 +1219,17 @@ function texteVerifier(){
 function endTexte(){
   G.over = true; LAST = {mode:"texte", pool:LAST ? LAST.pool : [], label:G.label};
   const rates = G.misses;
-  app.innerHTML = `<div class="stage"><div class="panel" style="text-align:center"><h2>📝 Le mot juste : terminé</h2>
+  app.innerHTML = `<div class="stage"><div class="panel" style="text-align:center"><h2>Le mot juste : terminé</h2>
     <p style="font-size:1.2rem"><b>${G.premier}</b> mot${G.premier > 1 ? "s" : ""} trouvé${G.premier > 1 ? "s" : ""} du premier coup, <b>${G.second}</b> au second essai, sur ${G.total}.</p>
     ${rates.length ? `<div style="text-align:left"><p><b>À revoir :</b></p><ul class="ko-list">${rates.map(r => `<li><b>${esc(r.mots[0])}</b> : ${esc(r.def)}</li>`).join("")}</ul></div>` : `<p>Aucune erreur, bravo !</p>`}
-    <div class="actions"><button class="btn primary" data-act="restart">🔁 Recommencer</button><button class="btn" data-act="menu">🏠 Menu</button></div></div></div>`;
+    <div class="actions"><button class="btn primary" data-act="restart">Recommencer</button><button class="btn" data-act="menu">Menu</button></div></div></div>`;
 }
 
 /* ---------- liste et fiche à trous ---------- */
 function renderList(pool, label){
   G = {mode:"list", pool, label, over:true};
   app.innerHTML = header() + `<div class="panel"><div class="topbar"><button class="ghost" data-act="menu">← Menu</button>
-    <input class="search" id="search" type="search" placeholder="Chercher…" aria-label="Chercher une fiche"><button class="btn" data-act="fiche">🖨️ Fiche à trous</button></div>
+    <input class="search" id="search" type="search" placeholder="Chercher…" aria-label="Chercher une fiche"><button class="btn" data-act="fiche">Fiche à trous</button></div>
     <div class="scroll"><table class="list"><thead><tr><th class="hide-s"></th><th></th><th>Recto</th><th>Verso</th><th class="hide-s">Chapitre</th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
   fillTb("");
 }
@@ -1191,9 +1256,9 @@ function renderFiche(){
       <tbody>${fs.map(f => `<tr><td class="g">${hidden(f) === "r" ? "" : esc(f.recto)}</td><td>${hidden(f) === "v" ? "" : (f.riche ? md(f.riche) : esc(f.verso))}</td></tr>`).join("")}</tbody></table>`;
   }).join("");
   app.innerHTML = `<div class="panel"><div class="topbar"><button class="ghost" data-act="backlist">← Liste</button><b>Fiche à trous</b></div>
-    ${optRow("Je cache", "fiche", [["hasard","🎲 Un côté au hasard"], ["r","Le recto"], ["v","Le verso"], ["cor","Rien (corrigé)"]], mode)}
+    ${optRow("Je cache", "fiche", [["hasard","Un côté au hasard"], ["r","Le recto"], ["v","Le verso"], ["cor","Rien (corrigé)"]], mode)}
     <p class="muted">Pour les questions de cours, c'est toujours la réponse qui est cachée.</p>
-    <div class="row"><button class="btn" data-act="mix">🔀 Mélanger</button><button class="btn primary" data-act="copyfiche">📋 Copier le tableau</button><button class="btn" data-act="print">🖨️ Imprimer</button></div>
+    <div class="row"><button class="btn" data-act="mix">Mélanger</button><button class="btn primary" data-act="copyfiche">Copier le tableau</button><button class="btn" data-act="print">Imprimer</button></div>
     <p class="muted">Le plus sûr : « Copier le tableau », puis coller dans un document (Docs, Word) pour l'imprimer. L'impression directe dépend de l'endroit où la page est intégrée.</p>
     <div class="fiche" id="fiche"><h3>Réviser mes leçons — ${esc(G.label)}${mode === "cor" ? " — corrigé" : ""}</h3>
       <p>Nom : ……………………………… &nbsp; Classe : ………… &nbsp; Date : ………………</p>${blocs}</div></div>`;
@@ -1206,7 +1271,7 @@ const ACT = {
   sons: home(() => { S.sons = !S.sons; }),
   chap: home(b => {
     const k = b.dataset.v, n = S.niv;
-    if (S.src[n]) { S.src[n] = ""; S.sel[n] = [k]; }
+    if (S.src[n] || !multi(n)) { S.src[n] = ""; S.sel[n] = [k]; } // un seul chapitre à la fois, sauf en 3e
     else { const a = S.sel[n] = S.sel[n].slice(), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); }
   }),
   all: home(() => { S.src[S.niv] = ""; S.sel[S.niv] = chapsOf(S.niv).map(f => f.ck); }),
@@ -1279,14 +1344,14 @@ const ACT = {
   },
   copyrecap: () => {
     const t = document.getElementById("recap");
-    if (!NOM.trim()) { toast("Écris d'abord ton prénom 🙂"); const n = document.getElementById("nom"); if (n) n.focus(); return; }
+    if (!NOM.trim()) { toast("Écris d'abord ton prénom "); const n = document.getElementById("nom"); if (n) n.focus(); return; }
     const fail = () => { try { t.focus(); t.select(); } catch(e) {} toast("Ligne sélectionnée : fais Ctrl+C pour la copier."); };
     try { navigator.clipboard.writeText(t.value).then(() => toast("Ligne copiée : colle-la dans ton message au professeur."), fail); } catch(e) { fail(); }
   },
   verify: () => {
     const r = verifyLine(document.getElementById("vcode").value), el = document.getElementById("vres");
     el.className = r ? "vok" : "vko";
-    el.textContent = r === null ? "Ligne incomplète : il faut la ligne entière, terminée par « — code XXXXX »." : r ? "✅ Code valide : la ligne n'a pas été modifiée." : "❌ Code invalide : la ligne a été modifiée ou mal recopiée.";
+    el.textContent = r === null ? "Ligne incomplète : il faut la ligne entière, terminée par « — code XXXXX »." : r ? "Code valide : la ligne n'a pas été modifiée." : "Code invalide : la ligne a été modifiée ou mal recopiée.";
   },
   reset: () => {
     if (!UI.reset) { UI.reset = true; return renderHome(); }
@@ -1301,7 +1366,7 @@ app.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
   const f = ACT[b.dataset.act]; if (f) f(b, e);
 });
-app.addEventListener("toggle", e => { if (e.target.id === "prof") UI.prof = e.target.open; }, true);
+app.addEventListener("toggle", e => { if (e.target.id === "prof") UI.prof = e.target.open; if (e.target.id === "affiner") UI.affiner = e.target.open; }, true);
 app.addEventListener("input", e => {
   if (e.target.id === "search") fillTb(e.target.value);
   if (e.target.classList.contains("nomeq")) { const n = S.opts.noms = (S.opts.noms || []).slice(); n[+e.target.dataset.i] = e.target.value; save(); }
