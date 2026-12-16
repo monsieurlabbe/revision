@@ -102,9 +102,9 @@ window.CHAPITRE = {
      indices : pour « Qui suis-je ? », du plus difficile au plus facile, séparés par ;
      Les questions de définition de la fiche (« Qu'est-ce que… ? ») deviennent déjà
      des notions toutes seules : inutile de les recopier ici. */
-  /* « Le mot juste » : [définition = mot / variante acceptée] — 6 mots par texte en 6e */
+  /* « Le mot juste » : [définition = mot / variante acceptée → forme affichée à la fin] — 6 mots par texte en 6e */
   textes: [
-    `Il y a environ 3 millions d'années, en Afrique de l'Est, commence [la période qui va de l'apparition du genre humain à l'invention de l'écriture = Préhistoire]. Nous la connaissons grâce aux [traces d'organismes vivants conservées dans la roche = fossiles / fossile], étudiées par les [scientifiques qui étudient les restes des êtres vivants du passé = paléontologues / paléontologue]. Pendant [la première et la plus longue période de la Préhistoire, l'« ancien âge de la pierre » = Paléolithique], les groupes humains [se déplacent régulièrement d'un lieu à un autre = nomades / nomade] et vivent de la chasse et de la cueillette. Homo sapiens réalise aussi [des œuvres peintes ou gravées sur les parois rocheuses des grottes = art pariétal], comme à Lascaux.`
+    `Il y a environ 3 millions d'années, en Afrique de l'Est, commence [la période qui va de l'apparition du genre humain à l'invention de l'écriture = Préhistoire → la Préhistoire]. Nous la connaissons grâce aux [traces d'organismes vivants conservées dans la roche = fossiles / fossile], étudiés par les [scientifiques qui étudient les restes des êtres vivants du passé = paléontologues / paléontologue]. Pendant [la première et la plus longue période de la Préhistoire, l'« ancien âge de la pierre » = Paléolithique → le Paléolithique], les groupes humains [se déplacent régulièrement d'un lieu à un autre = nomades / nomade → sont nomades] et vivent de la chasse et de la cueillette. Homo sapiens crée aussi [des œuvres peintes ou gravées sur les parois rocheuses des grottes = art pariétal → de l'art pariétal], comme à Lascaux.`
   ],
   reperes: `
 date | –7 millions d'années | Le fossile de Toumaï | -7000000

@@ -13,6 +13,8 @@ iframe{display:none}
 <h1>Test du jeu Repères</h1>
 <p>Ouvre cette page après avoir modifié un chapitre : tout doit être ✅. Elle ne change rien et n'enregistre rien.</p>
 <ul id="res"><li>Chargement…</li></ul>
+<h2>« Le mot juste » : les textes tels qu'ils s'affichent à la fin (à relire)</h2>
+<div id="finaux"></div>
 <iframe id="jeu" src="index.html#test"></iframe>
 <script>
 const res = document.getElementById("res"), out = [];
@@ -41,6 +43,10 @@ function tester(t){
   const indices = t.TEXTES.flatMap(x => { const reste = x.brut.replace(/\[[^\]]*\]/g, " ").toLowerCase();
     return x.trous.filter(tr => new RegExp("(^|[^a-zà-ÿ])" + tr.mots[0].toLowerCase() + "($|[^a-zà-ÿ])").test(reste)).map(tr => x.ck + " : " + tr.mots[0]); });
   ok(!indices.length, indices.length ? "Le mot juste, réponse donnée dans le texte : " + indices.join(", ") : "Le mot juste : aucune réponse n'est écrite dans son propre texte");
+  const sansMot = t.TEXTES.flatMap(x => x.trous.filter(tr => !tr.aff.toLowerCase().includes(tr.mots[0].toLowerCase())).map(tr => x.ck + " : " + tr.aff));
+  ok(!sansMot.length, sansMot.length ? "Le mot juste, forme affichée sans le mot attendu : " + sansMot.join(", ") : "Le mot juste : chaque forme affichée contient son mot");
+  window.textesFinaux = t.TEXTES.map(x => `<p><small>${x.ck}</small><br>` + x.brut.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/\[([^\]=]+?)\s*=\s*([^\]]+?)\]/g, (m, d, r) => "<b>" + (r.split("→")[1] || r.split("/")[0]).trim() + "</b>") + "</p>").join("");
   // questions de définition → notions
   const d = t.defTerm;
   ok(d("Qu'est-ce qu'une tranchée ?") === "Tranchée", "« Qu'est-ce qu'une tranchée ? » → Tranchée");
@@ -60,6 +66,7 @@ function tester(t){
   Object.assign(S, (b => ({off:b.off, brevet:b.brevet, types:b.types}))(JSON.parse(sauve)));
   const b = JSON.parse(sauve); S.sel[niv] = b.sel; S.src[niv] = b.src;
   res.innerHTML = out.join("") + `<li class="ok">${t.F.length} fiches chargées</li>`;
+  document.getElementById("finaux").innerHTML = window.textesFinaux;
 }
 let essais = 0;
 (function attendre(){
