@@ -99,6 +99,10 @@ window.CHAPITRE = {
      indices : pour « Qui suis-je ? », du plus difficile au plus facile, séparés par ;
      Les questions de définition de la fiche (« Qu'est-ce que… ? ») deviennent déjà
      des notions toutes seules : inutile de les recopier ici. */
+  /* « Le mot juste » : [définition = mot / variante acceptée] — 6 mots par texte en 6e */
+  textes: [
+    `Vers –10 000, au Proche-Orient, commence [la dernière période de la Préhistoire = Néolithique]. Les êtres humains pratiquent [la culture du sol et le soin des animaux domestiqués, pour se nourrir = agriculture]. Ils construisent des villages : c'est [le fait de se fixer quelque part pour y vivre durablement = sédentarisation]. De nouveaux savoir-faire apparaissent, comme [la fabrication d'objets en terre cuite = céramique / poterie] puis [la fabrication d'objets en métal = métallurgie]. On dresse aussi [des monuments de grosses pierres = mégalithes / mégalithe], comme à Carnac.`
+  ],
   reperes: `
 date | –10 000 | Début de l'agriculture : la « révolution » néolithique commence au Proche-Orient | -10000
 date | –8 000 | Domestication des animaux | -8000

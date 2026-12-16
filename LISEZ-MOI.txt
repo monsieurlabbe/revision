@@ -28,6 +28,20 @@ CE QUE FAIT LE JEU
   3. À la fin d'une série : les fiches ratées, et une ligne avec un code pour le professeur
      (vérifiable dans « 🎓 Espace professeur »).
 
+« LE MOT JUSTE » (Je m'entraîne)
+  Un petit texte par chapitre (ou plusieurs) : chaque définition est surlignée avec une lettre,
+  l'élève tape le mot défini dans la case de la même lettre. Deux essais, puis la correction.
+  Dans le fichier du chapitre, juste avant « reperes » :
+     textes: [
+       `Athènes adopte [un régime politique où le pouvoir appartient au peuple = démocratie]. ...`,
+       `Deuxième texte ...`
+     ],
+  [définition = mot]  ;  variantes acceptées :  [définition = citoyens / citoyen]  (la première est affichée en correction).
+  Accents, majuscules, article et une petite faute de frappe sont tolérés (pas sur les mots de 5 lettres ou moins :
+  mets alors le singulier et le pluriel en variantes).
+  Attention à ne pas écrire en clair, ailleurs dans le texte, un mot à trouver : test.html le signale.
+  Repère : 6 mots par texte en 6e, 8 en 5e, 10 à 12 en 3e. Pour l'instant : histoire 6e (chapitres 1 à 7).
+
 LES CINQ TYPES DE FICHES
   ❓ Questions de cours : les questions du fichier du chapitre (comme avant).
   💡 Notions : les questions de définition (« Qu'est-ce qu'une tranchée ? », « Définissez… »,

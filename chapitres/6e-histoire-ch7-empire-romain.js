@@ -90,6 +90,10 @@ window.CHAPITRE = {
     }
   ],
   /* Repères du chapitre : type | recto | verso | quand | indices (voir LISEZ-MOI.txt) */
+  /* « Le mot juste » : [définition = mot / variante acceptée] — 6 mots par texte en 6e */
+  textes: [
+    `En 27 av. J.-C., Auguste met en place [un régime où l'empereur concentre tous les pouvoirs tout en gardant les apparences de la République = Principat]. Dans tout l'Empire, on pratique [le culte rendu à l'empereur, honoré comme un dieu = culte impérial]. En Gaule comme ailleurs, [l'adoption par les peuples conquis de la langue, du mode de vie et des dieux des Romains = romanisation] est rapide. Aux Ier et IIe siècles, [une longue période de paix et de prospérité = paix romaine / pax romana] règne, protégée par [la frontière fortifiée de l'Empire = limes]. Dans les villes, les habitants se pressent dans [un édifice ovale où se déroulent les combats de gladiateurs = amphithéâtre].`
+  ],
   reperes: `
 date | 52 av. J.-C. | Bataille d'Alésia : César bat Vercingétorix | -52
 date | 27 av. J.-C. | Début de l'Empire romain | -27
