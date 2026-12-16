@@ -22,21 +22,28 @@ CE QUE FAIT LE JEU
      Boutons « ⭐ Mes fiches à revoir » et, en 3e, « 🎓 Spécial brevet ».
   2. Il choisit une activité :
      J'apprends   : cartes-éclair, liste et fiche à trous (à imprimer ou à copier)
-     Je m'entraîne: QCM, Définition ↔ notion, Qui suis-je ?, Avant ou après ?, Quel siècle ?,
-                    Range dans la bonne période
-     Je joue      : memory, défi chrono, survie, duel à deux, projection au tableau
+     Je m'entraîne: QCM, Le mot juste (textes, sinon définitions une par une),
+                    Situer dans le temps (avant ou après, quel siècle, quelle période, mélangés), Qui suis-je ?
+     Je joue      : défi chrono, survie, duel à deux, projection au tableau
+     Une activité impossible avec les chapitres choisis n'apparaît pas.
+     Définition ↔ notion, Trouve le mot, Avant ou après ?, Quel siècle ?, Range dans la bonne période
+     et Memory sont cachés (ligne cache:1 dans MODES, index.html) : enlever cache:1 pour en remettre un.
   3. À la fin d'une série : les fiches ratées, et une ligne avec un code pour le professeur
      (vérifiable dans « 🎓 Espace professeur »).
 
 « LE MOT JUSTE » (Je m'entraîne)
   Un petit texte par chapitre (ou plusieurs) : chaque définition est surlignée avec une lettre,
-  l'élève tape le mot défini dans la case de la même lettre. Deux essais, puis la correction.
+  l'élève tape le mot défini dans la case de la même lettre. Deux essais, puis la correction ; ensuite les mots
+  prennent une à une la place des définitions (un clic sur un mot rend sa définition).
   Dans le fichier du chapitre, juste avant « reperes » :
      textes: [
        `Athènes adopte [un régime politique où le pouvoir appartient au peuple = démocratie]. ...`,
        `Deuxième texte ...`
      ],
   [définition = mot]  ;  variantes acceptées :  [définition = citoyens / citoyen]  (la première est affichée en correction).
+  À la fin, les mots remplacent les définitions dans le texte. Pour que la phrase reste correcte, indique après une
+  flèche la forme à afficher :  [la culture du sol… = agriculture → l'agriculture]  (sans flèche : le premier mot).
+  test.html affiche tous les textes avec leurs mots en place : relis-les après chaque modification.
   Accents, majuscules, article et une petite faute de frappe sont tolérés (pas sur les mots de 5 lettres ou moins :
   mets alors le singulier et le pluriel en variantes).
   Attention à ne pas écrire en clair, ailleurs dans le texte, un mot à trouver : test.html le signale.

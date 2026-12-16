@@ -105,6 +105,7 @@ button,input{font:inherit;color:inherit}
 .texte mark{background:light-dark(#fef3c7,#3b2f12);color:inherit;border-radius:6px;padding:1px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .texte mark.good{background:var(--ok-bg)}.texte mark.bad{background:var(--ko-bg)}
 .texte sup{font-weight:900;font-size:.8rem;margin-left:2px}
+.texte mark{transition:opacity .25s}.texte mark.fade{opacity:0}.texte mark.mot{font-weight:800;cursor:pointer}
 .trous{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .trou{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.trou b{min-width:2.2em}
 .trou input{flex:1;min-width:0;font:inherit;font-weight:700;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
@@ -272,7 +273,8 @@ function defTerm(q){
   return null;
 }
 const WARN = [], F = [], PERIODES = [], CHAPS = [], IDS = new Set(), LIENS = {}, TEXTES = [];
-/* « Le mot juste » : dans un texte du chapitre, [définition = mot] (variantes acceptées : [définition = mot / autre mot]) */
+/* « Le mot juste » : dans un texte du chapitre, [définition = mot] (variantes acceptées : [définition = mot / autre mot]) ;
+   forme affichée dans le texte à la fin : [définition = mot → l'article et le mot] (sans flèche : le premier mot) */
 const TROU = /\[([^\]=]+?)\s*=\s*([^\]]+?)\]/g;
 function addFiche(f){
   f.id = f.ck + "|" + f.type + "|" + f.recto;
@@ -300,7 +302,8 @@ function ajouterChapitre(C){
   });
   (C.textes || []).forEach((brut, n) => {
     brut = String(brut).replace(/\s+/g, " ").trim();
-    const trous = [...brut.matchAll(TROU)].map(m => ({def:m[1].trim(), mots:m[2].split("/").map(x => x.trim()).filter(Boolean)}));
+    const trous = [...brut.matchAll(TROU)].map(m => { const [r, aff] = m[2].split("→"), mots = r.split("/").map(x => x.trim()).filter(Boolean);
+      return {def:m[1].trim(), mots, aff:(aff || mots[0] || "").trim()}; });
     if (trous.length < 2 || brut.replace(TROU, "").match(/[\[\]]/)) WARN.push(`${C.id} : texte ${n + 1} mal écrit (il faut au moins deux [définition = mot])`);
     else TEXTES.push({...base, n, brut, trous});
   });
@@ -530,6 +533,14 @@ function makeQui(f, pool){
   const names = [f.recto, ...others(f, pool).map(o => o.recto).filter(r => r !== f.recto).slice(0, 3)];
   return {f, type:"qui", kind:"qcm", vus:1, noHint:true, choices:shuffle(names).map(label => ({label, ok:label === f.recto}))};
 }
+function makeTemps(f){ // un des trois exercices de dates possibles pour cette fiche
+  const k = [];
+  if (partner(f, G.pool)) k.push("avant");
+  if (G.R.dates.includes(f)) k.push("siecle");
+  if (perOf(f) >= 0) k.push("periode");
+  const t = pick(k);
+  return t === "avant" ? makeAvant(f, G.pool) : t === "siecle" ? makeSiecle(f) : makePeriode(f);
+}
 function makeMix(f){
   const t = ["qcm", "qcm", "qcm"];
   if (isDate(f) && partner(f, G.pool)) t.push("avant");
@@ -543,14 +554,16 @@ const MODES = [
   {k:"flash",   g:0, em:"🃏", t:"Cartes-éclair",          d:"Je retourne la carte et je vérifie si je savais.", min:1},
   {k:"list",    g:0, em:"📋", t:"Liste et fiche",         d:"Je consulte, je cherche, j'imprime une fiche à trous.", min:1},
   {k:"qcm",     g:1, em:"✅", t:"QCM",                    d:"Je choisis la bonne réponse parmi quatre.", min:2},
-  {k:"defn",    g:1, em:"🔗", t:"Définition ↔ notion",    d:"Je relie chaque notion à sa définition.", min:3, keep:f => f.type === "notion", why:"il faut au moins 3 notions"},
-  {k:"mot",     g:1, em:"⌨️", t:"Trouve le mot",          d:"Je lis la définition et je tape la notion.", min:2, keep:f => f.type === "notion", why:"il faut au moins 2 notions"},
-  {k:"texte",   g:1, em:"📝", t:"Le mot juste",           d:"Je lis un texte et je retrouve les mots qui sont définis.", min:1, keep:f => TEXTES.some(t => t.ck === f.ck), why:"pas encore de texte pour ces chapitres"},
+  {k:"texte",   g:1, em:"📝", t:"Le mot juste",           d:"Je lis des définitions, seules ou dans un texte, et je tape le mot.", min:1, keep:f => f.type === "notion" || TEXTES.some(t => t.ck === f.ck), why:"il faut un texte ou au moins 2 notions"},
+  {k:"temps",   g:1, em:"⏳", t:"Situer dans le temps",   d:"Avant ou après, quel siècle, quelle période : je place les événements.", min:2, why:"il faut au moins deux dates"},
   {k:"qui",     g:1, em:"🕵️", t:"Qui suis-je ?",          d:"Je devine avec le moins d'indices possible.", min:2, keep:f => f.clues.length > 0, why:"il faut des personnages ou des lieux avec indices"},
-  {k:"avant",   g:1, em:"↔️", t:"Avant ou après ?",       d:"Je situe un événement par rapport à un repère.", min:2, keep:isDate, why:"il faut au moins deux dates séparées dans le temps"},
-  {k:"siecle",  g:1, em:"🏛️", t:"Quel siècle ?",          d:"Je retrouve le siècle (ou la décennie).", min:2, why:"il faut au moins deux dates"},
-  {k:"periode", g:1, em:"🗂️", t:"Range dans la bonne période", d:"Je place chaque événement dans sa période.", min:2, keep:f => isDate(f) && perOf(f) >= 0, why:"il faut des dates (et des périodes pour ce niveau)"},
-  {k:"mem",     g:2, em:"🧩", t:"Memory",                 d:"Je retrouve les paires repère ↔ explication.", min:3},
+  // anciennes activités, regroupées ci-dessus : cachées du menu, gardées pour le moteur
+  {k:"mot",     cache:1, g:1, em:"⌨️", t:"Le mot juste",  d:"", min:2, keep:f => f.type === "notion", why:"il faut au moins 2 notions"},
+  {k:"defn",    cache:1, g:1, em:"🔗", t:"Définition ↔ notion", d:"", min:3, keep:f => f.type === "notion", why:"il faut au moins 3 notions"},
+  {k:"avant",   cache:1, g:1, em:"↔️", t:"Avant ou après ?", d:"", min:2, keep:isDate, why:"il faut au moins deux dates séparées dans le temps"},
+  {k:"siecle",  cache:1, g:1, em:"🏛️", t:"Quel siècle ?",  d:"", min:2, why:"il faut au moins deux dates"},
+  {k:"periode", cache:1, g:1, em:"🗂️", t:"Range dans la bonne période", d:"", min:2, keep:f => isDate(f) && perOf(f) >= 0, why:"il faut des dates (et des périodes pour ce niveau)"},
+  {k:"mem",     cache:1, g:2, em:"🧩", t:"Memory",                 d:"Je retrouve les paires repère ↔ explication.", min:3},
   {k:"chrono",  g:2, em:"⏱️", t:"Défi chrono",            d:"Le plus de bonnes réponses possible !", min:2},
   {k:"survie",  g:2, em:"❤️", t:"Survie",                 d:"Trois vies : jusqu'où iras-tu ?", min:2},
   {k:"duel",    g:2, em:"⚔️", t:"Duel à deux",            d:"Deux joueurs, un écran : le plus rapide marque.", min:2},
@@ -560,11 +573,12 @@ const modeOf = k => MODES.find(m => m.k === k);
 function poolFor(k, pool){
   if (k === "siecle") return reglageSiecle(pool).dates;
   if (k === "avant") { const d = pool.filter(isDate); return d.filter(f => partner(f, d)); }
+  if (k === "temps") { const d = pool.filter(isDate), R = reglageSiecle(pool); return d.filter(f => partner(f, d) || R.dates.includes(f) || perOf(f) >= 0); }
   const m = modeOf(k); return m.keep ? pool.filter(m.keep) : pool;
 }
 const avail = (k, pool) => poolFor(k, pool).length >= modeOf(k).min;
 const AUTO = new Set(["chrono", "survie", "duel"]);
-const MAKE = {qcm:f => makeQCM(f, G.pool), mot:makeMot, avant:f => makeAvant(f, G.pool), siecle:makeSiecle, periode:makePeriode, qui:f => makeQui(f, G.pool),
+const MAKE = {qcm:f => makeQCM(f, G.pool), mot:makeMot, temps:makeTemps, avant:f => makeAvant(f, G.pool), siecle:makeSiecle, periode:makePeriode, qui:f => makeQui(f, G.pool),
   chrono:makeMix, survie:makeMix, duel:makeMix, proj:f => Object.assign(makeMix(f), {noMark:true})};
 
 /* ---------- déroulement ---------- */
@@ -577,7 +591,9 @@ function start(mode, list, all, label){
   label = label || poolLabel();
   stopTimer();
   if (mode === "list") return renderList(base, label);
-  const pool = poolFor(mode, base), m = modeOf(mode);
+  let pool = poolFor(mode, base), m = modeOf(mode);
+  // « Le mot juste » : les textes des chapitres qui en ont, sinon les définitions une par une
+  if (mode === "texte" && !pool.some(f => TEXTES.some(t => t.ck === f.ck))) { mode = "mot"; pool = poolFor(mode, base); m = modeOf(mode); }
   if (pool.length < m.min) { toast(`Activité impossible avec ces repères : ${m.why || "il faut au moins " + m.min + " fiches"}.`); return; }
   LAST = {mode, pool:base, label};
   try { window.scrollTo(0, 0); } catch(e) {}
@@ -809,7 +825,10 @@ function optionsHTML(pool){
     case "avant": return warn + optRow("Nombre de questions", "n", NOPT) + `<p class="muted">Un repère daté est donné : l'événement proposé s'est-il passé avant ou après ?</p>`;
     case "siecle": return warn + optRow("Nombre de questions", "n", NOPT) + (R.dec && R.dates.length ? `<p class="muted">Toutes les dates choisies sont du même siècle : le jeu demande donc la <b>décennie</b>.</p>` : "");
     case "periode": return warn + optRow("Nombre de questions", "n", NOPT) + (periodes().length ? `<p class="muted">Périodes : ${periodes().map(p => `<b>${esc(p.nom)}</b> (${bornes(p)})`).join(" · ")}.</p>` : "");
-    case "texte": return warn + `<p class="muted">Un texte du chapitre : chaque passage surligné est la définition d'un mot. Je tape le mot dans la case de la même lettre. Deux essais ; les accents, les majuscules et une petite faute de frappe sont tolérés.</p>`;
+    case "texte": return warn + (pool.some(f => TEXTES.some(t => t.ck === f.ck))
+      ? `<p class="muted">Un texte du chapitre : chaque passage surligné est la définition d'un mot. Je tape le mot dans la case de la même lettre. Deux essais, puis les mots prennent la place des définitions. Les accents, les majuscules et une petite faute de frappe sont tolérés.</p>`
+      : optRow("Nombre de définitions", "n", NOPT) + `<p class="muted">Pas encore de texte pour ces chapitres : une définition s'affiche, je tape le mot. Les accents, les majuscules et une petite faute de frappe sont tolérés.</p>`);
+    case "temps": return warn + optRow("Nombre de questions", "n", NOPT) + `<p class="muted">Un mélange de trois questions : avant ou après un autre repère, ${R.dec && R.dates.length ? "quelle décennie" : "quel siècle"}, quelle période.</p>`;
     case "mem": return warn + `<p class="muted">8 paires de cartes retournées (repère ↔ explication), à retrouver en un minimum de coups.</p>`;
     case "chrono": return warn + optRow("Durée", "duree", [["30","30 s"], ["60","60 s"], ["90","90 s"]])
       + `<p class="muted">Ton record (${S.niv}, ${esc(S.opts.duree)} s) : <b>${S.best[S.niv + "-chrono-" + S.opts.duree] || 0}</b> bonne(s) réponse(s).</p>`;
@@ -826,6 +845,8 @@ function optionsHTML(pool){
   }
 }
 function renderHome(){
+  { const p = getPool(), ok = k => { const m = modeOf(k); return m && !m.cache && (k === "list" || !p.length || avail(k, p)); };
+    if (!ok(S.mode)) S.mode = "flash"; }
   stopTimer(); G = null;
   const niv = S.niv, src = S.src[niv] || "", pool = getPool(), ne = errCount();
   const chaps = chapsOf(niv);
@@ -851,8 +872,8 @@ function renderHome(){
     <div class="row">${Object.entries(TYPES).map(([t, T]) => `<button class="tog ${S.types.includes(t) ? "on" : ""}" data-act="type" data-v="${t}" aria-pressed="${S.types.includes(t)}">${T.ico} ${T.nom}</button>`).join("")}</div>
     <p class="muted">${info}${brevetOn() ? " 🎓 Spécial brevet : seulement les questions essentielles pour le brevet et les dates." : ""}</p>
     <p class="muted">Une fiche est « acquise » après 2 bonnes réponses de suite. Médaille de chapitre : 🥉 la moitié · 🥈 les trois quarts · 🥇 toutes les fiches. Les cartes-éclair ne comptent pas (tu t'évalues toi-même). Les fiches ratées ou jamais vues reviennent plus souvent.</p></section>
-  <section class="panel"><h2>2. Je choisis une activité</h2>${GROUPS.map((g, i) => `<div class="group">${g}</div><div class="modes">${MODES.filter(m => m.g === i).map(m =>
-    `<button class="mode ${S.mode === m.k ? "on" : ""} ${m.k === "list" || avail(m.k, pool) ? "" : "na"}" data-act="mode" data-v="${m.k}"><span class="em">${m.em}</span><b>${m.t}</b><span>${m.d}</span></button>`).join("")}</div>`).join("")}</section>
+  <section class="panel"><h2>2. Je choisis une activité</h2>${GROUPS.map((g, i) => `<div class="group">${g}</div><div class="modes">${MODES.filter(m => m.g === i && !m.cache && (m.k === "list" || !pool.length || avail(m.k, pool))).map(m =>
+    `<button class="mode ${S.mode === m.k ? "on" : ""}" data-act="mode" data-v="${m.k}"><span class="em">${m.em}</span><b>${m.t}</b><span>${m.d}</span></button>`).join("")}</div>`).join("")}</section>
   <section class="panel"><h2>3. Je règle et je lance</h2>${optionsHTML(pool)}<button class="go" data-act="start">${S.mode === "list" ? "Afficher la liste" : "C'est parti !"}</button></section>
   <details class="panel prof" id="prof" ${UI.prof ? "open" : ""}><summary>🎓 Espace professeur</summary>
     <p class="muted">Vérifier le récapitulatif d'un élève : colle ici la ligne complète qu'il a copiée à la fin de sa série.</p>
@@ -1090,7 +1111,7 @@ function nouveauTexte(){
 function renderTexte(focus){
   const t = G.t, et = G.etat; let k = 0;
   const corps = esc(t.brut).replace(TROU, (m, d) => { const i = k++, c = et[i].ok ? "good" : G.answered ? "bad" : "";
-    return `<mark class="${c}">${d.trim()}</mark><sup>(${LET(i)})</sup>`; });
+    return `<mark id="tm${i}" class="${c}" data-i="${i}">${d.trim()}</mark><sup>(${LET(i)})</sup>`; });
   const juste = et.filter(e => e.ok).length;
   const msg = !G.essai ? "" : G.answered
     ? `<div class="fb ${juste === et.length ? "ok" : "ko"}">${juste === et.length ? "Bravo, tout est juste !" : `${juste} mot${juste > 1 ? "s" : ""} sur ${et.length}. Les bonnes réponses sont en vert sous les cases.`}</div>`
@@ -1103,6 +1124,16 @@ function renderTexte(focus){
     ${msg}
     <div class="actions">${G.answered ? `<button class="btn primary" data-act="texnext">${G.i + 1 < G.list.length ? "Texte suivant →" : "Terminer"}</button>` : `<button class="btn primary" data-act="texok">Vérifier</button>`}</div></div></div>`;
   if (focus !== false) { const inp = app.querySelector(".trou input:not([disabled])"); if (inp) inp.focus(); }
+  if (G.answered) animerTexte();
+}
+function animerTexte(){ // une à une, les définitions laissent la place aux mots ; un clic sur un mot rend sa définition
+  const t = G.t, lent = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  t.trous.forEach((tr, i) => {
+    const go = () => { const m = G && G.t === t && document.getElementById("tm" + i); if (!m) return;
+      const pose = () => { m.textContent = tr.aff; m.classList.add("mot"); m.classList.remove("fade"); m.dataset.act = "texswap"; m.title = "Cliquer pour revoir la définition"; };
+      if (lent) { m.classList.add("fade"); setTimeout(pose, 250); } else pose(); };
+    if (lent) setTimeout(go, 500 + i * 700); else go();
+  });
 }
 function texteVerifier(){
   if (!G || G.mode !== "texte" || G.answered) return;
@@ -1188,6 +1219,7 @@ const ACT = {
   start: () => start(S.mode),
   menu: () => renderHome(),
   texok: () => texteVerifier(),
+  texswap: b => { const tr = G && G.t && G.t.trous[+b.dataset.i]; if (!tr) return; const mot = b.classList.toggle("mot"); b.textContent = mot ? tr.aff : tr.def; },
   texnext: () => { G.i++; nouveauTexte(); },
   bilan: () => renderBilan(),
   travail: b => { const [ck, p] = JSON.parse(b.dataset.v), fs = F.filter(f => f.ck === ck && (p == null || f.partie === p));
