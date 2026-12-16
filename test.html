@@ -35,6 +35,12 @@ function tester(t){
   ok(mj("societe des nations", "SDN (Société des Nations)") && mj("sdn", "SDN (Société des Nations)") && mj("La Mosaique", "Mosaïque")
      && mj("perirbanisation", "Périurbanisation") && !mj("case", "Caste") && !mj("évêché", "Évêque") && !mj("", "Case"),
      "Trouve le mot : accents, article, parenthèses et une faute tolérés, mauvais mots refusés");
+  // « Le mot juste » : chaque mot attendu est bien reconnu, et aucun mot attendu n'est écrit en clair dans son texte
+  const malLus = t.TEXTES.flatMap(x => x.trous.filter(tr => !tr.mots.every(m => mj(m, m))).map(tr => x.ck + " : " + tr.mots[0]));
+  ok(!malLus.length, malLus.length ? "Le mot juste, mots non reconnus : " + malLus.join(", ") : `Le mot juste : ${t.TEXTES.length} textes lisibles`);
+  const indices = t.TEXTES.flatMap(x => { const reste = x.brut.replace(/\[[^\]]*\]/g, " ").toLowerCase();
+    return x.trous.filter(tr => new RegExp("(^|[^a-zà-ÿ])" + tr.mots[0].toLowerCase() + "($|[^a-zà-ÿ])").test(reste)).map(tr => x.ck + " : " + tr.mots[0]); });
+  ok(!indices.length, indices.length ? "Le mot juste, réponse donnée dans le texte : " + indices.join(", ") : "Le mot juste : aucune réponse n'est écrite dans son propre texte");
   // questions de définition → notions
   const d = t.defTerm;
   ok(d("Qu'est-ce qu'une tranchée ?") === "Tranchée", "« Qu'est-ce qu'une tranchée ? » → Tranchée");

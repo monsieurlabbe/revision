@@ -101,6 +101,16 @@ button,input{font:inherit;color:inherit}
 .motform input{flex:1;min-width:0;font:inherit;font-size:1.15rem;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .motform input:focus{outline:none;border-color:var(--accent)}
 .motform input.good{border-color:var(--ok)}.motform input.bad{border-color:var(--ko)}
+.texte{font-size:1.12rem;line-height:1.9;margin:6px 0 14px}
+.texte mark{background:light-dark(#fef3c7,#3b2f12);color:inherit;border-radius:6px;padding:1px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.texte mark.good{background:var(--ok-bg)}.texte mark.bad{background:var(--ko-bg)}
+.texte sup{font-weight:900;font-size:.8rem;margin-left:2px}
+.trous{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.trou{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.trou b{min-width:2.2em}
+.trou input{flex:1;min-width:0;font:inherit;font-weight:700;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.trou input:focus{outline:none;border-color:var(--accent)}
+.trou input.good{border-color:var(--ok);background:var(--ok-bg)}.trou input.bad{border-color:var(--ko)}
+.trou .sol{flex-basis:100%;color:var(--ok);font-weight:800;padding-left:3em}
 .bil{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);margin:6px 0}
 .bil i{display:block;height:100%}.bil .a{background:var(--ok)}.bil .c{background:#f59e0b}.bil .e{background:var(--ko)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.9rem;color:var(--muted)}.leg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
@@ -261,7 +271,9 @@ function defTerm(q){
   for (const re of DEFS) { const m = q.match(re); if (m) return cap(m[1]); }
   return null;
 }
-const WARN = [], F = [], PERIODES = [], CHAPS = [], IDS = new Set(), LIENS = {};
+const WARN = [], F = [], PERIODES = [], CHAPS = [], IDS = new Set(), LIENS = {}, TEXTES = [];
+/* « Le mot juste » : dans un texte du chapitre, [définition = mot] (variantes acceptées : [définition = mot / autre mot]) */
+const TROU = /\[([^\]=]+?)\s*=\s*([^\]]+?)\]/g;
 function addFiche(f){
   f.id = f.ck + "|" + f.type + "|" + f.recto;
   if (IDS.has(f.id)) { WARN.push(`fiche en double dans ${f.ck} : « ${f.recto} »`); return; }
@@ -285,6 +297,12 @@ function ajouterChapitre(C){
     if (type === "date" && !t) WARN.push(`${C.id} : date sans « quand » lisible « ${recto} »`);
     addFiche({...base, type, recto, verso, partie:REP, dnb:false, debut:t ? t.debut : null, fin:t ? t.fin : null,
       clues:(indices || "").split(";").map(x => x.trim()).filter(Boolean)});
+  });
+  (C.textes || []).forEach((brut, n) => {
+    brut = String(brut).replace(/\s+/g, " ").trim();
+    const trous = [...brut.matchAll(TROU)].map(m => ({def:m[1].trim(), mots:m[2].split("/").map(x => x.trim()).filter(Boolean)}));
+    if (trous.length < 2 || brut.replace(TROU, "").match(/[\[\]]/)) WARN.push(`${C.id} : texte ${n + 1} mal écrit (il faut au moins deux [définition = mot])`);
+    else TEXTES.push({...base, n, brut, trous});
   });
 }
 function charger(src){
@@ -527,6 +545,7 @@ const MODES = [
   {k:"qcm",     g:1, em:"✅", t:"QCM",                    d:"Je choisis la bonne réponse parmi quatre.", min:2},
   {k:"defn",    g:1, em:"🔗", t:"Définition ↔ notion",    d:"Je relie chaque notion à sa définition.", min:3, keep:f => f.type === "notion", why:"il faut au moins 3 notions"},
   {k:"mot",     g:1, em:"⌨️", t:"Trouve le mot",          d:"Je lis la définition et je tape la notion.", min:2, keep:f => f.type === "notion", why:"il faut au moins 2 notions"},
+  {k:"texte",   g:1, em:"📝", t:"Le mot juste",           d:"Je lis un texte et je retrouve les mots qui sont définis.", min:1, keep:f => TEXTES.some(t => t.ck === f.ck), why:"pas encore de texte pour ces chapitres"},
   {k:"qui",     g:1, em:"🕵️", t:"Qui suis-je ?",          d:"Je devine avec le moins d'indices possible.", min:2, keep:f => f.clues.length > 0, why:"il faut des personnages ou des lieux avec indices"},
   {k:"avant",   g:1, em:"↔️", t:"Avant ou après ?",       d:"Je situe un événement par rapport à un repère.", min:2, keep:isDate, why:"il faut au moins deux dates séparées dans le temps"},
   {k:"siecle",  g:1, em:"🏛️", t:"Quel siècle ?",          d:"Je retrouve le siècle (ou la décennie).", min:2, why:"il faut au moins deux dates"},
@@ -563,6 +582,7 @@ function start(mode, list, all, label){
   LAST = {mode, pool:base, label};
   try { window.scrollTo(0, 0); } catch(e) {}
   if (mode === "mem") return startMem(pool, label);
+  if (mode === "texte") return startTexte(pool, label);
   const n = (all || S.opts.n === "all") ? pool.length : Math.min(parseInt(S.opts.n, 10) || 10, pool.length);
   G = {mode, pool, label, items: wsample(pool, n), i:0, score:0, misses:[], answered:false, over:false, R:reglageSiecle(pool)};
   if (mode === "flash") { G.queue = G.items.slice(); G.total = G.items.length; G.retry = new Set(); G.done = 0; return nextFlashCard(); }
@@ -789,6 +809,7 @@ function optionsHTML(pool){
     case "avant": return warn + optRow("Nombre de questions", "n", NOPT) + `<p class="muted">Un repère daté est donné : l'événement proposé s'est-il passé avant ou après ?</p>`;
     case "siecle": return warn + optRow("Nombre de questions", "n", NOPT) + (R.dec && R.dates.length ? `<p class="muted">Toutes les dates choisies sont du même siècle : le jeu demande donc la <b>décennie</b>.</p>` : "");
     case "periode": return warn + optRow("Nombre de questions", "n", NOPT) + (periodes().length ? `<p class="muted">Périodes : ${periodes().map(p => `<b>${esc(p.nom)}</b> (${bornes(p)})`).join(" · ")}.</p>` : "");
+    case "texte": return warn + `<p class="muted">Un texte du chapitre : chaque passage surligné est la définition d'un mot. Je tape le mot dans la case de la même lettre. Deux essais ; les accents, les majuscules et une petite faute de frappe sont tolérés.</p>`;
     case "mem": return warn + `<p class="muted">8 paires de cartes retournées (repère ↔ explication), à retrouver en un minimum de coups.</p>`;
     case "chrono": return warn + optRow("Durée", "duree", [["30","30 s"], ["60","60 s"], ["90","90 s"]])
       + `<p class="muted">Ton record (${S.niv}, ${esc(S.opts.duree)} s) : <b>${S.best[S.niv + "-chrono-" + S.opts.duree] || 0}</b> bonne(s) réponse(s).</p>`;
@@ -1054,6 +1075,60 @@ function end(){
   document.getElementById("recap").value = recapLine();
 }
 
+/* ---------- le mot juste (texte à définitions) ---------- */
+const LET = i => String.fromCharCode(65 + i);
+function startTexte(pool, label){
+  const cks = new Set(pool.map(f => f.ck));
+  G = {mode:"texte", label, list:TEXTES.filter(t => cks.has(t.ck)), i:0, premier:0, second:0, total:0, misses:[], over:false};
+  nouveauTexte();
+}
+function nouveauTexte(){
+  if (G.i >= G.list.length) return endTexte();
+  G.t = G.list[G.i]; G.essai = 0; G.answered = false; G.etat = G.t.trous.map(() => ({v:"", ok:false}));
+  renderTexte();
+}
+function renderTexte(focus){
+  const t = G.t, et = G.etat; let k = 0;
+  const corps = esc(t.brut).replace(TROU, (m, d) => { const i = k++, c = et[i].ok ? "good" : G.answered ? "bad" : "";
+    return `<mark class="${c}">${d.trim()}</mark><sup>(${LET(i)})</sup>`; });
+  const juste = et.filter(e => e.ok).length;
+  const msg = !G.essai ? "" : G.answered
+    ? `<div class="fb ${juste === et.length ? "ok" : "ko"}">${juste === et.length ? "Bravo, tout est juste !" : `${juste} mot${juste > 1 ? "s" : ""} sur ${et.length}. Les bonnes réponses sont en vert sous les cases.`}</div>`
+    : `<div class="fb ko">${juste} mot${juste > 1 ? "s" : ""} juste${juste > 1 ? "s" : ""} sur ${et.length}. Corrige les cases en rouge, puis vérifie à nouveau.</div>`;
+  app.innerHTML = `<div class="stage wide"><div class="topbar"><button class="ghost" data-act="menu">← Menu</button><div class="bar"><div style="width:${G.i / G.list.length * 100}%"></div></div><span class="pill">Texte ${G.i + 1} / ${G.list.length}</span></div>
+    <div class="panel"><p class="muted" style="margin:0">${esc(t.chap)}</p>
+    <div class="texte">${corps}</div>
+    <div class="trous">${t.trous.map((tr, i) => { const e = et[i], c = e.ok ? "good" : G.essai ? "bad" : "";
+      return `<label class="trou"><b>${LET(i)} =</b><input data-i="${i}" class="${c}" value="${esc(e.v)}" ${e.ok || G.answered ? "disabled" : ""} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Mot ${LET(i)}">${G.answered && !e.ok ? `<span class="sol">${esc(tr.mots[0])}</span>` : ""}</label>`; }).join("")}</div>
+    ${msg}
+    <div class="actions">${G.answered ? `<button class="btn primary" data-act="texnext">${G.i + 1 < G.list.length ? "Texte suivant →" : "Terminer"}</button>` : `<button class="btn primary" data-act="texok">Vérifier</button>`}</div></div></div>`;
+  if (focus !== false) { const inp = app.querySelector(".trou input:not([disabled])"); if (inp) inp.focus(); }
+}
+function texteVerifier(){
+  if (!G || G.mode !== "texte" || G.answered) return;
+  app.querySelectorAll(".trou input").forEach(inp => { const e = G.etat[+inp.dataset.i]; if (!e.ok) e.v = inp.value.trim(); });
+  if (!G.essai && G.etat.some(e => !e.v)) return toast("Remplis toutes les cases avant de vérifier.");
+  let neuf = 0;
+  G.etat.forEach((e, i) => { if (!e.ok && G.t.trous[i].mots.some(m => motJuste(e.v, m))) { e.ok = true; neuf++; } });
+  if (G.essai) G.second += neuf; else G.premier += neuf;
+  G.essai++;
+  const tout = G.etat.every(e => e.ok);
+  beep(tout);
+  if (tout || G.essai >= 2) {
+    G.answered = true; G.total += G.etat.length;
+    G.etat.forEach((e, i) => { if (!e.ok) G.misses.push(G.t.trous[i]); });
+  }
+  renderTexte(!G.answered);
+}
+function endTexte(){
+  G.over = true; LAST = {mode:"texte", pool:LAST ? LAST.pool : [], label:G.label};
+  const rates = G.misses;
+  app.innerHTML = `<div class="stage"><div class="panel" style="text-align:center"><h2>📝 Le mot juste : terminé</h2>
+    <p style="font-size:1.2rem"><b>${G.premier}</b> mot${G.premier > 1 ? "s" : ""} trouvé${G.premier > 1 ? "s" : ""} du premier coup, <b>${G.second}</b> au second essai, sur ${G.total}.</p>
+    ${rates.length ? `<div style="text-align:left"><p><b>À revoir :</b></p><ul class="ko-list">${rates.map(r => `<li><b>${esc(r.mots[0])}</b> : ${esc(r.def)}</li>`).join("")}</ul></div>` : `<p>Aucune erreur, bravo !</p>`}
+    <div class="actions"><button class="btn primary" data-act="restart">🔁 Recommencer</button><button class="btn" data-act="menu">🏠 Menu</button></div></div></div>`;
+}
+
 /* ---------- liste et fiche à trous ---------- */
 function renderList(pool, label){
   G = {mode:"list", pool, label, over:true};
@@ -1112,6 +1187,8 @@ const ACT = {
   opt: b => { S.opts[b.dataset.k] = b.dataset.v; save(); if (G && G.mode === "fiche") renderFiche(); else renderHome(); },
   start: () => start(S.mode),
   menu: () => renderHome(),
+  texok: () => texteVerifier(),
+  texnext: () => { G.i++; nouveauTexte(); },
   bilan: () => renderBilan(),
   travail: b => { const [ck, p] = JSON.parse(b.dataset.v), fs = F.filter(f => f.ck === ck && (p == null || f.partie === p));
     start(fs.length > 1 ? "qcm" : "flash", fs, true, S.niv + " · " + (p == null ? fs[0].chap : p)); },
@@ -1208,6 +1285,7 @@ document.addEventListener("keydown", e => {
     else if (e.key === "ArrowRight") ACT.known(); else if (e.key === "ArrowLeft") ACT.again();
     return;
   }
+  if (G.mode === "texte") { if (e.key === "Enter" && tg === "INPUT") { e.preventDefault(); texteVerifier(); } return; }
   if (G.mode === "mem" || G.mode === "defn") return;
   if (G.mode === "proj") { if ((e.key === " " || e.key === "Enter" || e.key === "ArrowRight") && tg !== "BUTTON") { e.preventDefault(); reveal(); } else if (/^[1-6]$/.test(e.key)) teamToggle(+e.key - 1); return; }
   if (G.mode === "duel") {
@@ -1223,7 +1301,7 @@ document.addEventListener("keydown", e => {
   if (/^[1-9]$/.test(e.key)) choose(+e.key - 1);
 });
 
-if (location.hash === "#test") window.__t = {F, PERIODES, WARN, lireQuand, defTerm, poolFor, get S(){ return S; }, hash, verifyLine, reglageSiecle, perOf, avail, getPool, motJuste, LIENS, get G(){ return G; }}; // pour test.html
+if (location.hash === "#test") window.__t = {F, PERIODES, WARN, lireQuand, defTerm, poolFor, get S(){ return S; }, hash, verifyLine, reglageSiecle, perOf, avail, getPool, motJuste, LIENS, TEXTES, get G(){ return G; }}; // pour test.html
 demarrer();
 }
 </script>

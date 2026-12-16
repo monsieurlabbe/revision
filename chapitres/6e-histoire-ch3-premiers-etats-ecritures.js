@@ -132,6 +132,10 @@ window.CHAPITRE = {
      indices : pour « Qui suis-je ? », du plus difficile au plus facile, séparés par ;
      Les questions de définition de la fiche (« Qu'est-ce que… ? ») deviennent déjà
      des notions toutes seules : inutile de les recopier ici. */
+  /* « Le mot juste » : [définition = mot / variante acceptée] — 6 mots par texte en 6e */
+  textes: [
+    `Vers 3500 av. J.-C., en Mésopotamie, entre le Tigre et l'Euphrate, apparaissent [des villes indépendantes qui se gouvernent elles-mêmes et contrôlent les campagnes autour = cités-États / cité-État], comme Uruk. Leurs rois font bâtir [de grandes tours à étages en briques, surmontées d'un temple = ziggourats / ziggourat]. Vers 3300 av. J.-C., on y invente [une écriture faite de signes en forme de clous, tracés sur des tablettes d'argile = cunéiforme / écriture cunéiforme]. En Égypte, [la montée des eaux du Nil, qui recouvre les terres voisines = crue / crues] dépose un limon fertile. Le pays est dirigé par [un roi considéré comme un dieu = pharaon], enterré dans une pyramide. Ses scribes écrivent avec [une écriture sacrée, sur des papyrus ou gravée sur les murs des temples = hiéroglyphes / hiéroglyphe].`
+  ],
   reperes: `
 date | Vers –3 500 | Apparition des premières cités, en Mésopotamie | -3500
 date | –3 300 | Invention de l'écriture en Mésopotamie : début de l'Histoire et de l'Antiquité | -3300

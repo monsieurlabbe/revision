@@ -81,6 +81,10 @@ window.CHAPITRE = {
     }
   ],
   /* Repères du chapitre : type | recto | verso | quand | indices (voir LISEZ-MOI.txt) */
+  /* « Le mot juste » : [définition = mot / variante acceptée] — 6 mots par texte en 6e */
+  textes: [
+    `D'après la Bible, Abraham conduit les Hébreux de Mésopotamie jusqu'à [la Terre promise = Canaan]. [Des hommes chargés de transmettre aux hommes la parole de Dieu = prophètes / prophète] rappellent au peuple qu'il doit être fidèle à Dieu et respecter ses lois. Au VIe siècle av. J.-C., pendant l'exil à Babylone, naît [la religion des habitants du royaume de Juda, qui croient en un Dieu unique = judaïsme]. En 70, Titus fait détruire le Temple de Jérusalem et [la dispersion des communautés juives hors de Judée = diaspora] s'accentue. Partout, les Juifs se réunissent dans [leur lieu de culte = synagogue / synagogues], guidés par [un maître religieux, spécialiste de la Bible et de la Loi = rabbin / rabbins].`
+  ],
   reperes: `
 date | VIIIe siècle av. J.-C. | Début de l'écriture de la Bible | -800 à -701
 date | VIe siècle av. J.-C. | Exil à Babylone : naissance du judaïsme | -600 à -501

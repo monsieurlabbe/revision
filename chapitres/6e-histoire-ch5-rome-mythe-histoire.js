@@ -105,6 +105,10 @@ window.CHAPITRE = {
     }
   ],
   /* Repères du chapitre : type | recto | verso | quand | indices (voir LISEZ-MOI.txt) */
+  /* « Le mot juste » : [définition = mot / variante acceptée] — 6 mots par texte en 6e */
+  textes: [
+    `L'Énéide est [un long récit poétique d'aventures héroïques où intervient le merveilleux = épopée] : elle raconte les aventures d'Énée. Selon la légende, Romulus fonde Rome en 753 av. J.-C. Au VIe siècle av. J.-C., les rois étrusques aménagent [une grande place, centre de la vie politique, religieuse et économique = forum]. En 509 av. J.-C., Rome devient [un État où le pouvoir appartient à l'ensemble des citoyens et non à une seule personne = république]. Mais [les citoyens issus des anciennes et riches familles = patriciens / patricien] votent en premier, alors que [les citoyens issus du petit peuple = plébéiens / plébéien] votent rarement. [Les deux magistrats les plus importants, qui commandent l'armée = consuls / consul] sont élus chaque année.`
+  ],
   reperes: `
 date | 753 av. J.-C. | Fondation légendaire de Rome par Romulus | -753
 date | VIe siècle av. J.-C. | Des rois étrusques dirigent Rome et l'urbanisent | -600 à -501
